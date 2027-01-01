@@ -77,7 +77,7 @@ function ring(L, mel) { // ทหารประชิดอยู่วงน�
 export const TacAI = {
   // อัปเกรดเมื่อมีเสบียงเหลือจากการสร้างทัพ บอทง่ายอัปช้าและได้แค่ขั้นแรก
   upAI(bs, hold) {
-    const S = this.S, s = this.s, i = this.i, T = S.teams[i], d = this.d, easy = d.act > 2, max = easy ? 1 : UPMAX; if (S.t < (easy ? 420 : d.h ? 150 : 240) || S.t < (s.ut || 0) || bs.filter(b => b.rs).length >= (d.h ? 2 : 1)) return; let g = 0, n = 0; for (const e of S.ents.values()) if (e.k === 'u' && e.team === i && e.type !== 'cart') { n++; if (gunp(S.su[i][e.type])) g++; }
+    const S = this.S, s = this.s, i = this.i, T = S.teams[i], d = this.d, easy = d.act > 2, max = easy ? 1 : UPMAX; if (S.t < (easy ? 900 : d.h ? 150 : 240) || S.t < (s.ut || 0) || bs.filter(b => b.rs).length >= (d.h ? 2 : 1)) return; let g = 0, n = 0; for (const e of S.ents.values()) if (e.k === 'u' && e.team === i && e.type !== 'cart') { n++; if (gunp(S.su[i][e.type])) g++; }
     const U = T.up, want = ['cart', 'armor', 'blade', 'powder'].filter(k => U[k] < max && !S.upWhy(i, k)).sort((a, b) => w(a) - w(b)); function w(k) { return U[k] * 2 + (k === 'cart' ? (S.t < 700 ? -1 : 1.5) : k === 'powder' ? (g * 2 > n ? -.5 : 1) : k === 'blade' ? (g * 2 > n ? 1 : 0) : 0); }
     for (const k of want) { const b = bs.find(b => b.type === UPG[k].from && b.prog >= 1 && !b.rs); if (!b) continue; if (T.rice < UPG[k].cost[U[k]] + hold + (d.h ? 120 : 200)) return; S.upgrade(i, b.id, k); s.ut = S.t + (d.h ? 25 : 55); return; }
   },

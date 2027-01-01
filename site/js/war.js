@@ -31,13 +31,14 @@ export const War = {
     const top = f => { let b = null, bd = 1e9; for (const q of C) { const d = f(q); if (d < bd) { bd = d; b = q; } } return b; }, far = (q, d) => this.cities.every(t => !t.pt || Math.hypot(t.x - q.x, t.z - q.z) >= d), g = top(q => Math.max(...q.v) - Math.min(...q.v) + Math.max(...q.v) * .25); if (g) add('ด่านกลางทาง', ...near(g.x, g.z), 'gate');
     const md = Math.min(...D.map(d => g ? d[cell(g.x, g.z)] : 400)) * .6; BASES.forEach((_, i) => { const q = top(q => { const o = Math.min(...q.v.filter((_, k) => k !== i)); return q.v[i] < o * .85 && far(q, 30) ? Math.abs(q.v[i] - md) : 1e9; }); if (q) add('ท่าข้าวฝั่ง' + MAP.names[i], ...near(q.x, q.z, 1), 'rice'); });
   },
+  calm(w) { return !!this.ais && this.side.every((s, i) => s !== w || this.teams[i].out || this.ais[i]?.d.soft); }, // ทีมที่มีแต่บอทง่ายไม่ได้แต้มยึดจุด คนเพิ่งเล่นจึงไม่แพ้เพราะยังไม่รู้เรื่องจุด
   keyOrder() { const b = BASES[0]; return this.keys().sort((p, q) => Math.hypot(p.x - b.x, p.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z)); },
   keys(team) { return this.cities.filter(c => c.key && (team == null || this.ally(c.own, team))); }, // จุดที่ทีมของผู้เล่นคนนี้คุม
   town() {
     const ns = this.dom.length; for (const c of this.cities) { const n = Array(ns).fill(0), m = this.teams.map(() => 0), R = c.pt ? 11 : 14; for (const e of this.near(c.x, c.z, R + 1)) if (e.k === 'u' && e.type !== 'cart' && (!e.nav || c.pt) && Math.hypot(e.x - c.x, e.z - c.z) < R) { n[this.side[e.team]]++; m[e.team]++; }
       c.n2 = n; const on = n.reduce((a, v) => a + (v ? 1 : 0), 0), w = on === 1 ? n.findIndex(v => v) : -1; if (w < 0) { if (!on) c.p = Math.max(0, c.p - 1); } else if (w === this.side[c.own]) c.p = 0; else { if (c.by !== w) { c.by = w; c.p = 0; } c.p += Math.min(3, .5 + n[w] * .5); if (c.p >= 12) { c.p = 0; const o = c.own, s = m.indexOf(Math.max(...m)); c.own = s; const g = this.gen(s); if (c.key) this.gainXp(s, g && Math.hypot(g.x - c.x, g.z - c.z) < 30 ? 30 : 12); this.ev.push({ e: 'city', n: c.n, x: c.x, z: c.z, own: s, old: o, key: c.key }); } }
       if (c.own >= 0) { const T = this.teams[c.own], r = c.kd === 'rice' ? 4 : 2; T.rice += r * T.inc; T.gath += r; } }
-    const q = Array(ns).fill(0); for (const c of this.cities) if (c.key && c.own >= 0) q[this.side[c.own]]++; const mx = Math.max(...q), w = q.indexOf(mx), d = mx - Math.max(0, ...q.filter((_, i) => i !== w)); if (d > 0 && !this.over && !this.sc) { const o = this.dom[w]; this.dom[w] = Math.min(this.domMax, o + Math.min(2, d)); // ทีมที่คุมมากที่สุดได้แต้ม เสมอกันไม่มีใครได้
+    const q = Array(ns).fill(0); for (const c of this.cities) if (c.key && c.own >= 0) q[this.side[c.own]]++; const mx = Math.max(...q), w = q.indexOf(mx), d = mx - Math.max(0, ...q.filter((_, i) => i !== w)); if (d > 0 && !this.over && !this.sc && !this.calm(w)) { const o = this.dom[w]; this.dom[w] = Math.min(this.domMax, o + Math.min(2, d)); // ทีมที่คุมมากที่สุดได้แต้ม เสมอกันไม่มีใครได้
       for (const k of [.5, .8]) if (o < this.domMax * k && this.dom[w] >= this.domMax * k) this.ev.push({ e: 'dom', side: w, k }); if (this.dom[w] >= this.domMax) this.over = { win: w, t: this.t, why: 'dom' }; }
   },
 
@@ -85,7 +86,7 @@ export const WarAI = {
   duelAI() { const S = this.S, d = S.duel, i = this.i, s = this.s; const k_ = S.dslot(i); if (!d || k_ < 0) { s.da = 0; return; } const o = d.p[1 - k_];
     if (d.st === 'ask' && d.to === i) { if (!s.da) { s.da = S.t + 1.5 + S.rnd() * 2; return; } if (S.t < s.da) return; s.da = 0; const g = S.gen(i), f = S.gen(o); if (!g || !f) return; const k = g.hp / g.mhp - f.hp / f.mhp + (S.teams[i].gen.lv - S.teams[o].gen.lv) * .12; S.answer(i, k > -.35 && S.rnd() < .9 || S.rnd() < .25); }
     if (d.st === 'pick' && d.mv[k_] == null) { let m = S.rnd() * 3 | 0; const last = d.log.at(-1)?.[1 - k_]; if (last != null && S.rnd() < (this.d.h ? .3 : .08)) m = (last + 1) % 3; S.choose(i, m); d.tell ??= [0, 0]; d.tell[k_] = S.rnd() < this.d.tell ? m : (m + 1 + (S.rnd() * 2 | 0)) % 3; } },
-  tryDuel(g) { const S = this.S, f = S.rivalGen(this.i); if (!f || S.canDuel(this.i)) return; const k = g.hp / g.mhp - f.hp / f.mhp + (S.teams[this.i].gen.lv - S.teams[f.team].gen.lv) * .12; if (g.hp > g.mhp * .5 && k > -.1 && S.rnd() < (this.d.act > 2 ? .1 : .12)) S.challenge(this.i); },
+  tryDuel(g) { const S = this.S, f = S.rivalGen(this.i); if (!f || S.canDuel(this.i)) return; const k = g.hp / g.mhp - f.hp / f.mhp + (S.teams[this.i].gen.lv - S.teams[f.team].gen.lv) * .12; if (g.hp > g.mhp * .5 && k > -.1 && S.rnd() < (this.d.soft ? .03 : .12)) S.challenge(this.i); },
   // แย่งเมืองและจุดยุทธศาสตร์: ส่งกองเล็กหลายกอง ทิ้งคนเฝ้า ส่งม้าลาดตระเวน
   points(army, hq) {
     const S = this.S, s = this.s, i = this.i, mine = c => S.ally(c.own, i), d = this.d; s.sq = (s.sq || []).map(q => ({ ...q, u: q.u.filter(id => S.ents.has(id)) })).filter(q => q.u.length); const busy = new Set([...s.atk, ...s.sq.flatMap(q => q.u)]), out = [];
