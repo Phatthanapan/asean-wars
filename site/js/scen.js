@@ -44,7 +44,7 @@ export const SCEN = {
   suri: {
     n: 'พระสุริโยทัย', yr: 'พ.ศ. 2091', kind: 'ช่วยพระราชา', map: 's_suri', facs: ['ayut', 'hongsa'], min: '4 นาที',
     brief: ['ทัพตะเบ็งชะเวตี้มาตั้งหน้ากรุง สมเด็จพระมหาจักรพรรดิเสด็จออกไปดูกำลังข้าศึก แล้วถูกล้อมอยู่กลางทุ่ง', 'คุณคุมกองช้างของพระสุริโยทัย ไปให้ถึงพระราชา แล้วเอาช้างเข้าขวางพระเจ้าแปรจนพระราชาถอยเข้าเมืองได้'],
-    tip: 'พระเจ้าแปรจะเลิกไล่พระราชาเมื่อช้างพระสุริโยทัยเข้าไปใกล้ ท่าข้ามคลองเป็นที่ยันข้าศึกได้ดี', bonus: [{ n: 'พระสุริโยทัยปลอดภัย', ok: (S, v) => !!at(S, v.q) }, { n: 'พระราชาเหลือกำลังเกินครึ่ง', ok: (S, v) => { const k = at(S, v.k); return !!k && k.hp > k.mhp * .5; } }],
+    tip: 'พระเจ้าแปรจะเลิกไล่พระราชาเมื่อช้างพระสุริโยทัยเข้าไปใกล้ ท่าข้ามคลองเป็นที่ยันข้าศึกได้ดี จะท้าชนช้างก็ได้ แต่ถ้าแพ้จะเสียพระสุริโยทัย', bonus: [{ n: 'พระสุริโยทัยปลอดภัย', ok: (S, v) => !!at(S, v.q) }, { n: 'พระราชาเหลือกำลังเกินครึ่ง', ok: (S, v) => { const k = at(S, v.k); return !!k && k.hp > k.mhp * .5; } }],
     win: 'พระมหาจักรพรรดิเข้าเมืองได้', lose: 'เสียพระมหาจักรพรรดิกลางทุ่ง', cam: [4, 34],
     real: 'ฉบับหลวงประเสริฐฯ บันทึกว่าพระอัครมเหสีและพระราชบุตรีสิ้นพระชนม์บนคอช้าง ฉบับพระราชหัตถเลขาเล่าว่าพระสุริโยทัยไสช้างเข้าขวางพระเจ้าแปรแล้วถูกฟัน ส่วนคำให้การชาวกรุงเก่าที่พม่าจดจากเชลยว่าคนที่ออกรบคือพระราชธิดาชื่อบรมดิลก หลักฐานจึงไม่ตรงกันว่าใครสิ้นพระชนม์และรบกับใคร',
     game: 'จำนวนทหาร การถูกล้อมกลางทุ่ง และตอนจบที่พระสุริโยทัยรอดได้ แต่งขึ้นเพื่อให้เล่นได้', src: [['ใครสิ้นพระชนม์กันแน่ (ศิลปวัฒนธรรม)', SP + '143129'], ['เรื่องมหาบรมดิลก', SP + '7191']],
@@ -66,7 +66,7 @@ export const SCEN = {
 
   /* ===== 2 ตั้งรับในเมืองจนน้ำหลาก ===== */
   krung: {
-    n: 'เสียกรุงครั้งที่ 1', yr: 'พ.ศ. 2112', kind: 'รักษาเมือง', map: 's_ayut', facs: ['ayut', 'hongsa'], min: '9 นาที', build: ['wall', 'gate', 'tower', 'house', 'barracks', 'foundry'],
+    n: 'เสียกรุงครั้งที่ 1', yr: 'พ.ศ. 2112', kind: 'รักษาเมือง', map: 's_ayut', facs: ['ayut', 'hongsa'], min: '9 นาที', cap: 64, build: ['wall', 'gate', 'tower', 'house', 'barracks', 'foundry'],
     brief: ['พระเจ้าบุเรงนองล้อมกรุงไว้สามด้าน ข้าศึกตั้งค่ายปืนใหญ่นอกคูเมืองและยกเข้าตีไม่หยุด', 'รักษาวังหลวงให้ได้จนน้ำเหนือหลากท่วมทุ่ง ข้าศึกจะต้องถอย แต่ระวังคนในที่คิดเปิดประตูให้ข้าศึก'],
     tip: 'ออกปล้นค่ายนอกเมืองตอนข้าศึกบางตา ค่ายที่แตกแล้วส่งปืนใหญ่มาไม่ได้อีก', bonus: [{ n: 'ทำลายค่ายข้าศึก 2 ค่าย', ok: (S, v) => live(S, v.cp).length <= 1 }, { n: 'จับไส้ศึกได้ก่อนเปิดประตู', ok: (S, v) => v.tr === 3 }],
     win: 'กรุงรอดถึงหน้าน้ำ', lose: 'เสียกรุง', cam: [-18, 22],
@@ -93,7 +93,7 @@ export const SCEN = {
 
   /* ===== 3 ไล่เรือสำเภา ===== */
   chin: {
-    n: 'ไล่เรือพระยาจีนจันตุ', yr: 'พ.ศ. 2121', kind: 'ไล่ล่าทางเรือ', map: 's_chin', facs: ['ayut', 'lovek'], min: '4 นาที', train: 1,
+    n: 'ไล่เรือพระยาจีนจันตุ', yr: 'พ.ศ. 2121', kind: 'ไล่ล่าทางเรือ', map: 's_chin', facs: ['ayut', 'lovek'], min: '4 นาที', cap: 46, train: 1,
     brief: ['พระยาจีนจันตุขุนนางกรุงกัมพูชามาขอพึ่งอยุธยา แล้วลอบลงสำเภาหนีพร้อมข่าวในพระนคร', 'นำกองเรือของพระนเรศวรไล่ให้ทันก่อนถึงทะเล พ้นเกาะกลางน้ำไปแล้วสำเภาจะได้ลมและเร็วขึ้น'],
     tip: 'ปืนใหญ่กับพลธนูที่ริมตลิ่งดักยิงได้ ส่งไปรอที่คุ้งน้ำข้างหน้า และใช้เรือเล็กล่อเรือคุ้มกัน', bonus: [{ n: 'หยุดสำเภาได้ก่อนพ้นเกาะ', ok: (S, v) => v.maxz < 42 }, { n: 'เรือพระที่นั่งไม่จม', ok: (S, v) => !!at(S, v.q) }],
     win: 'หยุดสำเภาได้', lose: 'สำเภาหนีออกทะเล', cam: [-8, -84],
@@ -174,14 +174,13 @@ export const SCEN = {
       if (!v.main && S.t > 165) { v.main = 1; put(S, 0, -84, 84, [['elephant', 2], ['spear', 8], ['sword', 8], ['bow', 6], ['horse', 4]], 2.3); say(S, 'ทัพหลวงตามมาถึงแล้ว', 0, { x: -84, z: 84 }); } if (!v.near && far(p, q) < this.CALL + 3) { if (this.guard(S, v) <= this.GD) { v.near = 1; say(S, 'องครักษ์บางลงแล้ว กดท้าชนช้างได้เลย'); } else if (!v.nr) { v.nr = 1; say(S, 'ถึงตัวพระมหาอุปราชาแล้ว แต่องครักษ์ยังขวางอยู่', 1, p); } }
     },
     duel(S, team) { const v = S.sc.v, q = at(S, v.q), p = at(S, v.p); return team ? 'ไม่ท้า' : q && p && far(q, p) > this.CALL ? 'เข้าไปใกล้พระมหาอุปราชากว่านี้ก่อน' : this.guard(S, v) > this.GD ? 'องครักษ์ยังขวางอยู่ ตีให้บางลงก่อน' : null; },
-    fast(S, v) { const d = S.duel; if (!d) return; if (d.st === 'ask') { if (S.t > d.end - 7.5) S.answer(1, 1); } else if (d.st === 'pick') WarAI.duelAI.call(fakeAI(S, v)); },
     dead(S, v, e) { if (e.id === v.p && S.ev.some(x => x.e === 'duelend' && x.win === 0)) v.won = 1; },
     hud(S, v) { const q = at(S, v.q), p = at(S, v.p), d = q && p ? far(q, p) : 0, g = this.guard(S, v); return { goal: d <= this.CALL ? g > this.GD ? `ตีองครักษ์ให้บางลงอีก ${g - this.GD} คน` : 'กดท้าชนช้าง' : 'ฝ่าเข้าไปหาพระมหาอุปราชาให้ถึงวงแดง', chips: [q && { t: 'นเรศวร ' + pct(q.hp, q.mhp), p: q, o: q.hp < q.mhp * .35 ? 'f' : 'o' }, p && { t: 'อุปราชา', p, o: 'f' }], k: 1 - min(1, max(0, d - this.CALL) / 145), a: 'ระยะเข้าหา', b: v.main ? 'ทัพหลวงถึงแล้ว' : 'ทัพหลวง ' + mmss(165 - S.t) }; },
   },
 
   /* ===== 6 ตีเมืองมีกำแพง ===== */
   lovek: {
-    n: 'ตีกรุงละแวก', yr: 'พ.ศ. 2136–2137', kind: 'ตีเมือง', map: 's_lovek', facs: ['ayut', 'lovek'], min: '8 นาที', train: 1, build: ['tower'],
+    n: 'ตีกรุงละแวก', yr: 'พ.ศ. 2136–2137', kind: 'ตีเมือง', map: 's_lovek', facs: ['ayut', 'lovek'], min: '8 นาที', cap: 76, train: 1, build: ['tower'],
     brief: ['ละแวกเสริมกำแพงสองชั้น วางปืนใหญ่และขวาก มีทหารจ้างโปรตุเกสกับสเปนช่วยรักษาเมือง', 'ยึดเนินหน้าเมืองเพื่อพูนดินให้สูงกว่ากำแพงแล้วตั้งปืนยิงเข้าไป จากนั้นพังประตูและตีวังให้แตกก่อนเสบียงหมด'],
     tip: 'ให้ทหาร 8 นายยืนที่เนินจนพูนดินเสร็จ ปืนบนเนินจะยิงกำแพงให้เอง และกันทหารม้าที่ออกมาปล้นปืนใหญ่', bonus: [{ n: 'ตีแตกโดยเหลือเสบียงเกิน 2 นาที', ok: (S, v) => S.t < 360 }, { n: 'รักษาปืนใหญ่ไว้ได้อย่างน้อย 2 กระบอก', ok: (S, v) => live(S, v.can).length > 1 }],
     win: 'ละแวกแตก', lose: 'เสบียงหมดต้องถอยทัพ', cam: [-62, 46],
@@ -207,23 +206,23 @@ export const SCEN = {
   tut: {
     n: 'ฝึกเล่น', yr: '', kind: 'ด่านฝึก', map: 'land', facs: ['ayut', 'hongsa'], min: '5 นาที', train: 1, build: ['barracks', 'house'], bonus: [], brief: [], tip: '', win: 'ฝึกครบแล้ว', lose: 'ลองใหม่อีกครั้ง', cam: [-66, 72], real: '', game: '', src: [],
     points(S) { S.cities.push({ n: 'ท่าข้าว', x: -62, z: 20, own: -1, p: 0, by: -1, key: 1, kd: 'rice', pt: 1 }); },
-    setup(S, v) { const B = (t, x, z) => S.addB(t, 0, x, z, 0, 1); B('hq', -76, 76); B('granary', -79, 57); B('house', -93, 80); S.teams[0].rice = 700; S.addU('cart', 0, -70, 58); put(S, 0, -56, 76, [['general', 1]], 2.3); put(S, 0, -60, 68, [['sword', 5], ['bow', 3]], 2.3); v.st = 0; this.enter(S, v); },
+    setup(S, v) { const B = (t, x, z) => S.addB(t, 0, x, z, 0, 1); B('hq', -76, 76); B('granary', -98, 58); B('house', -93, 80); S.teams[0].rice = 700; S.addU('cart', 0, -88, 56); put(S, 0, -56, 76, [['general', 1]], 2.3); put(S, 0, -60, 68, [['sword', 5], ['bow', 3]], 2.3); v.st = 0; this.enter(S, v); },
     // t = ข้อความจอสัมผัส, m = ข้อความเมาส์, ui = สิ่งที่หน้าจอต้องตรวจเอง, hint = ปุ่มที่ให้กะพริบ, zone = วงในสนาม
     STEP: [
       { t: 'ลากนิ้วเดียวบนสนาม เพื่อเลื่อนดูรอบเมือง', m: 'กด W A S D หรือกดปุ่มกลางเมาส์แล้วลาก เพื่อเลื่อนดูรอบเมือง', ui: 'pan' },
       { t: 'ใช้สองนิ้วถ่างหรือหุบ เพื่อซูมเข้าออก', m: 'หมุนลูกกลิ้งเมาส์ เพื่อซูมเข้าออก', ui: 'zoom' },
-      { t: 'กดปุ่มทั้งทัพ เพื่อเลือกทหารทุกคน', m: 'กดปุ่มซ้ายแล้วลากครอบทหาร หรือกด F เพื่อเลือกทั้งทัพ', ui: 'sel', hint: ['#side [data-a=all]'] },
-      { t: 'แตะพื้นในวงสีเหลือง เพื่อสั่งให้เดินไป', m: 'คลิกขวาในวงสีเหลือง เพื่อสั่งให้เดินไป', zone: [-44, 52, 9], need: 1, ok: S => men(S, 0, { x: -44, z: 52 }, 12) >= 4 },
+      { t: 'กดปุ่มทั้งทัพ เพื่อเลือกทหารทุกคน', p: 'กดปุ่มทหารทั้งหมด เพื่อเลือกทหารทุกคน', m: 'กดปุ่มซ้ายแล้วลากครอบทหาร หรือกด F เพื่อเลือกทั้งทัพ', ui: 'sel', hint: ['#side [data-a=all]'] },
+      { t: 'แตะพื้นในวงสีเหลือง เพื่อสั่งให้เดินไป', m: 'คลิกขวาในวงสีเหลือง เพื่อสั่งให้เดินไป', zone: [-45, 58, 8], need: 1, ok: S => men(S, 0, { x: -45, z: 58 }, 10) >= 4 },
       { t: 'แตะที่ตัวข้าศึก เพื่อสั่งโจมตี ล้มให้ครบ 3 นาย', m: 'คลิกขวาที่ตัวข้าศึก เพื่อสั่งโจมตี ล้มให้ครบ 3 นาย', need: 1, foes: 1, ok: (S, v) => !live(S, v.foe).length },
-      { t: 'กดสร้าง เลือกค่ายทหาร แล้วกดวาง', m: 'คลิกรูปค่ายทหารด้านล่าง แล้วคลิกที่ว่างใกล้วังเพื่อวาง', hint: ['#place [data-a=ok]', '#cards [data-k=barracks]', '#unitcmd [data-a=none]', '#buildb'], rice: 300, ok: S => S.has(0, 'barracks') || [...S.ents.values()].some(e => e.type === 'barracks' && !e.team) },
+      { t: 'กดสร้าง เลือกค่ายทหาร แล้วกดวาง', p: 'แตะรูปค่ายทหารด้านล่าง แล้วกดวาง', m: 'คลิกรูปค่ายทหารด้านล่าง แล้วคลิกที่ว่างใกล้วังเพื่อวาง', hint: ['#place [data-a=ok]', '#cards [data-k=barracks]', '#buildb', '#unitcmd [data-a=none]'], rice: 300, look: [-66, 72], ok: S => S.has(0, 'barracks') || [...S.ents.values()].some(e => e.type === 'barracks' && !e.team) },
       { t: 'รอค่ายทหารสร้างเสร็จสักครู่', m: 'รอค่ายทหารสร้างเสร็จสักครู่', ok: S => S.has(0, 'barracks') },
       { t: 'แตะค่ายทหาร แล้วแตะรูปทหารดาบ 3 ครั้ง เพื่อฝึกทหาร', m: 'คลิกค่ายทหาร แล้วคลิกรูปทหารดาบ 3 ครั้ง เพื่อฝึกทหาร', hint: ['#cards [data-k=sword]'], on: 'barracks', rice: 250, ok: (S, v) => (v.q0 ??= S.teams[0].made) + 3 <= S.teams[0].made },
       { t: 'แตะยุ้งฉาง แล้วเพิ่มเกวียน 1 เล่ม เกวียนเกี่ยวข้าวเป็นเสบียงให้เอง', m: 'คลิกยุ้งฉาง แล้วเพิ่มเกวียน 1 เล่ม เกวียนเกี่ยวข้าวเป็นเสบียงให้เอง', hint: ['#cards [data-k=cart]'], on: 'granary', rice: 200, ok: S => [...S.ents.values()].some(e => !e.team && (e.type === 'cart' ? 0 : e.type === 'granary' && e.q.length)) || [...S.ents.values()].filter(e => e.type === 'cart').length > 1 },
-      { t: 'กดกลองศึก แม่ทัพจะทำให้ทหารรอบตัวตีแรงและเดินเร็วขึ้น', m: 'กดปุ่มกลองศึก หรือกด Z แม่ทัพจะทำให้ทหารรอบตัวตีแรงขึ้น', hint: ['#gen [data-s=drum]'], ok: S => (S.teams[0].gen.cd.drum || 0) > 0 },
+      { t: 'กดกลองศึก แม่ทัพจะทำให้ทหารรอบตัวตีแรงและเดินเร็วขึ้น', m: 'กดปุ่มกลองศึก หรือกด Z แม่ทัพจะทำให้ทหารรอบตัวตีแรงขึ้น', hint: ['#gen [data-s=drum]', '#bcmd [data-a=none]'], ok: S => (S.teams[0].gen.cd.drum || 0) > 0 },
       { t: 'เลือกทั้งทัพ แล้วแตะที่ธง ยืนในวงจนยึดท่าข้าวได้', m: 'เลือกทั้งทัพ แล้วคลิกขวาที่ธง ยืนในวงจนยึดท่าข้าวได้', zone: [-62, 20, 11], need: 1, hint: [], ok: S => S.cities[0]?.own === 0 },
       { t: 'ขั้นสุดท้าย พาทัพไปพังค่ายซ้อมรบของข้าศึก', m: 'ขั้นสุดท้าย พาทัพไปพังค่ายซ้อมรบของข้าศึก', need: 1, camp: 1, ok: (S, v) => !at(S, v.camp) },
     ],
-    enter(S, v) { const s = this.STEP[v.st]; v.zones = s.zone ? [{ x: s.zone[0], z: s.zone[1], r: s.zone[2], c: 0xffe08a }] : []; if (s.rice) S.teams[0].rice = max(S.teams[0].rice, s.rice); if (s.foes) { v.foe = put(S, 1, -34, 36, [['sword', 3]], -.8); for (const i of v.foe) hp(S.ents.get(i), 60); } if (s.camp) { const c = S.addB('barracks', 1, -84, -18, 0, 1); hp(c, 420); v.camp = c.id; put(S, 1, -78, -6, [['sword', 3]], 0); v.zones = [{ x: -84, z: -18, r: 12, c: 0xff5a3c }]; } if (s.on) { const b = [...S.ents.values()].find(e => e.type === s.on && !e.team); if (b) v.zones = [{ x: b.x, z: b.z, r: b.r + 2, c: 0xffe08a }]; } },
+    enter(S, v) { const s = this.STEP[v.st]; v.zones = s.zone ? [{ x: s.zone[0], z: s.zone[1], r: s.zone[2], c: 0xffe08a }] : []; if (s.rice) S.teams[0].rice = max(S.teams[0].rice, s.rice); if (s.foes) { v.foe = put(S, 1, -18, 26, [['sword', 3]], -.8); for (const i of v.foe) hp(S.ents.get(i), 60).mk = 1; v.zones = [{ x: -18, z: 26, r: 8, c: 0xff5a3c }]; } if (s.camp) { const c = S.addB('barracks', 1, -84, -18, 0, 1); hp(c, 420); v.camp = c.id; put(S, 1, -78, -6, [['sword', 3]], 0); v.zones = [{ x: -84, z: -18, r: 12, c: 0xff5a3c }]; } if (s.on) { const b = [...S.ents.values()].find(e => e.type === s.on && !e.team); if (b) v.zones = [{ x: b.x, z: b.z, r: b.r + 2, c: 0xffe08a }]; } },
     next(S, v) { v.st++; if (v.st >= this.STEP.length) { v.st = this.STEP.length - 1; return end(S, 1, 'คุณใช้คำสั่งพื้นฐานได้ครบแล้ว ลองศึกประวัติศาสตร์หรือรบกับบอทต่อได้เลย'); } this.enter(S, v); S.ev.push({ e: 'step' }); },
     cmd(S, v, c) { if (c.n === v.st && (c.skip || this.STEP[v.st].ui)) this.next(S, v); return null; },
     tick(S, v) { const s = this.STEP[v.st]; if (s.rice && S.teams[0].rice < 150) S.teams[0].rice = s.rice; if (s.need && men(S, 0, { x: 0, z: 0 }, 400) < 4) { put(S, 0, -56, 66, [['sword', 5]], 2.3); say(S, 'ส่งทหารใหม่มาให้ 5 นาย'); } if (s.ok?.(S, v)) this.next(S, v); },
@@ -238,8 +237,9 @@ for (const k of ORDER) { const d = SCEN[k]; HIST.push({ h: `${d.n} ${d.yr}`, rea
 export const scMake = (id, old) => Object.hasOwn(SCEN, id) ? { id, v: old?.v || {} } : null;
 export const Scen = {
   scInit(old) { const d = SCEN[this.sc.id]; this.cities = []; this.bb.fill(0); d.points?.(this, this.sc.v); this.hasFlood = false; if (old) d.load?.(this, this.sc.v); else d.setup(this, this.sc.v); },
-  scStep() { const d = SCEN[this.sc.id], v = this.sc.v; if (this.over) return; d.fast?.(this, v); if (!this.over && this.tick % 15 === 7) d.tick(this, v); },
+  scStep() { const d = SCEN[this.sc.id], v = this.sc.v; if (this.over) return; const q = this.duel; if (q) { if (q.st === 'ask' && this.t > q.end - 7.5) this.answer(1, 1); else if (q.st === 'pick') WarAI.duelAI.call(fakeAI(this, v)); } d.fast?.(this, v); if (!this.over && this.tick % 15 === 7) d.tick(this, v); },
   scDead(e) { const d = SCEN[this.sc.id]; d.dead?.(this, this.sc.v, e); if (e.type === 'hq') d.fall ? d.fall(this, e) : end(this, !!e.team, e.team ? 'วังข้าศึกแตกแล้ว' : 'วังหลวงแตก ข้าศึกเข้าเมืองได้'); },
+  scCap() { return SCEN[this.sc.id].cap || 0; },
   scDuel(team) { const d = SCEN[this.sc.id]; return d.duel?.(this, team) || null; },
   scCmd(c) { const d = SCEN[this.sc.id]; return d.cmd ? d.cmd(this, this.sc.v, c) : null; },
   scBars(c) { const d = SCEN[this.sc.id]; if (c.k === 'build' || c.k === 'wall') { const t = c.k === 'wall' ? 'wall' : c.t; return d.build?.includes(t) ? null : c.k === 'wall' ? { n: 0, g: 0, err: 'ศึกนี้สร้างกำแพงไม่ได้' } : 'ศึกนี้สร้างอาคารนี้ไม่ได้'; } return null; },
