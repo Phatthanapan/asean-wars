@@ -1,4 +1,4 @@
-// ศึกสองเครื่องต้องตรงกันทุกบิต: เดินสองชุดแยก process ด้วยคำสั่งเดียวกัน แล้วเทียบลายนิ้วมือ  node test/mpsim.mjs [map]  (FACS=mughal,portu เปลี่ยนฝ่ายได้)
+// ศึกสองเครื่องต้องตรงกันทุกบิต: เดินสองชุดแยก process ด้วยคำสั่งเดียวกัน แล้วเทียบลายนิ้วมือ  node test/mpsim.mjs [map]  (FACS=mughal,portu เปลี่ยนฝ่ายได้ HEROES=nare,yama ใส่วีรบุรุษ)
 globalThis.document = { createElement: () => ({ getContext: () => ({}) }) };
 import { fork } from 'child_process'; import { fileURLToPath } from 'url';
 const me = process.env.ME, map = process.argv[2] || 'land';
@@ -8,7 +8,7 @@ if (me == null) { // ตัวกลาง: ส่งต่อข้อควา
 } else {
   if (process.env.FMATH) for (const k of ['sin', 'cos', 'atan2', 'hypot', 'exp', 'pow']) { const f = Math[k]; Math[k] = (...a) => f(...a) * (1 + 2e-15); } // จำลองเบราว์เซอร์ที่ปัดเศษต่างกัน
   const { Sim, AI, DT, simSum, mapSum } = await import('../site/js/sim.js'), { Lock } = await import('../site/js/lock.js'), W = await import('../site/js/world.js'); let bad = 0, n = 0, cmds = 0;
-  const S = new Sim({ facs: (process.env.FACS || 'ayut,japan').split(','), seed: 77, map, mp: 1 }), L = new Lock({ S, me: +me, ep: 1, send: m => process.send(JSON.parse(JSON.stringify(m))), lag: () => 200, report() { }, bad() { bad++; }, late() { } }); process.on('message', m => L.recv(m));
+  const S = new Sim({ facs: (process.env.FACS || 'ayut,japan').split(','), seed: 77, map, mp: 1, heroes: process.env.HEROES?.split(','), plain: +process.env.PLAIN || 0 }), L = new Lock({ S, me: +me, ep: 1, send: m => process.send(JSON.parse(JSON.stringify(m))), lag: () => 200, report() { }, bad() { bad++; }, late() { } }); process.on('message', m => L.recv(m));
   const r = W.rng(9 + +me * 5), B = W.BASES, T = 15 * 60 * +(process.env.MIN || 8), mine = k => [...S.ents.values()].filter(e => e.team === +me && e.k === k), c = o => { cmds++; L.cmd(o); }, pl = ['barracks', 'granary', 'house', 'foreign', 'stable', 'foundry', 'tower', 'wat', 'house', 'dock'];
   const play = () => { const b = B[+me], f = B[1 - me]; for (let k = 0; k < 30; k++) { const t = pl[r() * pl.length | 0], a = r() * 6.28, d = 14 + r() * 20, x = Math.round(b.x + Math.cos(a) * d), z = Math.round(b.z + Math.sin(a) * d); if (!S.canPlace(t, +me, x, z)) { c({ k: 'build', t, x, z }); break; } }
     for (const e of mine('b')) if (e.prog >= 1 && r() < .5) c({ k: 'train', id: e.id, t: ['cart', 'sword', 'bow', 'spear', 'gun', 'elite', 'horse', 'elephant', 'cannon', 'elegun', 'warboat', 'general'][r() * 12 | 0] });
