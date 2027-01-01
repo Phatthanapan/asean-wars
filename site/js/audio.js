@@ -31,6 +31,8 @@ export function initAudio(ctx) { // เรียกตอนผู้เล่�
   if (!ctx) wake(); load('core').then(() => load('amb')).then(band);
 }
 const band = () => { if (!A || !want) return; music.set(want); for (const n of needs(want)) load('i_' + n); };
+export function cue(lv) { if (!A || !music) return; music.setCue(lv); if (lv != null) for (const n of ['pi', 'khong', 'tranh', 'khlui']) load('i_' + n); } // ดนตรีของภาพยนตร์ฉากจบ null = กลับไปเพลงปกติ
+export const musicRun = a => { if (A && music) { music.heat = heat; music.run(a); } };
 export const setAudio = v => { on = v; gains(); if (!v) tag?.pause(); }, audioOn = () => on, mixer = () => ({ ...vol }), stir = h => { heat = Math.max(heat, h); }, setMix = (k, v) => { vol[k] = clamp(+v || 0, 0, 1); gains(); }, state = () => ({ A, packs, live: live.length, heat, near, beds: Object.fromEntries(Object.entries(beds).map(([k, b]) => [k, b.v])), fac: music?.fac });
 
 export function sfx(n, v = 1, pan = 0) { // v ความดังตามระยะ 0 ถึง 1, pan ซ้าย -1 ขวา 1
