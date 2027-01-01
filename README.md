@@ -38,6 +38,10 @@
 - ทดสอบ: `node test/tactics.mjs`, `node test/tacui.mjs`, `node test/mpsim.mjs`, `node test/net.mjs`, `node test/mp.mjs`, `node test/mp4.mjs` (สามจอกับบอท), `node test/mpworld.mjs` (ต้องมี `three`, `aedes`, `ws`)
 - แก้กติกาแล้ว ให้เทียบ `node --preserve-symlinks test/same.mjs` ก่อนและหลัง ศึก 1 ต่อ 1 ต้องได้เลขเดิม และลองหลายฝ่ายด้วย `node --preserve-symlinks test/teams.mjs quad 0011 hard 300 7`
 
+## เซฟและการย้ายเซฟ
+
+เซฟอยู่ใน localStorage ชื่อนำหน้า `aw_` ศึกที่ค้างมีสองช่อง คือ `csave` (พิชิตแผนที่โลก) กับ `save` (ศึกอื่น) `js/move.js` ย้ายเซฟด้วยรหัสผ่านห้องของ `js/net.js` หรือด้วยไฟล์กับข้อความ ข้อมูลที่รับมาต้องผ่าน `check()` ก่อนเขียนเสมอ ถ้าเพิ่มช่องเซฟใหม่ให้เพิ่มใน `KEYS`, `check()` และ `plan()` ทดสอบด้วย `node test/move.mjs` (ต้องมี `aedes`, `ws`)
+
 ## เสียง
 
 `js/audio.js` คุมเสียงรบและบรรยากาศ `js/music.js` เล่นดนตรีของแต่ละอาณาจักร ไฟล์เสียงสร้างด้วย `tools/audio.py` ทดสอบด้วย `node test/sound.mjs`, `node test/soundgame.mjs` และ `node test/soundios.mjs` โค้ดเสียงห้ามแก้ค่าใน `S` หรือเรียก `S.rnd()` เพราะศึกหลายเครื่องต้องตรงกัน
