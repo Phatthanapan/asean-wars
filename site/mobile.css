@@ -64,3 +64,6 @@ svg.sm{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;strok
 .mob #place{flex-wrap:wrap;width:auto}
 }
 @media(max-width:400px){.mob[data-pan=u] #pan #info{display:none!important}}
+/* เลือกขบวน: ไอคอนพร้อมชื่อ แทนที่แถวทหารชั่วคราว */
+.mob[data-pan=u] .cd[data-k^=f]{flex:0 0 74px;height:58px;padding:2px 0 3px;display:grid}.mob[data-pan=u] .cd[data-k^=f] img{width:34px;height:34px}.mob[data-pan=u] .cd[data-k^=f] b{display:block;font-size:12px}.mob[data-pan=u] .cd[data-k^=f] .cost{display:none}
+.mob[data-pan=u] #pan:has([data-k=f0]) #unitcmd>:not(#formb){display:none}.mob #wthr{margin-inline-end:-6px}
