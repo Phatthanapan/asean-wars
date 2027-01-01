@@ -9,11 +9,12 @@ export const total = () => CITIES.length;
 export const count = st => Object.keys(st.own).length;
 const pairs = st => { const own = Object.keys(st.own).map(city).filter(Boolean), L = []; for (const c of CITIES) { if (st.own[c.n]) continue; let b = null; for (const o of own) { const f = frame(o, c); if (!f.err && (!b || f.km < b.km)) b = { n: c.n, from: o.n, km: f.km, r: c.r }; } if (b) L.push(b); } return L.sort((a, b) => a.km - b.km); };
 export const targets = st => new Map(pairs(st).filter((p, i) => p.km <= 1300 || i < 8).map(p => [p.n, p]));
-export const foeLv = st => Math.min(5, 1 + Math.floor(count(st) / 6));
+const soft = st => st.diff === 'easy'; // ระดับง่าย: ข้าศึกแข็งขึ้นช้าลงครึ่งหนึ่งเมื่อครองเมืองมากขึ้น
+export const foeLv = st => soft(st) ? Math.min(3, 1 + Math.floor(count(st) / 12)) : Math.min(5, 1 + Math.floor(count(st) / 6));
 export function bonus(st) { // ทัพหนุนจากภูมิภาคที่ครอง ไม่นับเมืองหลวง
   const n = {}; for (const c in st.own) if (c !== st.home) { const r = regionOf(c); (n[r[0]] ??= [r, 0])[1]++; } const L = Object.values(n).sort((a, b) => b[1] - a[1]).slice(0, 3), units = L.map(([r, k]) => [r[2], r[3] * (k >= 4 ? 2 : 1)]); return { rice: Math.min(1200, (count(st) - 1) * 60), units, text: L.map(([r], i) => `${stat(st.facs[0], r[2]).name} ${units[i][1]} จาก${r[1]}`) };
 }
-export function setup(st, a, b, def) { const B = bonus(st); return { from: a, target: b, def: def ? 1 : 0, lv: [st.gen.lv, foeLv(st)], xp: [st.gen.xp, 0], rice: [B.rice, Math.min(900, (count(st) - 1) * 40)], units: [B.units, []] }; }
+export function setup(st, a, b, def) { const B = bonus(st); return { from: a, target: b, def: def ? 1 : 0, lv: [st.gen.lv, foeLv(st)], xp: [st.gen.xp, 0], rice: [B.rice, soft(st) ? Math.min(450, (count(st) - 1) * 20) : Math.min(900, (count(st) - 1) * 40)], units: [B.units, []] }; }
 export function result(st, c, win, sim, rnd = Math.random) { // ปรับแผนที่หลังจบศึก คืนข้อความรายงาน
   const R = [], G = sim.teams[0].gen; st.n++; if (G.lv > st.gen.lv) R.push('แม่ทัพเก็บยศใหม่ไว้ใช้ศึกหน้า'); st.gen = { lv: G.lv, xp: Math.round(G.xp) };
   if (c.def) { if (win) { st.won++; R.push(`รักษาเมือง${c.from}ไว้ได้`); } else if (c.from !== st.home) { delete st.own[c.from]; R.push(`เสียเมือง${c.from}ให้ข้าศึก`); } } else if (win) { st.won++; st.own[c.target] = 1; const g = sim.cities.filter(q => !q.pt && q.own === 0 && !st.own[q.n] && city(q.n)).map(q => q.n); for (const n of g) st.own[n] = 1; R.push(`ได้เมือง${c.target}` + (g.length ? ` และเมืองรายทาง ${g.join(' ')}` : '')); } else R.push(`ยังตีเมือง${c.target}ไม่ได้ กลับไปรวมทัพใหม่ได้`);

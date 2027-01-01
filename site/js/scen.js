@@ -21,7 +21,7 @@ const chX = z => 27 * sin(z * .034), SM = {
 for (const k in SM) Object.defineProperty(MAPS, k, { value: { desc: '', navy: 0, ...SM[k] } }); // ไม่ enumerable จึงไม่โผล่ในหน้าเลือกแผนที่
 
 /* ---------- เครื่องมือของด่าน ---------- */
-const HARD = { easy: .7, normal: 1, hard: 1.3, brutal: 1.55 }, kd = S => HARD[S.opt.diff] || 1, cnt = (S, n) => max(1, round(n * kd(S)));
+const HARD = { easy: .55, normal: 1, hard: 1.3, brutal: 1.55 }, kd = S => HARD[S.opt.diff] || 1, cnt = (S, n) => max(1, round(n * kd(S)));
 const GAP = { elephant: 5, general: 5, elegun: 5, cannon: 4.5, cart: 4.5, horse: 3, warboat: 7, gunboat: 8 };
 function put(S, team, x, z, L, yaw = 0, set) { // วางกองเป็นแถว หันหน้าไปทาง yaw
   const ids = [], dx = sin(yaw), dz = cos(yaw); let back = 0; for (const [t, n] of L) { const g = GAP[t] || 1.9, w = max(1, min(n, Math.ceil(Math.sqrt(n) * 1.7))); for (let i = 0; i < n; i++) { const c = (i % w - (w - 1) / 2) * g, b = back + Math.floor(i / w) * g, e = S.addU(t, team, x + dz * c - dx * b, z - dx * c - dz * b); e.yaw = yaw; if (set) Object.assign(e, set); ids.push(e.id); } back += Math.ceil(n / w) * g; } return ids;
@@ -164,7 +164,7 @@ export const SCEN = {
     real: 'พระมหาอุปราชาสิ้นพระชนม์ในศึกนี้ แต่หลักฐานขัดกันว่าอย่างไร พงศาวดารไทยว่าถูกฟันบนคอช้าง พงศาวดารพม่าว่าถูกปืน เดอ คูเตร ว่าถูกหลาวแทงที่คอ เรื่องช้างทรงตกมันมีในบางฉบับ นักวิชาการที่เทียบบันทึกสิบฉบับพบการท้าดวลอย่างเป็นทางการในฉบับไทยเพียงฉบับเดียว',
     game: 'จังหวะเลือกท่า การตีองครักษ์ก่อนท้า จำนวนทหาร และตำแหน่งกองทัพแต่งขึ้น ในเกมจะล้มพระมหาอุปราชาด้วยปืนหรือทหารก็ชนะได้ เพราะหลักฐานยังไม่ลงรอยกัน', src: [['เทียบหลักฐานยุทธหัตถี (The Standard)', 'https://thestandard.co/naresuan-elephant-battle-at-nong-sarai/'], ['Naresuan: ข้อถกเถียงเรื่องการดวล', W + 'Naresuan'], ['ฉากยุทธหัตถีในพระนิพนธ์', SP + '163365']],
     setup(S, v) {
-      put(S, 0, -58, 50, [['general', 1]], 2.3); v.q = lead(S, 0, 3, 'พระนเรศวร').id; const g = at(S, v.q); hp(g, round(g.mhp * 2.15)); v.e = one(S, 0, 'elephant', -52, 56, 2.3, { nm: 'พระเอกาทศรถ' }).id; put(S, 0, -64, 56, [['spear', 6], ['sword', 6], ['gun', 4]], 2.3);
+      put(S, 0, -58, 50, [['general', 1]], 2.3); v.q = lead(S, 0, 3, 'พระนเรศวร').id; const g = at(S, v.q); hp(g, round(g.mhp * (S.opt.diff === 'easy' ? 2.9 : 2.15))); v.e = one(S, 0, 'elephant', -52, 56, 2.3, { nm: 'พระเอกาทศรถ' }).id; put(S, 0, -64, 56, [['spear', 6], ['sword', 6], ['gun', 4]], 2.3);
       put(S, 1, 62, -62, [['general', 1]], -.8); v.p = lead(S, 1, 3, 'พระมหาอุปราชา').id; v.gd = []; for (const [x, z, L] of [[46, -66, [['spear', cnt(S, 3)]]], [66, -44, [['spear', cnt(S, 3)]]], [54, -50, [['sword', cnt(S, 5)]]], [70, -68, [['gun', cnt(S, 3)], ['elephant', 1]]]]) v.gd.push(...put(S, 1, x, z, L, -.8)); v.cl = []; for (const [x, z] of [[-20, 32], [-6, -26], [26, 8], [30, -36], [6, 56], [58, -10]]) v.cl.push(put(S, 1, x, z, [['sword', cnt(S, 3)], ['bow', cnt(S, 2)], ...(x > 20 ? [['horse', cnt(S, 1)]] : [])], -.8)); v.w = 0; v.zones = [];
     },
     CALL: 20, GD: 6, guard(S, v) { const p = at(S, v.p); return p ? live(S, v.gd).filter(i => far(S.ents.get(i), p) < 30).length : 0; },
