@@ -332,5 +332,6 @@ def japan():
     for z in(-1.1,1.1): m.tube([(0,1.15,z),(0,2.1,z)],[.02,.02],LEATH,0,n=4)
     for s in(-1,1): m.tube([(s*.55,1.9,-1.9),(s*.55,3.6,-2.0)],[.02,.014],LAC,0,n=5); m.box((s*.55+.19,3.15,-2.0),(.18,.40,.007),TC,0,team=1)
     m.bake('japan_turtle',1,1,1); boats2('japan','jingasa','kabuto','kabuto_g','oke',LT,0,0,lg)
+def ayr(): m=M(EB); K.regalia(m); m.bake('gp_ay',1,1,1)   # เครื่องสูงแม่ทัพอยุธยา วางบนช้างเปล่า
 if __name__=='__main__':
     f=sys.argv[1]; globals()[f](); write(f'm_{f}.json')
