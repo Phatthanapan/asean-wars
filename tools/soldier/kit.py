@@ -1,5 +1,6 @@
 """เครื่องแต่งกายและอาวุธ ทุกชิ้นคืน dict ของพาร์ต: v f uv W(น้ำหนักกระดูก) mat(ชื่อวัสดุ) imp(ความสำคัญของเท็กซ์เจอร์) lod(สัดส่วนสามเหลี่ยม)"""
-from core import *; from garment import *; from prim import *; import bl
+from core import *
+from scipy.spatial import cKDTree; from garment import *; from prim import *; import bl
 def one(b): w = np.zeros(len(BN)); w[BI[b]] = 1; return w
 class Man:
     def __init__(s, **k): s.b = body(**k); s.B = Body(s.b); s.J = s.b['J']; s.parts = []; s.ob = bl.mesh('body', s.b['v'], s.b['f']); s.wy = s.J['hips'][1]+.075
@@ -12,13 +13,13 @@ class Man:
     def jong(s, ky=None, mat='jong', bag=.040, hem=.015, grow=.16, lod=(1500, 460, 170)):
         wy = s.wy; ky = s.J['shR'][1]+.05 if ky is None else ky; cr = s.J['hips'][1]-.115; off = lambda P: np.minimum(.010+bag*sm(wy, wy-.14, P[:, 1])-(bag+.010-hem)*sm(ky+.10, ky-.01, P[:, 1]), np.where(P[:, 1] < cr, .004+np.abs(P[:, 0])*.42, 1))   # ขาแยกเป็นสองข้าง
         v, f = shell(s.B, (-.36, ky-.05, -.28), (.36, wy+.05, .28), off, lambda p: (p[:, 1] < wy) & (p[:, 1] > ky)); pin = np.maximum(sm(wy-.035, wy-.01, v[:, 1]), .5*sm(ky+.03, ky, v[:, 1]))
-        g = sew(s.B, s.ob, v, f, pin, frontback(v, f), grow=grow, frames=32); s.jg = g; s.ky = ky
+        g = sew(s.B, s.ob, v, f, pin, frontback(v, f), grow=.05 if mat == 'slops' else grow, frames=32, self_col=mat != 'slops'); s.jg = g; s.ky = ky
         s.put('jong', g, mat, smooth=14, imp=.95, lod=lod, hem=ky)
     def shirt(s, sleeve=.72, hy=None, mat='shirt', neck=.088, grow=.09, off=(.010, .016), lod=(1700, 520, 200), opening=0, **k):
         hy = s.J['hips'][1]-.07 if hy is None else hy; J = s.J; sy = J['uaL'][1]
         def o(P): return off[0]+off[1]*sm(sy+.08, sy-.09, P[:, 1])+.010*sm(.1, .8, s.arm(P))*(P[:, 1] > sy-.29)+.052*sm(s.wy+.03, s.wy-.12, P[:, 1])*(np.abs(P[:, 0]) < .27)
         def keep(p): r = np.hypot(p[:, 0]*.9, p[:, 2]-.010); A = s.isarm(p); cut = np.where(A > .5, s.arm(p) < sleeve, p[:, 1] > hy); return cut & ~((p[:, 1] > sy+.045) & (r < neck)) & (p[:, 1] < sy+.13) & ~((p[:, 2] > 0) & (np.abs(p[:, 0]) < opening*sm(hy-.1, sy+.1, p[:, 1])))
-        v, f = shell(s.B, (-.52, hy-.05, -.28), (.52, sy+.16, .28), o, keep); pin = sm(sy+.02, sy+.06, v[:, 1])*.9; g = sew(s.B, s.ob, v, f, pin, frontback(v, f), grow=grow, frames=32, over=(s.jg[0], s.jg[1]))
+        v, f = shell(s.B, (-max(.52, .33*sleeve), hy-.05, -.28), (max(.52, .33*sleeve), sy+.16, .28 if sleeve < 1.2 else .34), o, keep); pin = sm(sy+.02, sy+.06, v[:, 1])*.9; g = sew(s.B, s.ob, v, f, pin, frontback(v, f), grow=grow, frames=32, over=(s.jg[0], s.jg[1]))
         # รัดเอวด้วยผ้าคาด
         sd = s.B.sd(g[0]); d = np.clip(sd-.019, 0, None)*np.exp(-((g[0][:, 1]-s.wy-.005)/.042)**2); g = (g[0]-s.B.N[s.B.t.query(g[0])[1]]*d[:, None], g[1], g[2])
         s.sg = g; s.put('shirt', g, mat, smooth=6, lod=lod, hem=hy, **k)
@@ -34,7 +35,12 @@ class Man:
             for j in range(n):
                 u = j/(n-1)-.5; xx = x+u*w*(1+.35*t)+.01*math.sin(t*3); q = (np.abs(src[:, 0]-xx) < .025) & (np.abs(src[:, 1]-y) < .025); z = (sg*src[q, 2]).max() if q.any() else (r[-1][2]*sg-over if r else P[-1][j][2]*sg-over); r.append((xx, y+.02*abs(u)*t, sg*(z+over+.007*math.cos(u*16+t*2)*(.4+t))))
             P.append(r)
-        P = np.array(P); P[..., 2] = np.apply_along_axis(lambda a: np.convolve(np.pad(a, 1, mode='edge'), [.25, .5, .25], 'valid'), 0, P[..., 2]); uv = np.stack(np.meshgrid(np.linspace(0, w, n), np.linspace(0, L, m)), -1); g = grid(P, uv, flip=not back); W = np.tile(one('hips'), (len(g[0]), 1)); t = np.repeat(np.linspace(0, 1, m), n)*swing; W = W*(1-t[:, None])+(one('thL')+one('thR'))*.5*t[:, None]; s.put(name, bl.subdiv(*g), mat, W=None, lod=lod, two=1); q = s.parts[-1]; W = np.zeros((len(q['v']), len(BN))); t = np.clip((y0-q['v'][:, 1])/L, 0, 1)*swing; W[:, 0] = 1-t; k = sm(-.06, .06, q['v'][:, 0]); W[:, BI['thL']] = t*k; W[:, BI['thR']] = t*(1-k); q['W'] = W
+        P = np.array(P); P[..., 2] = np.apply_along_axis(lambda a: np.convolve(np.pad(a, 1, mode='edge'), [.25, .5, .25], 'valid'), 0, P[..., 2])
+        if not back: P[..., 2] = np.maximum.accumulate(P[..., 2], 0)+.006   # ผ้าห้อยตรงลงจากจุดที่นูนสุด ไม่มุดเข้าใต้ชายเสื้อ
+        uv = np.stack(np.meshgrid(np.linspace(0, w, n), np.linspace(0, L, m)), -1); g = grid(P, uv, flip=not back); W = np.tile(one('hips'), (len(g[0]), 1)); t = np.repeat(np.linspace(0, 1, m), n)*swing; W = W*(1-t[:, None])+(one('thL')+one('thR'))*.5*t[:, None]; s.put(name, bl.subdiv(*g), mat, W=None, lod=lod, two=1); q = s.parts[-1]; W = np.zeros((len(q['v']), len(BN))); t = np.clip((y0-q['v'][:, 1])/L, 0, 1)*swing; W[:, 0] = 1-t; k = sm(-.06, .06, q['v'][:, 0]); W[:, BI['thL']] = t*k; W[:, BI['thR']] = t*(1-k)
+        for o in s.parts[:-1]:
+            if o['name'] in ('shirt', 'skirt') and not back: dd, j = cKDTree(o['v']).query(q['v']); u = sm(.34, .22, dd)[:, None]; W = W*(1-u)+o['W'][j]*u   # ขยับตามชายเสื้อที่ทาบอยู่
+        q['W'] = W
     def sash(s, mat='team', tail=True): s.band('sash', s.wy-.045, s.wy+.045, .036, mat, tilt=-.10, lod=(520, 180, 70), res=.008); tail and s.strip('sashtail', .055, s.wy-.03, .34, .085, mat); tail and s.strip('sashtail2', .10, s.wy-.03, .25, .06, mat, over=.018)
     def kraben(s, mat='jong'): s.strip('kraben', 0, s.wy-.05, .24, .055, mat, back=True, over=.014, swing=0)
     def hair(s, top=.010, mat='hair', lod=(420, 170, 70)):
@@ -44,10 +50,10 @@ class Man:
         o = lambda P: top*sm(0, .035, P[:, 1]-line(P))+.0015+.004*(noise(P, 55, 4, 2)-.5)
         v, f = shell(s.B, (-.13, ey-.10, ez-.27), (.13, ey+.18, ez+.05), o, lambda p: (p[:, 1] > line(p)) & ~ear(p), res=.006, smooth=2); ob = bl.mesh('h', v, f); a = v[f].mean(1); bl.unwrap(ob, (a[:, 0] > 0).astype(int)); g = bl.get(ob); import bpy; bpy.data.objects.remove(ob); s.put('hair', g, mat, bone='head', lod=lod, imp=1.1)
     def headband(s, mat='team'):
-        e = s.b['eyes']['helper-l-eye'][0]; y = e[1]+.052; s.band('headband', y-.004, y+.042, .017, mat, tilt=.10, fold=.0025, nf=2, bones='head', imp=1.3, lod=(300, 120, 50), xz=.16, res=.006); z = e[2]-.205
+        e = s.b['eyes']['helper-l-eye'][0]; y = e[1]+.052; s.band('headband', y-.004, y+.042, .017, mat, tilt=.10, fold=.0025, nf=2, bones='head', imp=1.3, lod=(300, 120, 50), xz=.215, res=.006); z = e[2]-.205
         s.put('knot', join(tube([(-.012, y-.008, z-.010), (.012, y-.004, z-.012)], [.016, .016], 8), tube([(.0, y-.005, z-.012), (.03, y-.035, z-.03), (.036, y-.10, z-.035)], [.008, .019, .016], 8, flat=.35, up=(0, 0, 1), sub=4), tube([(.0, y-.005, z-.012), (-.022, y-.04, z-.03), (-.040, y-.085, z-.028)], [.008, .018, .014], 8, flat=.35, up=(0, 0, 1), sub=4)), mat, bone='head', lod=(140, 50, 12))
     def eyes(s):
-        for k, (c, r) in s.b['eyes'].items(): a = np.linspace(-.5*math.pi, .5*math.pi, 9); s.put('eye', disc([(r*math.cos(x)*.985+1e-4, r*math.sin(x)*.985) for x in np.linspace(-.1, math.pi/2, 7)], 14, tuple(c-V(0, 0, .0006)), np.array([[1, 0, 0], [0, 0, 1], [0, 1, 0]]).T@np.diag([1, 1, 1])), 'eye', bone='head', lod=(40, 12, 0), c=c, r=r, imp=1.6)
+        for k, (c, r) in s.b['eyes'].items(): a = np.linspace(-.5*math.pi, .5*math.pi, 9); s.put('eye', disc([(r*math.cos(x)*.985+1e-4, r*math.sin(x)*.985) for x in np.linspace(-.1, math.pi/2, 7)], 14, tuple(c-V(0, 0, .0006)), axang((1, 0, 0), math.pi/2)), 'eye', bone='head', lod=(40, 12, 0), c=c, r=r, imp=1.6)
     def kub(s, mat='straw'):
         e = s.b['eyes']['helper-l-eye'][0]; y = e[1]+.045; o = (0, y, e[2]-.095); R = axang((1, 0, 0), .06)
         s.put('hat', disc([(.215, 0), (.212, .008), (.17, .040), (.125, .074), (.085, .108), (.05, .136), (.022, .152), (1e-4, .158)], 48, o, R), mat, bone='head', lod=(300, 110, 48), imp=.9, o=V(*o)); g = disc([(1e-4, .135), (.08, .088), (.16, .034), (.213, -.001)], 32, o, R); s.put('hatin', (g[0], g[1], g[2]), 'strawin', bone='head', lod=(90, 40, 16), imp=.3)
@@ -56,7 +62,7 @@ class Man:
     def armcloth(s, mat='team'):
         for S, sg in (('R', -1), ('L', 1)):
             a, c = s.J['ua'+S], s.J['fa'+S]; d = unit(c-a); m = a+(c-a)*.52; r = .049; R = np.stack([unit(np.cross(V(0, 0, 1), d)), d, np.cross(unit(np.cross(V(0, 0, 1), d)), d)], 1); R[:, 0] *= np.sign(np.linalg.det(R)); q = s.B.P[np.abs((s.B.P-m)@d) < .02]; q = q[np.linalg.norm(q-m, axis=1) < .09]; c0 = m+((q-m)-((q-m)@d)[:, None]*d).mean(0); rr = np.linalg.norm((q-c0)-((q-c0)@d)[:, None]*d, axis=1).max()
-            s.put('ring'+S, lathe([(rr+.000, -.020), (rr+.007, -.014), (rr+.005, -.004), (rr+.009, .004), (rr+.006, .012), (rr+.000, .020)], 20, c0, R), mat, bone='ua'+S, lod=(150, 60, 24)); s.put('rk'+S, tube([c0+V(sg*rr*.9, 0, rr*.4), c0+V(sg*(rr+.02), -.03, rr*.5), c0+V(sg*(rr+.018), -.075, rr*.5)], [.008, .014, .010], 7, flat=.35, sub=3), mat, bone='ua'+S, lod=(40, 14, 0))
+            s.put('ring'+S, lathe([(rr+.000, -.020), (rr+.007, -.014), (rr+.005, -.004), (rr+.009, .004), (rr+.006, .012), (rr+.000, .020)], 20, c0, R), mat, bone='ua'+S, lod=(150, 60, 24)); mat != 'brass' and s.put('rk'+S, tube([c0+V(sg*rr*.9, 0, rr*.4), c0+V(sg*(rr+.02), -.03, rr*.5), c0+V(sg*(rr+.018), -.075, rr*.5)], [.008, .014, .010], 7, flat=.35, sub=3), mat, bone='ua'+S, lod=(40, 14, 0))
 # ---------- อาวุธ (แกน +z คือปลาย จุดจับอยู่ 0) ----------
 RZ = lambda a: axang((0, 0, 1), a)
 YZ = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)   # หมุนแกน y ไปเป็นแกน z

@@ -38,7 +38,7 @@ export const Tactics = {
 
   /* ---------- ผลต่อการรบ ---------- */
   rate(u, s) { let k = 1; if (this.rn > .5 && gunp(s)) k *= 1.5 - .1 * this.teams[u.team].up.powder; if (u.fa && u.fm === 1 && s.proj) k *= .87; return k; }, // ตัวคูณเวลาระหว่างการโจมตี
-  power(e, s, t) { let k = 1; if (e.fa && !s.proj) k *= FORM[e.fm].atk; if (this.nt > .5 && e.k === 'u' && t.k === 'u' && !this.seen(t.team, e)) k *= 1.3; return k; }, // ซุ่มโจมตีกลางคืนจากที่ข้าศึกมองไม่เห็น แรงขึ้น 30%
+  power(e, s, t) { let k = 1; if (e.fa && !s.proj) k *= FORM[e.fm].atk; if (this.nt > .5 && e.k === 'u' && t.k === 'u' && !this.seen(t.team, e)) k *= 1.3; if (s.ter && e.k === 'u') { let n = 0; for (const o of this.near(e.x, e.z, 9)) if (o.k === 'u' && o.type === 'spear' && this.ally(o.team, e.team) && o.hp > 0) n++; if (n >= 3) k *= s.ter; } return k; }, // ซุ่มโจมตีกลางคืนจากที่ข้าศึกมองไม่เห็น แรงขึ้น 30%
   tac(e, s, t) { // ตัวคูณความเสียหายตอนโดน
     const g = gunp(s), A = this.teams[e.team].up, D = this.teams[t.team].up; let k = 1 + (g ? UPG.powder.k * A.powder : UPG.blade.k * A.blade); if (t.k !== 'u') return k; if (!t.nav) k *= 1 - UPG.armor.k * D.armor;
     if (t.fa) { if (t.fm === 1 && !s.proj && e.fa && e.fm === 2) k *= 1.15; if (t.fm === 2 && s.proj) k *= 1.15; if (t.fm === 3) k *= s.proj ? 1.12 : .6; } return k;

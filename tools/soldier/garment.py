@@ -38,10 +38,26 @@ def biggest(f, n):
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     _, l = connected_components(coo_matrix((np.ones(len(f)*2), (np.r_[f[:, 0], f[:, 1]], np.r_[f[:, 1], f[:, 2]])), (n, n))); c = np.bincount(l[f[:, 0]]); return f[l[f[:, 0]] == c.argmax()]
 def compact(v, f): u = np.unique(f); m = np.full(len(v), -1); m[u] = np.arange(len(u)); return v[u], m[f]
+def tidy(f, c, n=.04):
+    '''ชิ้นผ้าเล็กๆ ที่หลงอยู่กลางชิ้นใหญ่ ให้รวมกับชิ้นรอบข้าง ไม่งั้นตอนลดเหลี่ยมจะเกิดจุดดำ'''
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    c = c.copy(); N = len(f); e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1); fi = np.tile(np.arange(N), 3); o = np.lexsort((e[:, 1], e[:, 0])); e, fi = e[o], fi[o]; q = np.where((e[1:] == e[:-1]).all(1))[0]; a, b = fi[q], fi[q+1]
+    for _ in range(3):
+        s = c[a] == c[b]; _, l = connected_components(coo_matrix((np.ones(s.sum()), (a[s], b[s])), (N, N))); z = np.bincount(l); sm_ = z[l] < n*N
+        if not sm_.any(): break
+        c[sm_] = 1-c[sm_]
+    return c
 def frontback(v, f, extra=None):
     """แบ่งหน้าผ้าเป็นชิ้นหน้าและหลัง เหมือนตัดเย็บจริง"""
-    n = nrm(v, f); n = lap(n, f, 24); c = (n[f][:, :, 2].mean(1) > 0).astype(int); return c if extra is None else c+2*extra
+    n = nrm(v, f); n = lap(n, f, 24); c = tidy(f, (n[f][:, :, 2].mean(1) > 0).astype(int)); return c if extra is None else c+2*extra
+def crumpled(v, f):
+    '''สัดส่วนรอยพับหักเกิน 70 องศา ผ้าปกติไม่เกิน .018 ผ้าที่จำลองพังราว .034'''
+    f = np.asarray(f); n = unit(np.cross(v[f[:, 1]]-v[f[:, 0]], v[f[:, 2]]-v[f[:, 0]])); e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1); fi = np.tile(np.arange(len(f)), 3); o = np.lexsort((e[:, 1], e[:, 0])); e, fi = e[o], fi[o]; q = np.where((e[1:] == e[:-1]).all(1))[0]; return ((n[fi[q]]*n[fi[q+1]]).sum(1) < .3).mean()
 def sew(B, body_ob, v, f, pin, cls, lv=1, over=None, **k):
+    r = sew1(B, body_ob, v, f, pin, cls, lv, over, **k); c = crumpled(r[0], r[1])
+    if c > .022: r = sew1(B, body_ob, v, f, pin, cls, lv, over, **{**k, 'self_col': False, 'grow': k.get('grow', .08)*.5}); print('ผ้ายับเกิน ทำใหม่', c, crumpled(r[0], r[1]))
+    return r
+def sew1(B, body_ob, v, f, pin, cls, lv=1, over=None, **k):
     o = bl.mesh('cl', v, f); bl.unwrap(o, cls); import bpy; col = [body_ob]+([bl.mesh('under', *over)] if over else []); r = bl.cloth(o, col, pin, **k)
     if over: bpy.data.objects.remove(col[1])
     bpy.data.objects.remove(o); sd = B.sd(r[0]); n = np.minimum(sd, 0); v2 = r[0]+B.N[B.t.query(r[0])[1]]*np.clip(.004-sd, 0, .03)[:, None]
