@@ -1,0 +1,33 @@
+// ภาพกลางคืนและฝน: แสงจันทร์ แสงคบไฟรอบอาคาร และเม็ดฝน (ภาพล้วน กติกาอยู่ใน tactics.js)
+import * as THREE from 'three';
+import { ground, U, WL } from './world.js';
+const C = (...a) => new THREE.Color(...a), DAY = [C(0xffdcaa), 5.2, .86, .16], DUSK = [C(1, .44, .2), 3.6, .84, .14], DARK = [C(.42, .58, 1), 1.65, .74, .12], LAMP = 90;
+const lamp = { vs: 'attribute vec4 la; varying vec2 u; varying float s; void main(){ u=position.xz; s=la.w; gl_Position=projectionMatrix*viewMatrix*vec4(la.x+position.x*la.w,la.y,la.z+position.z*la.w,1.); }', fs: 'uniform float k,time; varying vec2 u; varying float s; void main(){ float d=length(u),f=.9+.1*sin(time*7.+s*40.)*sin(time*4.3+s*17.); gl_FragColor=vec4(vec3(3.4,1.75,.62)*pow(max(0.,1.-d),1.6)*k*f,1.); }' };
+const drop = { vs: 'attribute vec4 ra; uniform vec3 c,rt; uniform float time; varying float a; void main(){ vec3 p=vec3(mod(ra.x-c.x,110.)-55.+c.x,mod(ra.y-time*(46.+ra.w*14.),46.),mod(ra.z-c.z,110.)-55.+c.z); a=position.y; p+=rt*position.x*.045+vec3(.12,1.,.05)*position.y*(1.5+ra.w); gl_Position=projectionMatrix*viewMatrix*vec4(p+vec3(0.,c.y,0.),1.); }', fs: 'uniform float k; varying float a; void main(){ gl_FragColor=vec4(vec3(.62,.70,.78),k*.5*(.25+.75*a)); }' };
+export class SkyFx {
+  constructor(scene, world, R, n, hdr) { // hdr: มีขั้นตอนปรับภาพทีหลัง ถ้าไม่มี แสงไฟต้องอ่อนลง
+    Object.assign(this, { scene, world, R, pw: hdr ? 1 : .34, n: 0, r: 0, t: 0 }); const g = new THREE.InstancedBufferGeometry(), c = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2); g.index = c.index; g.setAttribute('position', c.attributes.position); this.la = new THREE.InstancedBufferAttribute(new Float32Array(LAMP * 4), 4); g.setAttribute('la', this.la);
+    this.lamps = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: lamp.vs, fragmentShader: lamp.fs, uniforms: { k: { value: 0 }, time: U.time }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, side: THREE.DoubleSide, toneMapped: false })); // คูณกับสีเดิม พื้นและตัวอาคารจึงสว่างเหมือนโดนไฟส่อง
+    const d = new THREE.InstancedBufferGeometry(), q = new Float32Array(n * 4).map((_, i) => Math.random() * [110, 46, 110, 1][i % 4]); d.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); d.setIndex([0, 1, 2, 0, 2, 3]); d.setAttribute('ra', new THREE.InstancedBufferAttribute(q, 4)); d.instanceCount = n;
+    this.rain = new THREE.Mesh(d, new THREE.ShaderMaterial({ vertexShader: drop.vs, fragmentShader: drop.fs, uniforms: { k: { value: 0 }, c: { value: new THREE.Vector3() }, rt: { value: new THREE.Vector3() }, time: U.time }, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); this.lamps.renderOrder = 4; this.rain.renderOrder = 6; for (const m of [this.lamps, this.rain]) { m.frustumCulled = false; m.visible = false; scene.add(m); }
+  }
+  set(n, r) { // ผสมแสงตามความมืดและฝน
+    const [a, b, k] = n < .5 ? [DAY, DUSK, n * 2] : [DUSK, DARK, n * 2 - 1], L = this.world.L, mix = i => a[i] + (b[i] - a[i]) * k; L.color.copy(a[0]).lerp(b[0], k).lerp(C(.62, .70, .78), r * .55); L.intensity = mix(1) * (1 - .42 * r); this.R.toneMappingExposure = mix(2); this.scene.environmentIntensity = mix(3) * (1 + .25 * r);
+  }
+  update(dt, S, view, cam, bm, known) {
+    const live = S && !S.menu, n = live ? S.nt : 0, r = live ? S.rn : 0, q = live && S === this.S ? Math.min(1, dt * 1.6) : 1; this.S = S; this.n += (n - this.n) * q; this.r += (r - this.r) * q; if (this.n < .002) this.n = 0; if (this.r < .002) this.r = 0; const key = this.n + '|' + this.r; if (key !== this.key) { this.key = key; this.set(this.n, this.r); }
+    this.lamps.visible = this.n > .02; this.rain.visible = this.r > .02; if (this.rain.visible) { const u = this.rain.material.uniforms; u.k.value = this.r; u.c.value.set(view.x, WL, view.z); u.rt.value.setFromMatrixColumn(cam.matrixWorld, 0); }
+    if (!this.lamps.visible) return; this.lamps.material.uniforms.k.value = this.n * this.pw; if ((this.t -= dt) > 0) return; this.t = .25; let i = 0; const put = (x, z, s) => { if (i < LAMP && Math.abs(x - view.x) < 110 && Math.abs(z - view.z) < 110) this.la.setXYZW(i++, x, Math.max(ground(x, z), WL) + 1, z, s); };
+    for (const [id, b] of bm) if (!b.wall && !b.sink && b.e.prog >= 1 && known.has(id)) put(b.e.x, b.e.z, b.e.type === 'hq' ? 19 : b.e.type === 'gate' || b.e.type === 'tower' ? 10 : 11); for (const c of S.cities) put(c.x, c.z, 11); for (const T of S.teams) { const g = S.ents.get(T.gid); if (g && S.seen(S.view ?? 0, g)) put(g.x, g.z, 9); } this.lamps.geometry.instanceCount = i; this.la.needsUpdate = true;
+  }
+}
+/* ไอคอนวาดเองของอัปเกรด ขบวน และสภาพฟ้า */
+const svg = (b, v = '0 0 48 48') => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v}" width="96" height="96">${b}</svg>`), dots = P => svg(P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.3" fill="#ffe3a0"/>`).join(''));
+export const ICO = {
+  blade: svg('<path d="M36 4l8 1-1 8-22 22-7-7z" fill="#dfe3e6"/><path d="M36 4l8 1-26 27-4-4z" fill="#fff"/><path d="M9 25l14 14-3 3-5-3-7 7-5-5 7-7-4-6z" fill="#dca94a"/>'),
+  armor: svg('<path d="M24 4l17 6v13c0 11-7 17-17 22C14 40 7 34 7 23V10z" fill="#dca94a"/><path d="M24 9l12 4v10c0 8-5 12-12 16z" fill="#a8452e"/><path d="M24 9v30C17 35 12 31 12 23V13z" fill="#c9603f"/>'),
+  powder: svg('<circle cx="21" cy="29" r="15" fill="#3c3a3a"/><circle cx="16" cy="24" r="4" fill="#77716c"/><path d="M29 17l5-6c3-3 6-1 7 2" fill="none" stroke="#dca94a" stroke-width="3"/><path d="M42 6l1 5 4 2-4 2-1 5-2-5-4-2 4-2z" fill="#ffb13d"/>'),
+  cart: svg('<path d="M4 12h34l5 14H9z" fill="#b98643"/><path d="M8 12c4-9 22-9 27 0z" fill="#ffe3a0"/><circle cx="24" cy="31" r="12" fill="none" stroke="#dca94a" stroke-width="4"/><path d="M24 20v22M13 31h22M16 23l16 16M32 23L16 39" stroke="#dca94a" stroke-width="2"/>'),
+  f0: dots([[10, 14], [24, 9], [38, 17], [15, 30], [31, 27], [22, 40], [39, 38]]), f1: dots([0, 1, 2, 3, 4].flatMap(i => [[6 + i * 9, 19], [6 + i * 9, 30]])), f2: dots([[24, 8], [17, 19], [31, 19], [24, 19], [10, 30], [19, 30], [29, 30], [38, 30], [5, 41], [14, 41], [24, 41], [34, 41], [43, 41]]), f3: dots([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => [24 + 17 * Math.sin(i * .6283), 24 - 17 * Math.cos(i * .6283)])),
+};
+export const WX = { n: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a8.500 8.500 0 1 0 11 11z" fill="#cfdcff"/></svg>', r: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 3L4 11M14 3l-3 8M21 3l-3 8M9 14l-3 8M16 14l-3 8" stroke="#9fd0ff" stroke-width="2.200" stroke-linecap="round"/></svg>' };
