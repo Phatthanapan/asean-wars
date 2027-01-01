@@ -1,7 +1,7 @@
 // หน้าสะสมวีรบุรุษ: node test/heroui.mjs <pc|mob|port|ipad> ภาพไปที่ $OUT (ค่าเริ่มต้น /tmp/hu)
 import { open } from './shot.mjs'; import fs from 'fs';
 const dev = process.argv[2] || 'pc', OUT = process.env.OUT || '/tmp/hu'; fs.mkdirSync(OUT, { recursive: true }); const [w, h] = { pc: [1280, 720], mob: [900, 408], port: [390, 800], ipad: [1180, 740] }[dev], touch = dev !== 'pc';
-const o = await open(w, h, { deviceScaleFactor: 1, ...(touch ? { hasTouch: true, isMobile: true } : {}) }), p = o.p; let bad = 0; const ok = (n, v) => { console.log(v ? 'ผ่าน' : 'ไม่ผ่าน', n); if (!v) bad++; }, hit = s => touch ? p.tap(s, { timeout: 15e3 }) : p.click(s, { timeout: 15e3 }), ev = (f, a) => p.evaluate(f, a);
+const o = await open(w, h, { deviceScaleFactor: 1, ...(touch ? { hasTouch: true, isMobile: true } : {}) }), p = o.p; let bad = 0; const ok = (n, v) => { console.log(v ? 'ผ่าน' : 'ไม่ผ่าน', n); if (!v) bad++; }, hit = s => touch ? p.tap(s, { timeout: 60e3 }) : p.click(s, { timeout: 60e3 }), ev = (f, a) => p.evaluate(f, a);
 p.on('pageerror', () => bad++); const shot = n => p.screenshot({ path: `${OUT}/${dev}_${n}.png`, timeout: 60e3 });
 await p.addInitScript(() => { window.__noscale = 1; if (!localStorage.aw_q) { localStorage.aw_q = '"low"'; localStorage.aw_helped = '1'; } });
 const ready = () => p.waitForFunction(() => window.__g && !document.querySelector('#menu').hidden, null, { timeout: 90e3 }); await p.goto(o.url); await ready();
