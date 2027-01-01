@@ -4,12 +4,17 @@ import numpy as np, anim; from core import *; from PIL import Image
 # คนขี่: ท่านั่งหลายที่ใช้ตัวเดียวกัน
 RIDE = {'ay_ewar': dict(neck=('war', 'neck')), 'ay_elord': dict(neck=('war', 'neck')), 'ay_emahout': dict(neck=('mahout', 'neck'), rump=('mahout', 'rump')), 'ay_ecrew': dict(feather=('feather', 'deck'), gun=('gun', 'deck'))}
 KIND = dict(sword='sword', spear='spear', bow='bow', gun='gun', elite='katana')
+KINDS = {}   # ท่าเฉพาะที่ไม่ใช่ค่าปกติ เช่น hongsa_elite ใช้ท่าปืน
+for _m in ('men_sea', 'men_east', 'men7'):
+    try: KINDS.update(__import__(_m).KINDS)
+    except ModuleNotFoundError as e:
+        if e.name != _m: raise
 def main(src, dst, pk):
     lo, hi = bytearray(), bytearray(); ML, MH_ = {}, {}
     def put(b, a):
         while len(b) % 4: b.append(0)
         o = len(b); b.extend(a.tobytes()); return o
-    for n, k in RIDE.items() if pk == 'ayr' else [(f'{pk}_{u}', k) for u, k in KIND.items()]:
+    for n, k in RIDE.items() if pk == 'ayr' else [(f'{pk}_{u}', KINDS.get(f'{pk}_{u}', k)) for u, k in KIND.items()]+([(f'{pk}_{u}', dict(neck=('war', 'neck'))) for u in ('ewar', 'elord')] if pk != 'ay' else []):
         p = f'{src}/{n}.pkl'
         if not os.path.exists(p): print('ไม่มี', n); continue
         d = pickle.load(open(p, 'rb')); ride = isinstance(k, dict); A = np.concatenate([anim.bake_ride(d['J'], x) for x in k.values()]) if ride else anim.bake(d['J'], k, d['string']); q = A.copy(); q[..., :4] *= 32767; q[..., 4:7] *= 8192; q[..., 7] *= 8192; ML[n] = dict(nb=len(BN), anim=put(lo, np.clip(np.round(q), -32767, 32767).astype(np.int16)), clips=len(A), lods=[None, None, None]); MH_[n] = {}
