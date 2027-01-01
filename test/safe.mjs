@@ -1,0 +1,6 @@
+// iPad แนวตั้งที่มีแถบล่างของระบบ: ปุ่มข้างต้องไม่โดนแผงสร้างบัง: node test/safe.mjs
+import { open } from './shot.mjs';
+const o = await open(834, 1056, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 }), p = o.p, cdp = await p.context().newCDPSession(p); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 20, bottomMax: 20 } });
+await p.addInitScript(() => { localStorage.aw_q = '"low"'; localStorage.aw_helped = '1'; window.__noscale = 1; }); await p.goto(o.url); await p.waitForFunction(() => window.__g && !document.querySelector('#menu').hidden, null, { timeout: 150e3 });
+await p.evaluate(() => __g.launch({ facs: ['ayut', 'hongsa'], diff: 'easy', map: 'water' })); await p.waitForFunction(() => __g.S && !__g.S.menu, null, { timeout: 90e3 }); await p.waitForTimeout(1200);
+const r = await p.evaluate(() => { const R = s => document.querySelector(s).getBoundingClientRect(); document.querySelector('#bigb').hidden = false; return { side: R('#side').bottom, pan: R('#pan').top, inset: innerHeight - R('#dock').bottom }; }); const ok = r.inset === 20 && r.side <= r.pan; console.log(ok ? 'ผ่าน' : 'ไม่ผ่าน', JSON.stringify(r)); await o.close(); process.exit(ok ? 0 : 1);

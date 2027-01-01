@@ -121,7 +121,7 @@ const shared = { time: { value: 0 }, hide: { value: null }, hideN: { value: null
 export function setUnitShared(hide, fogT, size, time, hn) { if (time) shared.time = time; if (hn) shared.hideN.value = hn; shared.hide.value = hide; shared.fogT.value = fogT; shared.fogS.value = size; }
 
 // กรองค่าเสีย (NaN, อนันต์) ตรวจจากบิตโดยตรง เพราะการ์ดจอ Apple ตัด isnan ทิ้งได้ และ min/max กับค่าเสียให้ผลไม่เหมือนกันในแต่ละรุ่น
-export const SAFE = 'bool badC(vec3 c){ return any(equal(floatBitsToUint(c)&uvec3(0x7f800000u),uvec3(0x7f800000u))); } vec3 safeC(vec3 c,float m){ return badC(c)?vec3(0.):clamp(c,0.,m); }';
+export const SAFE = 'bool badC(vec3 c){ return any(equal(floatBitsToUint(c)&uvec3(0x7f800000u),uvec3(0x7f800000u)))||max(c.r,max(c.g,c.b))>200.; } vec3 safeC(vec3 c,float m){ return badC(c)?vec3(0.):clamp(c,0.,m); }';
 const VPARS = `
 attribute vec4 vcol; attribute vec4 vaux; attribute vec4 vbi; attribute vec4 iPos; attribute vec4 iAnim; attribute vec4 iTint;
 uniform sampler2D boneT; uniform float nb;
