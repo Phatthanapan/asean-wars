@@ -14,7 +14,7 @@ def person(n, out):
     if sh and jo: jo['v'] = SB.tuck(jo['v'], jo['f'], [sh], .010)[0]
     bv, c = SB.tuck(bv, bf, [p for p in d['parts'] if p['name'] in ('shirt', 'jong', 'shoeR', 'shoeL')], .010); h = SB.spread(c.astype(float), bf, 2, 'minimum') > .5; cu = b['uv'].mean(1); mouth = ((cu[:, 0] > .75) & (cu[:, 1] < .145)) | ((cu[:, 0] < .16) & (cu[:, 1] > .54) & (cu[:, 1] < .64)); k = ~h[bf].all(1) & ~mouth; u = np.unique(bf[k]); mp = np.full(len(bv), -1); mp[u] = np.arange(len(u)); hd = W[u][:, BI['head']]; hn = W[u][:, [BI['haR'], BI['haL']]].sum(1)
     parts = [dict(name='body', v=bv[u], f=mp[bf[k]], uv=b['uv'][k], W=W[u], mat='skin', imp=1.15, lod=(4200, 1100, 340), keep=np.clip(hd*(bv[u][:, 2] > .04)+.3*hn, 0, 1))]+d['parts']
-    parts[0]['eyes'] = [(np.array(c), r) for c, r in b['eyes'].values()]; ey = np.mean([c for c, _ in b['eyes'].values()], 0); q = bv[(np.abs(bv[:, 0]) < .006) & (bv[:, 1] < ey[1]-.045) & (bv[:, 1] > ey[1]-.085)]; i = q[:, 2].argmax(); parts[0]['lip'] = q[i]
+    parts[0]['eyes'] = [(np.array(c), r) for c, r in b['eyes'].values()]; ey = np.mean([c for c, _ in b['eyes'].values()], 0); q = bv[(np.abs(bv[:, 0]) < .006) & (bv[:, 1] < ey[1]-.045) & (bv[:, 1] > ey[1]-.085)]; i = q[:, 2].argmax(); parts[0]['lip'] = q[i]; q = bv[(np.abs(bv[:, 0]) < .006) & (bv[:, 1] < ey[1]-.055) & (bv[:, 1] > ey[1]-.085)]; parts[0]['lips'] = q[q[:, 2].argmax()]-np.array([0, .008, 0]) # lip = ใต้จมูก (หนวด) lips = กลางปาก
     for p in parts: p['ex'] = {'wpn': 4, 'off': 8, 'aux': 12}.get(BN[p['W'].sum(0).argmax()], 0)
     assemble(n, out, parts, dict(skin=d['skin'], pal=d['pal']), dict(J=b['J']), hw=lambda q: W[u][:, BI['head']][q].mean())
 def mount(kind, out, pal):

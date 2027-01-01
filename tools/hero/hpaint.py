@@ -78,7 +78,7 @@ def color(p, P, N, ao, uv, man):
         d = motif(p, P, uv); e = .0022 if m in ('gilt', 'saddle', 'flag') else .0013; g = aa(d, e); th = .88+.12*np.sin(v*2*math.pi/.0028); c = mix(base, gold(1. if m == 'gilt' else .94)*(th if m != 'gilt' else 1+0*th)[:, None], g); rim = aa(d-.0016, .0016)*(1-g); c = c*(1-.35*rim)[:, None]; return c*dk, (.40 if m == 'gilt' else .74)-.16*g+.1*n3
     if m in ('gold', 'goldflower'):
         c = gold(); 
-        if m == 'goldflower': r = np.hypot(u, v); gm = sm(p['R']*.34, p['R']*.28, r)*(p['R'] > .06); c = mix(c, C(.48, .02, .03)*O*(.7+.6*n2)[:, None], gm)
+        if m == 'goldflower': r = np.hypot(u, v); gm = sm(p.get('R', .05)*.34, p.get('R', .05)*.28, r)*(p.get('R', .05) > .06); c = mix(c, C(.48, .02, .03)*O*(.7+.6*n2)[:, None], gm)
         return c, .30+.16*n2
     if m == 'scale':
         t = .026; r = v/t; i = np.floor(r); w = .030; X = wrap(u+(i % 2)*w/2, w)/w*2; f = r-i; E = f-(.10+.40*X*X); c = C(*PAL[T.get('scale', 'black')])*O*(1.1+.8*n2)[:, None]; c = mix(c, gold(), sm(.30, .18, E)*sm(-.02, .03, E)+(E < 0)*0); c = c*(.45+.55*sm(-.05, .12, E))[:, None]; return c*dk, .34+.18*n2
@@ -93,11 +93,12 @@ def color(p, P, N, ao, uv, man):
             s = np.sign(e[0]); dx, dy = (x-e[0])*s, y-e[1]; d = np.sqrt((P-e)**2@np.ones(3)); f = z > e[2]-.01
             by = .0235+.0065*np.sin(np.clip((dx+.020)/.046, 0, 1)*2.3)-.004*sm(.016, .030, dx); w = .0052*man['pal'].get('browk', 1.)*sm(.009, .0155, np.abs(x))*sm(-.026, -.016, dx)*(1-.75*sm(.008, .032, dx))+.0004; hair = .78+.22*np.sin((dx*2+dy*1.2)*2600); br = np.maximum(br, sm(w, w*.35, np.abs(dy-by))*hair*f*(np.abs(dx) < .034))
             up = dy > -.001+.05*np.abs(dx); ln = np.maximum(ln, sm(R*1.22, R*1.06, d)*up*.9*f); ln = np.maximum(ln, sm(R*1.16, R*1.05, d)*(~up)*.35*f); ln = np.maximum(ln, .30*sm(.0016, .0004, np.abs(dy-.0135+dx*dx*9))*(np.abs(dx) < .018)*f)
-        k = man.get('brow', .92); c = mix(c, C(.055, .038, .030)*O, np.clip(br*k+ln, 0, 1)); lp = p.get('lip'); 
-        if lp is not None: q = np.maximum(np.abs(x)/.024, np.abs(y-lp[1]+.10*x*x/.03)/.0115); c = mix(c, c*C(1.02, .70, .66), .75*sm(1.05, .7, q)*(z > lp[2]-.014)*man.get('lips', .6))
+        k = man.get('brow', .92); c = mix(c, C(.055, .038, .030)*O, np.clip(br*k+ln, 0, 1)); lp = p.get('lip'); lq = p.get('lips', lp); 
+        if lp is not None: q = np.maximum(np.abs(x)/.025, np.abs(y-lq[1]+.10*x*x/.03)/(.0125*(1-.55*np.clip(np.abs(x)/.025, 0, 1)**2))); c = mix(c, c*C(1.02, .70, .66), .75*sm(1.05, .7, q)*(z > lq[2]-.020)*man.get('lips', .6))
         if man['pal'].get('rouge'):
             for e, R in p['eyes']: q = np.hypot((x-e[0]*1.28)/.026, (y-e[1]+.034)/.019); c = mix(c, c*C(1.06, .80, .78), .55*sm(1.15, .2, q)*(z > e[2]-.05))
-            q = np.maximum(np.abs(x)/.025, np.abs(y-lp[1]+.10*x*x/.03)/.0115); c = mix(c, C(.50, .10, .095)*O, .50*sm(1.05, .7, q)*(z > lp[2]-.014))
+            q = np.maximum(np.abs(x)/.025, np.abs(y-lq[1]+.10*x*x/.03)/(.0125*(1-.55*np.clip(np.abs(x)/.025, 0, 1)**2))); c = mix(c, C(.42, .085, .080)*O, .44*sm(1.05, .7, q)*(z > lq[2]-.020)); e = p['eyes'][0][0]; hl = y-(e[1]-.055+.114*sm(e[2]-.080, e[2]+.005, z)); er = np.hypot(z-(e[2]-.085), (y-(e[1]-.020))/1.25); c = mix(c, C(.020, .016, .015)*O*(.8+.5*np.sin(z*900+y*300)**2)[:, None], sm(-.004, .006, hl)*sm(.032, .040, er))
+        if man['pal'].get('legs'): c = mix(c, C(*man['pal']['legs'])*O*(.75+.5*n2)[:, None], ((y < .80) & (np.abs(x) < .30)).astype(float)) # สนับแข้งกับกางเกงต่อกัน ไม่เห็นผิวเข่า
         ms = man['pal'].get('mous')
         if ms and lp is not None:
             dx, dy = np.abs(x-lp[0]), y-lp[1]; f = z > lp[2]-.045; st = .72+.28*np.sin((dx*1.4+dy*.5)*2300); q = sm(.0060, .0025, np.abs(dy-.0050+dx*.24-.0035*np.sin(dx*90)))*sm(.040, .028, dx)*(.35+.65*sm(.001, .006, dx)); c = mix(c, C(.050, .036, .030)*O, np.clip(q*st*f*ms, 0, 1)); sh = f*sm(-.008, -.022, dy)*sm(-.075, -.05, dy)*sm(.075, .05, dx); c = c*(1-.14*sh*ms)[:, None]
@@ -114,7 +115,7 @@ def color(p, P, N, ao, uv, man):
     if m == 'lace':   # แผ่นเกราะลงรัก ร้อยเชือกไหมเป็นแถว
         t = p.get('row', .050); r = v/t; f = r-np.floor(r); w = .0165; X = np.abs(wrap(u, w))/w; la = sm(.36, .30, X)*(f < .80); c = C(.030, .026, .028)*O*(.9+.7*n2)[:, None]; c = mix(c, C(*PAL[T.get('lace', 'red')])*O*(.86+.22*np.sin(v*2*math.pi/.0052))[:, None], la); gd = aa(np.abs(f-.90)*t-.0032, .0012); c = mix(c, gold(), gd); return c*dk*(.62+.38*sm(.0, .14, f))[:, None], np.where(la > .5, .78, .28)
     if m == 'coat':   # ขนม้า
-        b = C(*T.get('coat', (.115, .050, .026)))*O; dp = crack(P+.02*np.stack([n2, n1, n2], 1), .085, 7); b = b*(.84+.16*n2+.22*n1+.05*(n3-.5)+.16*sm(.05, .5, dp)*(y > .9))[:, None]; b = mix(b, b*.55, .6*sm(1.30, 1.42, y)*(z < .5)+.5*sm(.98, .84, y)); leg = sm(.78, .50, y); b = mix(b, C(.020, .016, .016)*O, np.clip(leg*.92+.55*sm(.13, .30, z-1.06)*sm(1.80, 1.50, y)*(z > 1.05), 0, 1)); sk = sm(.19, .15, y)*(np.abs(z+.6) < .35)*(x > 0); b = mix(b, C(.70, .66, .60)*O*(.9+.2*n2)[:, None], sk); bl_ = sm(.030, .022, np.hypot(x*1.1, (y-1.80)*.42))*(z > 1.0); b = mix(b, C(.78, .74, .68)*O, bl_); return b*(.50+.50*cav)[:, None], .44+.16*n2
+        b = C(*T.get('coat', (.115, .050, .026)))*O; dp = crack(P+.02*np.stack([n2, n1, n2], 1), .085, 7); b = b*(.84+.16*n2+.22*n1+.05*(n3-.5)+.16*sm(.05, .5, dp)*(y > .9))[:, None]; b = mix(b, b*.55, .6*sm(1.30, 1.42, y)*(z < .5)+.5*sm(.98, .84, y)); leg = sm(.78, .50, y); b = mix(b, C(.020, .016, .016)*O, np.clip(leg*.92+.55*sm(.13, .30, z-1.06)*sm(1.80, 1.50, y)*(z > 1.05), 0, 1)); sk = sm(.19, .15, y)*(np.abs(z+.6) < .35)*(x > 0); b = mix(b, C(.70, .66, .60)*O*(.9+.2*n2)[:, None], sk); bl_ = sm(.030, .022, np.hypot(x*1.1, (y-1.80)*.42))*(z > 1.0); b = mix(b, C(.78, .74, .68)*O, bl_); return b*(.50+.50*cav)[:, None], .62+.14*n2
     if m == 'black': return C(.028, .025, .028)*O*(.8+.7*n2)[:, None]*dk, .24+.18*n2
     if m == 'fringe': g = aa(np.minimum.reduce([lotus(u, p['H']-.006-v, .0289*1.0, .045), np.abs(v-.016)-.004, np.abs(v-.030)-.0018]), .0016); return mix(C(*PAL[T.get('parasol', 'cream')])*O*(.84+.2*n2)[:, None], gold(), g)*dk, .7-.2*g
     if m == 'redcord': return C(.45, .035, .03)*O*(.75+.35*np.sin((u+v)*2*math.pi/.008)**2)[:, None]*dk, .8+0*x
