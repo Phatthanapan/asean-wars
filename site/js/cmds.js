@@ -2,7 +2,8 @@
 import { UN, BL, SKILL } from './data.js'; import { Math } from './dmath.js'; import { H, FIELDS } from './world.js'; import { UPG, FORM } from './tactics.js';
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), num = v => typeof v === 'number' && Number.isFinite(v), lim = v => Math.max(1 - H, Math.min(H - 1, v)), pt = p => Array.isArray(p) && num(p[0]) && num(p[1]) ? [lim(p[0]), lim(p[1])] : null;
 export function apply(S, team, c) { // คืนข้อความเมื่อทำไม่ได้ หรือผลของการสร้างกำแพง
-  if (!c || S.over || S.teams[team]?.out) return null; const ids = Array.isArray(c.ids) ? [...new Set(c.ids.filter(Number.isInteger))].slice(0, 200) : [], xy = num(c.x) && num(c.z) ? [lim(c.x), lim(c.z)] : null, mine = k => ids.map(i => S.ents.get(i)).filter(e => e && e.k === 'u' && e.team === team && (!k || (e.type === 'cart') === (k === 'cart')));
+  if (!c || S.over || S.teams[team]?.out) return null; const ids = Array.isArray(c.ids) ? [...new Set(c.ids.filter(i => Number.isInteger(i) && !S.ents.get(i)?.npc))].slice(0, 200) : [], xy = num(c.x) && num(c.z) ? [lim(c.x), lim(c.z)] : null, mine = k => ids.map(i => S.ents.get(i)).filter(e => e && e.k === 'u' && e.team === team && (!k || (e.type === 'cart') === (k === 'cart')));
+  if (S.sc) { if (c.k === 'sc') return S.scCmd(c); const r = S.scBars(c); if (r) return r; } // กติกาของด่าน ดู scen.js
   switch (c.k) {
     case 'go': if (!xy) return null; S.order(team, ids, { t: c.slow ? 'move' : 'amove', x: xy[0], z: xy[1] }); return null;
     case 'hit': { const t = S.ents.get(c.id); if (t && S.foe(t.team, team)) S.order(team, ids, { t: 'attack', id: t.id }); return null; }
