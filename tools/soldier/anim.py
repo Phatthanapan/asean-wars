@@ -38,12 +38,13 @@ def solve(J, p, kind, string=None):
     else:
         D = dr(p['D']); G = pos(p['G']); ac = D if kind != 'gun' else unit(D*.80+dr(p['U'])*.60); g, fw = hand('R', G, ac, pl('R', (-.7, -.7, -.3))); u = dr(p['U']) if kind == 'gun' or 'U' in p else fw; B = fr2(D, u); B = np.stack([np.cross(B[:, 1], B[:, 0]), B[:, 1], B[:, 0]], 1); R['wpn'] = B; T['wpn'] = g-D*p.get('s', 0)
         k = p.get('two', 0)
-        if kind == 'sword': N, U = dr(p['N']), R['chest']@Y_; S_ = fr2(N, U); S_ = np.stack([np.cross(S_[:, 1], S_[:, 0]), S_[:, 1], S_[:, 0]], 1); g, _ = hand('L', pos(p['L']), S_[:, 1], pl('L', (.75, -.65, -.1))); R['off'] = S_; T['off'] = g
+        if kind == 'sword': N, U = dr(p['N']), dr(p['LU']) if 'LU' in p else R['chest']@Y_; S_ = fr2(N, U); S_ = np.stack([np.cross(S_[:, 1], S_[:, 0]), S_[:, 1], S_[:, 0]], 1); g, _ = hand('L', pos(p['L']), S_[:, 1], pl('L', (.75, -.65, -.1))); R['off'] = S_; T['off'] = g
         else:
             a = T['wpn']+B@V(0, -.030 if kind == 'gun' else 0, p['l']); b = pos(p['L']); ac = unit(D*k+dr(p.get('LD', (.1, -.25, .95)))*(1-k)); hand('L', a*k+b*(1-k), ac, pl('L', (.7, -.7, -.2))); R['off'] = I; T['off'] = V(0, 0, 0)
         R['aux'] = I; T['aux'] = V(0, 0, 0)
-    o = []
-    for b in BN: o.append(np.r_[quat(R[b]), T[b]-(R[b]@J[b] if b not in ('wpn', 'off', 'aux') else 0), p.get('av', 1) if b == 'aux' else 1])
+    if 'rod' in p: R['aux'], T['aux'] = R['wpn'], T['wpn']
+    sc = dict(aux=p.get('av', 1), wpn=p.get('wv', 1), off=p.get('ov', 1)); o = []
+    for b in BN: o.append(np.r_[quat(R[b]), T[b]-(R[b]@J[b] if b not in ('wpn', 'off', 'aux') else 0), sc.get(b, 1)])
     return np.array(o)
 d2 = math.radians
 BASE = dict(h=V(0, -.025, 0), hR=V(0, 0, 0), sR=V(.02, 0, 0), cR=V(.02, 0, 0), nR=V(0, 0, 0), fR=V(-.155, .069, -.10, 0, -.45), fL=V(.145, .069, .13, 0, .22))
@@ -96,8 +97,29 @@ def clips(kind):
         up = P_(i, h=V(0, -.04, -.04), hR=V(-.05, -.25, 0), sR=V(-.10, 0, 0), cR=V(-.10, 0, 0), nR=V(.12, .25, 0), G=(-.05, 1.74, .22), D=(-.05, .52, -.85), fL=V(.13, .11, .26, -.2, .1), eR=(-.9, .0, .3), eL=(.9, .0, .3)); md = P_(up, h=V(0, -.09, .12), hR=V(.08, -.05, 0), sR=V(.06, 0, 0), cR=V(.06, 0, 0), nR=V(.02, .05, 0), G=(-.03, 1.50, .46), D=(0, .55, .84), fL=V(.13, .069, .44, 0, .05), eR=(-.9, -.3, 0), eL=(.9, -.3, 0)); dn = P_(md, h=V(0, -.16, .18), hR=V(.18, .05, 0), sR=V(.14, 0, 0), cR=V(.12, 0, 0), nR=V(-.18, 0, 0), G=(-.02, 1.00, .42), D=(.04, -.20, .98), eR=(-.8, -.6, 0), eL=(.8, -.6, 0))
         L = [dict(G=(-.40, 1.40, .22), D=(-.2, .9, .2), two=0, L=(.45, 1.35, .25)), dict(G=(-.58, 1.32, .05), D=(-.6, .75, .1), two=0, L=(.55, 1.28, .1)), dict(G=(-.60, 1.20, -.08), D=(-.55, .83, .02), two=0, L=(.56, 1.15, -.09))]
         return dict(idle=lambda t: breathe(i, t), walk=lambda t: jog(w, t), attack=lambda t: keys([(0, i), (.32, up), (.42, md), (.52, dn), (.66, dn), (1, i)], t), die=lambda t: fall(i, L, t), idle2=lambda t: breathe(i2, t))
-def bake(J, kind, string=None):
-    C_ = clips(kind); o = np.array([[solve(J, C_[c](f/FR if c != 'die' else f/(FR-1)), kind, string) for f in range(FR)] for c in ('idle', 'walk', 'attack', 'die', 'idle2')]); q = o[..., :4]
+def flipq(o):
+    q = o[..., :4]
     for c in range(len(o)):
         for f in range(1, FR): s = (q[c, f]*q[c, f-1]).sum(-1) < 0; q[c, f][s] *= -1
     return o
+def ride(J, kind):
+    '''คนบนหลังช้าง สะโพกอยู่กับที่ ช้างพาไปเอง ท่าโจมตีตรงจังหวะช้างเงื้อ (.32) และลง (.5)'''
+    hy = J['hips'][1]; st = dict(neck=(.40, -.60, .06, .30, .35), rump=(.40, -.50, .20, .1, .45)); who, seat = kind
+    if seat in st: a, b, c, pt, yw = st[seat]; base = dict(h=V(0, 0, 0), hR=V(0, 0, 0), sR=V(.06, 0, 0), cR=V(.04, 0, 0), nR=V(-.06, 0, 0), fR=V(-a, hy+b, c, pt, -yw), fL=V(a, hy+b, c, pt, yw), kn=(.75, .35, 1.))
+    else: base = dict(h=V(0, 0, 0), hR=V(-.08, 0, 0), sR=V(.10, 0, 0), cR=V(.06, 0, 0), nR=V(-.06, 0, 0), fR=V(-.05, hy-.06, .30, .3, -.5), fL=V(.06, hy-.06, .40, .3, .5), kn=(.55, 1., .25))
+    sw = lambda p, t, k=1.: (lambda q, a: (q.update(hR=q['hR']+V(.035*math.sin(2*a), 0, -.04*math.sin(a))*k, sR=q['sR']+V(-.03*math.sin(2*a), 0, .05*math.sin(a))*k, nR=q['nR']+V(0, 0, .02*math.sin(a))*k), q)[1])(P_(p), t*2*math.pi)
+    if who == 'war':
+        i = P_(base, G=(-.27, 1.06, .24), D=(.16, .90, .36), s=0, l=.40, two=1, L=(.3, .95, .2), eR=(-.9, -.4, -.2), eL=(.8, -.5, .1)); up = P_(i, sR=V(-.08, -.15, 0), cR=V(-.10, -.20, 0), nR=V(.05, .30, 0), G=(-.24, 1.48, .06), D=(-.10, .90, -.42), eR=(-.9, .1, 0)); md = P_(up, sR=V(.08, .05, 0), cR=V(.08, .05, 0), nR=V(-.05, -.05, 0), G=(-.16, 1.36, .40), D=(-.08, .55, .83)); dn = P_(md, sR=V(.12, -.15, .08), cR=V(.10, -.10, .06), nR=V(-.10, -.05, 0), G=(-.36, 1.24, .36), D=(-.62, -.10, .78))
+    elif who == 'mahout':
+        i = P_(base, G=(-.28, 1.05, .26), D=(.10, .75, .55), L=(.23, .96, .25), N=(.1, .0, 1), eR=(-.9, -.5, -.2)); up = P_(i, G=(-.30, 1.45, .12), D=(0, .9, -.1), sR=V(-.04, 0, 0)); md = P_(i, G=(-.22, 1.28, .36), D=(.05, .4, .9)); dn = P_(i, G=(-.18, 1.08, .42), D=(.08, -.25, .95), sR=V(.16, 0, 0), cR=V(.10, 0, 0))
+    elif who == 'feather':
+        f = dict(eR=(-.9, -.6, -.2), eL=(.9, -.6, -.2), av=0); i = P_(base, G=(-.33, 1.20, .22), D=(-.42, .90, .05), L=(.33, 1.20, .22), N=(0, 0, 1), LU=(.42, .90, .05), **f); up = P_(i, G=(-.30, 1.62, .08), D=(-.15, .98, -.05), L=(.30, 1.62, .08), LU=(.15, .98, -.05)); md = P_(i, G=(-.34, 1.42, .34), D=(-.5, .6, .6), L=(.34, 1.42, .34), LU=(.5, .6, .6)); dn = P_(i, G=(-.38, 1.22, .36), D=(-.75, .30, .55), L=(.38, 1.22, .36), LU=(.75, .30, .55))
+    else:
+        i = P_(base, G=(-.20, 1.14, .32), D=(.35, .80, .45), L=(.22, .98, .28), N=(.1, 0, 1), eR=(-.9, -.5, -.2), rod=1, wv=0, ov=0, nR=V(0, .25, 0)); up = P_(i, cR=V(.06, .15, 0), G=(-.06, 1.22, .40), D=(.80, .40, .25)); md = P_(up, G=(-.02, 1.20, .40), D=(.86, .18, .25)); dn = P_(i, sR=V(-.06, 0, 0), nR=V(.1, -.1, 0), G=(-.20, 1.25, .25), D=(.15, .95, .1))
+    def idle(t): a = t*2*math.pi; q = sw(breathe(i, t, .8), t, .25); q['h'] = V(0, 0, 0); (who == 'feather') and q.update(D=q['D']+V(.16*math.sin(a), 0, .10*math.sin(a+1)), LU=q['LU']+V(.16*math.sin(a), 0, .10*math.sin(a+1))); return q
+    def die(t): q = lerp(i, P_(i, sR=V(.32, 0, .2), cR=V(.30, 0, .1), nR=V(.35, .2, .2)), float(sm(0, .7, t))); return q
+    return dict(idle=idle, walk=lambda t: sw(i, t), attack=lambda t: keys([(0, i), (.32, up), (.42, md), (.50, dn), (.66, dn), (1, i)], t), die=die)
+def bake_ride(J, kind): C_ = ride(J, kind); return flipq(np.array([[solve(J, C_[c](f/FR if c != 'die' else f/(FR-1)), 'spear' if kind[0] == 'war' else 'sword') for f in range(FR)] for c in ('idle', 'walk', 'attack', 'die')]))
+def bake(J, kind, string=None):
+    C_ = clips(kind); o = np.array([[solve(J, C_[c](f/FR if c != 'die' else f/(FR-1)), kind, string) for f in range(FR)] for c in ('idle', 'walk', 'attack', 'die', 'idle2')])
+    return flipq(o)

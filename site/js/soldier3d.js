@@ -1,7 +1,7 @@
 // ทหารแบบละเอียด: ร่างกายจริง ผ้ามีรอยยับ เท็กซ์เจอร์ต่อแบบ และโมเดล 3 ระดับตามระยะกล้อง สร้างด้วย tools/soldier
 import * as THREE from 'three';
 import { CLOUD } from './world.js';
-import { FR, SAFE, shared } from './units3d.js';
+import { FR, SAFE, shared, UnitBatch, loadModels, poseOf } from './units3d.js';
 const SOL = {}, PK = {}, TX = {}; let Q = 2, CAM = null;
 export const setSoldierCam = c => CAM = c, soldier = n => SOL[n];
 const grab = async f => { const r = await fetch(`assets/${f}.json`); if (!r.ok) throw new Error(f + ' ' + r.status); const M = await r.json(), b = atob(M._b), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); delete M._b; return [M, u.buffer]; };
@@ -11,16 +11,16 @@ export function loadSoldiers(pk, lv = 1) {
   Q = lv; return PK[pk] ??= (async () => {
     const [[M, B], hi] = await Promise.all([grab('s_' + pk), lv > 1 ? grab('s_' + pk + '_hi').catch(() => null) : null]), s = lv ? '' : 's', N = Object.keys(M);
     const T = await Promise.all(N.map(n => Promise.all([pic(`${n}_c${s}`, 1), pic(`${n}_n${s}`)])));
-    N.forEach((n, i) => { const m = M[n], L = m.lods.map(o => o && geo(o, B)); if (hi) L[0] = geo(hi[0][n], hi[1]); SOL[n] = { nb: m.nb, tex: bones(m, B), L, c: T[i][0], n: T[i][1] }; }); return true;
+    N.forEach((n, i) => { const m = M[n], L = m.lods.map(o => o && geo(o, B)); if (hi) L[0] = geo(hi[0][n], hi[1]); SOL[n] = { m, B, nb: m.nb, tex: m.sets ? null : bones(m, B), L, c: T[i][0], n: T[i][1] }; }); return true;
   })().catch(e => { console.warn('soldiers', pk, e); delete PK[pk]; return false; });
 }
 function geo(o, B) {
   const g = new THREE.BufferGeometry(), A = (k, a, n, nm) => g.setAttribute(k, new THREE.BufferAttribute(a, n, nm)), N = o.n;
   A('position', new Int16Array(B, o.pos, N * 4), 4, false); A('normal', new Int8Array(B, o.nor, N * 4), 4, true); A('uv', new Uint16Array(B, o.uv, N * 2), 2, true); A('vbi', new Uint8Array(B, o.bi, N * 4), 4, false); A('vatt', new Uint8Array(B, o.att, N * 4), 4, true); g.setIndex(new THREE.BufferAttribute(new Uint16Array(B, o.idx, o.i), 1)); return g;
 }
-function bones(m, B) { // ควอเทอร์เนียนต่อเฟรม -> เมทริกซ์ 3 แถวต่อกระดูก
-  const n = m.nb * FR * m.clips, s = new Int16Array(B, m.anim, n * 8), d = new Float32Array(n * 12), M = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), k = new THREE.Vector3();
-  for (let i = 0; i < n; i++) { const o = i * 8; q.set(s[o], s[o + 1], s[o + 2], s[o + 3]).normalize(); p.set(s[o + 4], s[o + 5], s[o + 6]).multiplyScalar(1 / 8192); k.setScalar(Math.max(.001, s[o + 7] / 8192)); M.compose(p, q, k); const e = M.elements; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) d[i * 12 + r * 4 + c] = e[c * 4 + r]; }
+function bones(m, B, set = 0, seat = null) { // ควอเทอร์เนียนต่อเฟรม -> เมทริกซ์ 3 แถวต่อกระดูก   seat = (ท่า, เฟรม) => เมทริกซ์ที่นั่ง
+  const n = m.nb * FR * m.clips, s = new Int16Array(B, m.anim + set * n * 16, n * 8), d = new Float32Array(n * 12), M = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), k = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { const o = i * 8; q.set(s[o], s[o + 1], s[o + 2], s[o + 3]).normalize(); p.set(s[o + 4], s[o + 5], s[o + 6]).multiplyScalar(1 / 8192); k.setScalar(Math.max(.001, s[o + 7] / 8192)); M.compose(p, q, k); if (seat) M.premultiply(seat(i / m.nb | 0)); const e = M.elements; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) d[i * 12 + r * 4 + c] = e[c * 4 + r]; }
   const t = new THREE.DataTexture(d, m.nb * 3, FR * m.clips, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t;
 }
 const VP = `
@@ -57,8 +57,8 @@ float hs(float n){ return fract(sin(vSd*91.7+n*17.3)*437.58); }`)
 const CUT = [[0, 34], [0, 62], [50, 95]]; // ระยะกล้องที่เปลี่ยนไปใช้โมเดลเบาลง ต่อระดับกราฟิก
 const hash = n => { const x = Math.sin((n + 1) * 12.9898) * 43758.5453; return x - Math.floor(x); };
 export class SoldierBatch {
-  constructor(name, cap, scene, shadow = true) {
-    const o = SOL[name], M = mat(o), D = mat(o, 1); this.cap = cap; this.mesh = new THREE.Group(); this.mesh.material = { dispose() { M.dispose(); D.dispose(); } }; this.L = o.L.map(b => {
+  constructor(name, cap, scene, shadow = true, tex = null) {
+    this.ride = !!tex; const o = tex ? { ...SOL[name], tex } : SOL[name], M = mat(o), D = mat(o, 1); this.cap = cap; this.mesh = new THREE.Group(); this.mesh.material = { dispose() { M.dispose(); D.dispose(); } }; this.L = o.L.map(b => {
       if (!b) return null; const g = new THREE.InstancedBufferGeometry(); g.index = b.index; for (const k in b.attributes) g.setAttribute(k, b.attributes[k]);
       const a = ['iPos', 'iAnim', 'iTint'].map(k => { const t = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); t.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, t); return t; }), m = new THREE.Mesh(g, M); m.customDepthMaterial = D; m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = true; this.mesh.add(m); return { g, a, m, n: 0 };
     }); this.g = { dispose: () => this.L.forEach(l => l?.g.dispose()) }; scene.add(this.mesh);
@@ -66,8 +66,29 @@ export class SoldierBatch {
   begin() { for (const l of this.L) if (l) l.n = 0; }
   push(x, y, z, yaw, clip, frame, scale, tint, flash = 0, id = 0) {
     let k = 0; if (this.cap > 1 && CAM) { const p = CAM.position, d = Math.hypot(p.x - x, p.y - y, p.z - z) * CAM.fov / 32; k = d < CUT[Q][0] ? 0 : d < CUT[Q][1] ? 1 : 2; }
-    while (k < 2 && !this.L[k]) k++; const l = this.L[k]; if (l.n >= this.cap) return; const i = l.n++ * 4, h = hash(id), [p, a, t] = l.a; if (!clip && h > .55) clip = 4; // ท่ายืนสองแบบ
-    p.array[i] = x; p.array[i + 1] = y; p.array[i + 2] = z; p.array[i + 3] = yaw; a.array[i] = clip; a.array[i + 1] = frame; a.array[i + 2] = scale * (.965 + .07 * hash(id + .5)); a.array[i + 3] = h; t.array[i] = tint.r; t.array[i + 1] = tint.g; t.array[i + 2] = tint.b; t.array[i + 3] = flash;
+    while (k < 2 && !this.L[k]) k++; const l = this.L[k]; if (l.n >= this.cap) return; const i = l.n++ * 4, h = hash(id), [p, a, t] = l.a; if (!clip && h > .55 && !this.ride) clip = 4; // ท่ายืนสองแบบ
+    p.array[i] = x; p.array[i + 1] = y; p.array[i + 2] = z; p.array[i + 3] = yaw; a.array[i] = clip; a.array[i + 1] = frame; a.array[i + 2] = this.ride ? scale : scale * (.965 + .07 * hash(id + .5)); a.array[i + 3] = h; t.array[i] = tint.r; t.array[i + 1] = tint.g; t.array[i + 2] = tint.b; t.array[i + 3] = flash;
   }
   end() { for (const l of this.L) if (l) { l.g.instanceCount = l.n; l.m.visible = l.n > 0; if (l.n) for (const x of l.a) { x.clearUpdateRanges(); x.addUpdateRange(0, l.n * 4); x.needsUpdate = true; } } }
+}
+
+// ช้างศึกอยุธยา: ช้างเปล่าของเดิม กับคนแบบละเอียดนั่งตามกระดูกช้าง [คน, ท่านั่ง, กระดูกช้าง, ตำแหน่งสะโพก, ขนาด]
+const MAHOUT = ['ay_emahout', 'rump', 'body', [0, 2.90, -1.24], 1.1], CREW = {
+  ay_elephant: [['ele_b'], 'elephant', [['ay_ewar', 'neck', 'rider', [0, 2.93, .80], 1.14], ['ay_ecrew', 'feather', 'body', [0, 2.98, -.30], 1.1], MAHOUT]],
+  ay_general: [['ele_b', 'gp_ay'], 'elephant', [['ay_elord', 'neck', 'rider', [0, 2.93, .80], 1.2], ['ay_ecrew', 'feather', 'body', [0, 2.98, -.45], 1.1], MAHOUT]],
+  ay_elegun: [['eleg_b'], 'elegun', [['ay_emahout', 'neck', 'rider', [0, 2.93, .82], 1.1], ['ay_ecrew', 'gun', 'gnr', [-.17, 2.98, -.58], 1.1]]],
+};
+let crewOk = false; export const crew = n => crewOk && !!CREW[n];
+export const loadCrew = lv => Promise.all([loadModels('m_common'), loadModels('m_ayr'), loadSoldiers('ayr', lv)]).then(r => crewOk = r[2], e => { console.warn('crew', e); return false; });
+export class CrewBatch {
+  constructor(name, cap, scene, shadow = true) {
+    const [parts, kind, men] = CREW[name], P = poseOf(parts[0], kind), g = this.mesh = new THREE.Group(); scene.add(g); this.b = [new UnitBatch(parts, kind, cap, g, shadow), ...men.map(([n, set, bone, at, k]) => {
+      const o = SOL[n], h = o.m.hip, j = P.i(bone), L = new THREE.Matrix4().makeScale(k, k, k).setPosition(at[0] - h[0] * k, at[1] - h[1] * k, at[2] - h[2] * k), M = new THREE.Matrix4(), d = P.d;
+      const seat = r => { const o = (r * P.nb + j) * 12; return M.set(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], d[o + 6], d[o + 7], d[o + 8], d[o + 9], d[o + 10], d[o + 11], 0, 0, 0, 1).multiply(L); };
+      return new SoldierBatch(n, cap, g, shadow, bones(o.m, o.B, o.m.sets[set], seat));
+    })]; g.material = { dispose: () => this.b.forEach(b => b.mesh.material.dispose()) }; this.g = { dispose: () => this.b.forEach(b => b.g.dispose()) };
+  }
+  begin() { for (const b of this.b) b.begin(); }
+  push(x, y, z, yaw, clip, frame, scale, tint, flash, id = 0) { this.b.forEach((b, i) => b.push(x, y, z, yaw, clip, frame, scale, tint, flash, i ? id * 3.1 + i * 7.7 : id)); }
+  end() { for (const b of this.b) b.end(); }
 }

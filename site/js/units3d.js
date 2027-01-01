@@ -170,6 +170,8 @@ varying vec4 vC; varying vec3 vA; varying vec3 vOP; varying vec3 vON; varying ve
   };
   m.customProgramCacheKey = () => 'unit' + (depth ? 'd' : '') + H_.length + (hum ? 'h' : '') + DET; return m;
 }
+// เมทริกซ์กระดูกของโมเดลหนึ่งตัว ให้คนที่นั่งอยู่บนหลังขยับตาม
+export const poseOf = (part, kind) => { const b = META[part].bones, [k, w] = kind.split(':'); return { d: bakeBones(b, ANIM[k](w)).image.data, nb: b.length, i: n => b.findIndex(x => x[0] === n) }; };
 export class UnitBatch {
   constructor(parts, anim, cap, scene, shadow = true) {
     if (!DET) parts = parts.map(p => META[p + '_l'] ? p + '_l' : p); const heads = parts.flatMap(p => META[p].heads || []), hum = anim.startsWith('human');

@@ -1,16 +1,19 @@
 """รวมทหารทุกแบบเป็นไฟล์ของเกม: python export.py /tmp/out ../../site/assets ชื่อชุด"""
 import sys, os, json, base64, pickle; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, anim; from core import *; from PIL import Image
+# คนขี่: ท่านั่งหลายที่ใช้ตัวเดียวกัน
+RIDE = {'ay_ewar': dict(neck=('war', 'neck')), 'ay_elord': dict(neck=('war', 'neck')), 'ay_emahout': dict(neck=('mahout', 'neck'), rump=('mahout', 'rump')), 'ay_ecrew': dict(feather=('feather', 'deck'), gun=('gun', 'deck'))}
 KIND = dict(sword='sword', spear='spear', bow='bow', gun='gun', elite='katana')
 def main(src, dst, pk):
     lo, hi = bytearray(), bytearray(); ML, MH_ = {}, {}
     def put(b, a):
         while len(b) % 4: b.append(0)
         o = len(b); b.extend(a.tobytes()); return o
-    for u, k in KIND.items():
-        n = f'{pk}_{u}'; p = f'{src}/{n}.pkl'
+    for n, k in RIDE.items() if pk == 'ayr' else [(f'{pk}_{u}', k) for u, k in KIND.items()]:
+        p = f'{src}/{n}.pkl'
         if not os.path.exists(p): print('ไม่มี', n); continue
-        d = pickle.load(open(p, 'rb')); A = anim.bake(d['J'], k, d['string']); q = A.copy(); q[..., :4] *= 32767; q[..., 4:7] *= 8192; q[..., 7] *= 8192; ML[n] = dict(nb=len(BN), anim=put(lo, np.clip(np.round(q), -32767, 32767).astype(np.int16)), clips=len(A), lods=[None, None, None]); MH_[n] = {}
+        d = pickle.load(open(p, 'rb')); ride = isinstance(k, dict); A = np.concatenate([anim.bake_ride(d['J'], x) for x in k.values()]) if ride else anim.bake(d['J'], k, d['string']); q = A.copy(); q[..., :4] *= 32767; q[..., 4:7] *= 8192; q[..., 7] *= 8192; ML[n] = dict(nb=len(BN), anim=put(lo, np.clip(np.round(q), -32767, 32767).astype(np.int16)), clips=len(A), lods=[None, None, None]); MH_[n] = {}
+        if ride: ML[n].update(sets={x: i for i, x in enumerate(k)}, clips=4, hip=[float(x) for x in d['J']['hips']])
         for lv, L in enumerate(d['lods']):
             b = hi if lv == 0 else lo; ix = np.argsort(-L['W'], 1)[:, :2]; w = np.take_along_axis(L['W'], ix, 1); w = w/w.sum(1, keepdims=True); N = len(L['v']); pos = np.zeros((N, 4), np.int16); pos[:, :3] = np.round(L['v']*8192); nr = np.zeros((N, 4), np.int8); nr[:, :3] = np.round(unit(L['n'])*127); o = dict(n=N, i=int(L['f'].size), pos=put(b, pos), nor=put(b, nr), uv=put(b, np.round(np.clip(L['uv'], 0, 1)*65535).astype(np.uint16)), bi=put(b, np.stack([ix[:, 0], ix[:, 1], np.round(w[:, 0]*255), ix[:, 0]*0], 1).astype(np.uint8)), att=put(b, np.round(np.clip(L['att'], 0, 1)*255).astype(np.uint8)), idx=put(b, L['f'].astype(np.uint16).ravel()))
             if lv == 0: MH_[n] = o

@@ -10,3 +10,8 @@
 - `men.py` รายการทหาร  `kit.py` เสื้อผ้าและอาวุธ  `paint.py` สีและผิว  `anim.py` ท่าทาง
 - ดูภาพ: `node test/soldier.mjs out.png '[[["ay_sword"],"",0,0]]'` เทียบกับโมเดลเดิม: `OLD=1 node test/soldiers.mjs old` กับ `node test/soldiers.mjs new`
 - ช่วงก้าวใน `anim.py` (CYC) ต้องตรงกับ 3.1/1.5 ใน `main.js` ไม่งั้นเท้าจะไถล
+
+คนบนหลังช้างอยู่ชุด `ayr` (`ay_ewar ay_emahout ay_ecrew ay_elord`) ส่งออกด้วย `python export.py /tmp/sol ../../site/assets ayr`
+- ท่านั่งอยู่ใน `ride()` ของ `anim.py` ตำแหน่งนั่งอยู่ใน `CREW` ของ `site/js/soldier3d.js`
+- ช้างเปล่าคือ `ele_b` และ `eleg_b` ใน `m_common.json` ส่วนกลดและธงคือ `gp_ay` (`python tools/models2.py ayr`)
+- เทียบภาพ: `OLD=1 node test/elephants.mjs old` กับ `node test/elephants.mjs new`

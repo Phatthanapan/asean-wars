@@ -63,7 +63,7 @@ def height(mat, P, p):
     if mat == 'hair': return .0016*noise(np.stack([a*26, y*14, z*14], 1), 1, 6, 3)
     if mat == 'skin': return .0005*noise(P, 130, 8, 3)
     if mat == 'brass': return .0006*noise(P, 90, 3, 2)
-    if mat in ('shirt', 'kimono', 'jong', 'hakama', 'team', 'vest'): return .0005*noise(P, 70, 9, 3)
+    if mat in ('shirt', 'kimono', 'jong', 'jonggold', 'hakama', 'team', 'vest', 'brocade'): return .0005*noise(P, 70, 9, 3)
     return np.zeros(len(P))
 SK = None
 def color(mat, P, N, ao, uv0, p, man):
@@ -84,11 +84,17 @@ def color(mat, P, N, ao, uv0, p, man):
     if mat == 'eye': c0 = p['c']; d = np.hypot(x-c0[0], y-c0[1]); c = np.ones((len(P), 3))*C(.70, .65, .58); c = mix(c, C(.13, .075, .045)*np.ones_like(c), sm(.0066, .0058, d)); c = mix(c, C(.02, .015, .012)*np.ones_like(c), sm(.0030, .0024, d)); return c*(.45+.5*cav)[:, None], np.full(len(P), .22)
     if mat == 'hair': c = C(.085, .070, .060)*(.55+.9*n3)[:, None]; return c*(.5+.5*cav)[:, None], .62+.2*n3
     if mat == 'team': c = cloth((.86, .84, .82), .15, .15); return c, np.full(len(P), .88)
+    if mat == 'jonggold': s1 = np.abs(y-p.get('hem', -9)-.040); c = cloth((.60, .585, .56), .10, .2); g = (np.abs(np.sin(a*.15/.060*math.pi))+np.abs(np.sin(y/.060*math.pi)) < .42)*1.; return mix(c, C(.80, .58, .22)*(.75+.4*n2)[:, None], np.maximum(g, sm(.024, .020, s1))*.95), np.full(len(P), .8)
     if mat in ('jong', 'hakama'):
         c = cloth((.60, .585, .56) if mat == 'jong' else (.31, .325, .365), .25, .55); h = p.get('hem', -9)
         if mat == 'jong': s1 = sm(.005, .003, np.abs(y-h-.045)); s2 = sm(.011, .009, np.abs(y-h-.022)); c = mix(c, c*C(1.45, 1.2, .72), np.maximum(s1, s2*.8)); c = c*(1-.16*(np.abs(np.sin(a*.15/.021*math.pi)) > .90))[:, None]
         else: c = c*(1-.22*(np.abs(np.sin(a*.16/.016*math.pi)) > .93))[:, None]
         return c, np.full(len(P), .9)
+    if mat == 'brocade': # ผ้ายกทอง ลายข้าวหลามตัดดอกกลาง
+        c = cloth((.84, .80, .77), .10, .1); u, w = a*.17/.052, y/.052; d = np.abs((u+w) % 1-.5); d2 = np.abs((u-w) % 1-.5); g = np.maximum(sm(.055, .035, np.minimum(d, d2)), sm(.17, .13, np.hypot((u+w) % 1-.0-np.round((u+w) % 1), (u-w) % 1-np.round((u-w) % 1)))*0+((d > .40) & (d2 > .40))*1.); g = np.maximum(g, sm(.022, .018, np.abs(y-p.get('hem', -9)-.022))); return mix(c, C(.80, .58, .22)*(.72+.45*n2)[:, None], g*.95), .8-.25*g
+    if mat == 'mala': r = np.hypot(x, z-p['o'][2]); c = C(.16, .045, .04)*(.8+.5*n2)[:, None]; ln = (np.abs(np.sin(a*6)) > .94)*(r < .108)*(r > .03); return mix(c, C(.78, .56, .22)*(.8+.3*n2)[:, None], ln*.9), .32+.2*n2
+    if mat == 'peacock':
+        L = z if p['ax'] == 2 else y; X = x; l = np.hypot(L, X); c = mix(C(.05, .24, .13)*np.ones_like(P), C(.16, .22, .07)*np.ones_like(P), sm(.1, .45, l)*.6)*(.7+.6*n3)[:, None]; k = np.abs(np.arctan2(X, L)/.105); k = np.abs(k-np.round(k)); e = np.hypot(k*.105*l, (l-.545)*.8); c = mix(c, C(.62, .46, .12)*np.ones_like(c), sm(.030, .024, e)); c = mix(c, C(.05, .38, .45)*np.ones_like(c), sm(.020, .016, e)); c = mix(c, C(.04, .05, .22)*np.ones_like(c), sm(.011, .008, e)); return c, np.full(len(P), .45)
     if mat in ('shirt', 'quilt', 'vest', 'kimono'):
         b = dict(shirt=(.74, .70, .62), quilt=(.84, .80, .77), vest=(.70, .66, .62), kimono=(.20, .215, .265))[mat]; c = cloth(b, .30, .4)
         if mat == 'quilt': s = np.abs(np.sin(a*.17/.030*math.pi)); c = c*(.72+.28*sm(.0, .35, s))[:, None]
@@ -116,4 +122,4 @@ def color(mat, P, N, ao, uv0, p, man):
     if mat == 'cord': return C(.55, .46, .32)*(.7+.5*n2)[:, None], np.full(len(P), .9)
     return o*.5, np.full(len(P), .8)
 # ค่าต่อวัสดุที่เกมใช้: (โลหะ, สีฝ่าย, ชนิด) ชนิด 0 ปกติ 1 ผิวคน 2 ผ้าย้อมต่างสีรายคน
-ATT = dict(skin=(0, 0, 1), jong=(0, 0, 2), shirt=(0, .0, 1.5), quilt=(0, .80, 2), team=(0, 1, 0), steel=(.9, 0, 0), iron=(.8, 0, 0), brass=(.85, 0, 0), shield=(.1, 1, 0), vest=(0, .80, 0))
+ATT = dict(skin=(0, 0, 1), jong=(0, 0, 2), shirt=(0, .0, 1.5), quilt=(0, .80, 2), team=(0, 1, 0), steel=(.9, 0, 0), iron=(.8, 0, 0), brass=(.85, 0, 0), shield=(.1, 1, 0), vest=(0, .80, 0), jonggold=(0, 0, 0), brocade=(0, .95, 0))

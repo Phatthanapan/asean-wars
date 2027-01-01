@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import * as W from './world.js';
 import { loadModels, UnitBatch, setUnitShared, setUnitDetail, CLIP, FR } from './units3d.js';
-import { loadSoldiers, setSoldierCam, soldier, SoldierBatch } from './soldier3d.js';
+import { crew, loadCrew, CrewBatch, loadSoldiers, setSoldierCam, soldier, SoldierBatch } from './soldier3d.js';
 import { makeKit, FOOT, HGT, footOf } from './buildings.js';
 import { Walls } from './walls.js';
 import { openWorld } from './worldmap.js';
@@ -40,7 +40,7 @@ async function boot() {
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(32, 1, 2, 420); size(); addEventListener('resize', size); new ResizeObserver(() => document.documentElement.style.setProperty('--dock', $('#dock').offsetHeight + 'px')).observe($('#dock'));
   const prog = (a, t) => { $('#fill').style.width = Math.round(a * 100) + '%'; $('#loadtxt').textContent = t; };
   try {
-    prog(.08, 'กำลังเกณฑ์ไพร่พล'); setSoldierCam(cam); await Promise.all([loadModels(), loadSoldiers('ay', { low: 0, mid: 1, high: 2 }[qn] ?? 1)]); await new Promise(r => setTimeout(r));
+    prog(.08, 'กำลังเกณฑ์ไพร่พล'); setSoldierCam(cam); const lv = { low: 0, mid: 1, high: 2 }[qn] ?? 1; await Promise.all([loadModels(), loadSoldiers('ay', lv), loadCrew(lv)]); await new Promise(r => setTimeout(r));
     world = await W.buildWorld(scene, R, q, k => prog(.25 + k * .55, 'กำลังปลูกป่าและทำนา'));
   } catch (e) { console.error(e); return fail('โหลดไฟล์เกมไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่'); }
   prog(.85, 'กำลังสร้างกรุง'); await new Promise(r => setTimeout(r)); setUnitDetail({ low: 0, mid: 1, high: 2 }[qn] ?? 1); setUnitShared(world.T.hide, W.fogTex, W.SIZE, W.U.time, world.T.hide_n); kit = makeKit(world.T); fx = new FX(scene, world.T.smoke, coarse ? 380 : 700); walls = new Walls(scene, kit, world); sky = new SkyFx(scene, world, R, { low: 350, mid: 800, high: 1600 }[qn] ?? 800, !!post);
@@ -51,9 +51,9 @@ function size() { const w = vp.w, h = vp.h; R.setPixelRatio(Math.min(devicePixel
 
 /* ---------- ชุดหน่วยรบต่อฝ่าย ---------- */
 const SPEC0 = f => ({ sword: [['sword', FAC[f].head[0]], 'human:melee'], spear: [['spear', FAC[f].head[1]], 'human:spear'], bow: [['bow', FAC[f].head[0]], 'human:bow'], gun: [['gun', FAC[f].head[1]], 'human:gun'], elite: f === 'ayut' ? [['jap', 'h_jingasa'], 'human:melee'] : f === 'lanxang' ? [['xbow', 'h_lao'], 'human:gun'] : [['port', 'h_morion'], 'human:gun'], horse: [['horse'], 'horse'], elephant: [['elephant'], 'elephant'], general: [['general'], 'elephant'], cannon: [['cannon'], 'cannon'], elegun: [['elegun'], 'elegun'], warboat: [['warboat'], 'boat:6'], gunboat: [['gunboat'], 'boat:4'], cart: [['oxcart'], 'oxcart'] });
-const mkBatch = (parts, ...a) => soldier(parts[0]) ? new SoldierBatch(parts[0], ...a.slice(1)) : new UnitBatch(parts, ...a);
+const mkBatch = (parts, ...a) => crew(parts[0]) ? new CrewBatch(parts[0], ...a.slice(1)) : soldier(parts[0]) ? new SoldierBatch(parts[0], ...a.slice(1)) : new UnitBatch(parts, ...a);
 const SPEC = f => { // อาณาจักรใหม่ใช้ชุดโมเดลของตัวเอง
-  if (!FAC[f].pk) { const o = SPEC0(f); if (f === 'ayut') for (const u of ['sword', 'spear', 'bow', 'gun', 'elite']) if (soldier('ay_' + u)) o[u][0] = ['ay_' + u]; return o; } const [a, b] = FAC[f].head, h = FAC[f].ride, o = SPEC0(f); o.sword[0] = [f + '_sword', a]; o.spear[0] = [f + '_spear', b]; o.bow[0] = [f + '_bow', b]; o.gun[0] = [f + '_gun', b]; o.elite = [[f + '_elite', f === 'aceh' ? 'h_bork' : a], { lanna: 'human:melee', japan: 'human:melee', ming: 'human:spear' }[f] || 'human:gun']; o.horse[0] = ['horse_b', 'hr_' + f]; o.cannon[0] = ['ca_' + f]; if (f !== 'lanna') { o.warboat[0] = ['wb_' + f]; o.gunboat[0] = ['gb_' + f]; }
+  if (!FAC[f].pk) { const o = SPEC0(f); if (f === 'ayut') for (const u of ['sword', 'spear', 'bow', 'gun', 'elite']) if (soldier('ay_' + u)) o[u][0] = ['ay_' + u]; if (f === 'ayut') for (const u of ['elephant', 'general', 'elegun']) if (crew('ay_' + u)) o[u][0] = ['ay_' + u]; return o; } const [a, b] = FAC[f].head, h = FAC[f].ride, o = SPEC0(f); o.sword[0] = [f + '_sword', a]; o.spear[0] = [f + '_spear', b]; o.bow[0] = [f + '_bow', b]; o.gun[0] = [f + '_gun', b]; o.elite = [[f + '_elite', f === 'aceh' ? 'h_bork' : a], { lanna: 'human:melee', japan: 'human:melee', ming: 'human:spear' }[f] || 'human:gun']; o.horse[0] = ['horse_b', 'hr_' + f]; o.cannon[0] = ['ca_' + f]; if (f !== 'lanna') { o.warboat[0] = ['wb_' + f]; o.gunboat[0] = ['gb_' + f]; }
   if (h) o.general = [['horse_b', 'gh_' + f], 'horse']; else { o.general[0] = ['ele_b', 'ge_' + f]; o.elephant[0] = ['ele_b', 'er_' + f]; o.elegun[0] = ['eleg_b', 'eg_' + f]; }
   if (f === 'ming') { o.elephant = [['ming_wagon'], 'cannon']; o.elegun = [['ming_rocket'], 'cannon']; } if (f === 'japan') { o.elephant = [['japan_turtle'], 'turtle']; o.elegun = [['japan_oz', a], 'human:gun']; }
   if (f === 'joseon') { o.bow[0][1] = a; o.elite[1] = 'human:bow'; o.elephant = [['horse_b', 'hv_joseon'], 'horse']; o.elegun = [['joseon_hwacha'], 'cannon']; }
