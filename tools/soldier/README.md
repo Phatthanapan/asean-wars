@@ -15,3 +15,8 @@
 - ท่านั่งอยู่ใน `ride()` ของ `anim.py` ตำแหน่งนั่งอยู่ใน `CREW` ของ `site/js/soldier3d.js`
 - ช้างเปล่าคือ `ele_b` และ `eleg_b` ใน `m_common.json` ส่วนกลดและธงคือ `gp_ay` (`python tools/models2.py ayr`)
 - เทียบภาพ: `OLD=1 node test/elephants.mjs old` กับ `node test/elephants.mjs new`
+
+อาณาจักรอื่นใช้ชื่อ `<อาณาจักร>_sword _spear _bow _gun _elite _ewar _elord` อยู่ใน `men_sea.py` และ `men_east.py` เสื้อผ้าเพิ่มอยู่ใน `kit_sea.py` และ `kit_east.py`
+- ส่งออก: `python export.py /tmp/sol ../../site/assets hongsa` แล้วใส่ชื่ออาณาจักรใน `ARMY` ของ `site/js/soldier3d.js`
+- เทียบภาพ: `OLD=1 node test/armies.mjs old hongsa` กับ `node test/armies.mjs new hongsa`
+- ถ้าผ้าจำลองพัง `garment.py` จะหยุดพร้อมข้อความ ให้เปลี่ยนรูปร่างคน (`mus`, `wt`) เล็กน้อยแล้วปั้นใหม่
