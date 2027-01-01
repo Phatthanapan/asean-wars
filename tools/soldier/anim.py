@@ -70,7 +70,9 @@ def jog(p, t, lean=.16):
 def fall(p, L, t):
     """ล้มหงาย เข่าทรุดก่อน แล้วแผ่นหลังถึงพื้น"""
     a = P_(p, h=V(0, -.10, -.06), hR=V(-.12, .15, 0), sR=V(-.16, 0, 0), cR=V(-.20, .1, 0), nR=V(.25, .2, .1), fR=V(-.16, .069, -.18, 0, -.5), fL=V(.15, .10, .12, -.2, .3), **L[0]); b = P_(p, h=V(-.02, -.52, -.30), hR=V(-.70, .22, .05), sR=V(.10, 0, 0), cR=V(.12, 0, 0), nR=V(.45, .1, .1), fR=V(-.20, .075, .10, -.1, -.6), fL=V(.16, .09, .34, -.35, .4), **L[1]); c = P_(p, h=V(-.04, -.79, -.42), hR=V(-1.50, .26, .0), sR=V(-.03, 0, 0), cR=V(-.05, 0, 0), nR=V(-.05, .55, .1), fR=V(-.26, .075, .18, -.35, -.75), fL=V(.22, .085, .40, -.95, .65), **L[2]); d = P_(c, h=c['h']+V(0, .035, -.01), nR=V(.10, .5, .1)); K = [(0, p), (.20, a), (.48, b), (.70, c), (.78, d), (.88, c), (1, c)]; return keys(K, t)
+EXTRA, SOLVE = {}, {}   # ท่าเพิ่มของชุดอื่น: ชื่อท่า -> ฟังก์ชัน และแบบการจับอาวุธที่ใช้ (sword spear bow gun)
 def clips(kind):
+    if kind in EXTRA: return EXTRA[kind]()
     if kind == 'sword':
         i = P_(BASE, hR=V(0, -.22, 0), cR=V(.05, .05, 0), nR=V(0, .15, 0), G=(-.33, 1.00, .22), D=(.10, .62, .78), L=(.20, 1.13, .30), N=(.22, .04, .97)); i2 = P_(BASE, h=V(.03, -.02, 0), hR=V(0, .10, .04), sR=V(0, 0, -.03), nR=V(.02, -.2, 0), fR=V(-.18, .069, .05, 0, -.5), fL=V(.12, .069, -.05, 0, .2), G=(-.255, 1.13, .17), D=(-.16, .66, -.73), L=(.37, .92, .10), N=(.86, -.05, .5)); w = P_(i, G=(-.34, 1.02, .16), D=(.02, .80, .60), L=(.22, 1.14, .29), N=(.25, .03, .97))
         up = P_(i, h=V(0, -.03, -.05), hR=V(-.04, -.50, 0), sR=V(-.05, -.15, 0), cR=V(-.08, -.20, 0), nR=V(.05, .70, 0), G=(-.30, 1.62, .02), D=(.25, .70, -.66), L=(.20, 1.16, .33), fL=V(.14, .12, .22, -.2, .1), eR=(-.9, .1, -.1)); md = P_(i, h=V(0, -.08, .12), hR=V(.10, -.05, 0), sR=V(.08, .05, 0), cR=V(.10, .15, 0), nR=V(.0, .0, 0), G=(-.14, 1.47, .47), D=(.15, .45, .88), L=(.28, 1.10, .20), fL=V(.14, .069, .42, 0, .1), eR=(-.9, -.3, -.1)); dn = P_(md, h=V(0, -.13, .17), hR=V(.16, .35, 0), sR=V(.14, .18, 0), cR=V(.16, .25, 0), nR=V(-.15, -.45, 0), G=(.16, 1.00, .42), D=(.80, -.42, .42), L=(.34, 1.02, .05), N=(.7, 0, .7), eR=(-.7, -.6, 0)); i = P_(i, eR=(-.7, -.7, -.3))
@@ -121,5 +123,5 @@ def ride(J, kind):
     return dict(idle=idle, walk=lambda t: sw(i, t), attack=lambda t: keys([(0, i), (.32, up), (.42, md), (.50, dn), (.66, dn), (1, i)], t), die=die)
 def bake_ride(J, kind): C_ = ride(J, kind); return flipq(np.array([[solve(J, C_[c](f/FR if c != 'die' else f/(FR-1)), 'spear' if kind[0] == 'war' else 'sword') for f in range(FR)] for c in ('idle', 'walk', 'attack', 'die')]))
 def bake(J, kind, string=None):
-    C_ = clips(kind); o = np.array([[solve(J, C_[c](f/FR if c != 'die' else f/(FR-1)), kind, string) for f in range(FR)] for c in ('idle', 'walk', 'attack', 'die', 'idle2')])
+    C_ = clips(kind); o = np.array([[solve(J, C_[c](f/FR if c != 'die' else f/(FR-1)), SOLVE.get(kind, kind), string) for f in range(FR)] for c in ('idle', 'walk', 'attack', 'die', 'idle2')])
     return flipq(o)

@@ -1,6 +1,6 @@
 """สร้างทหารหนึ่งแบบ: python build.py ay_sword /tmp/out   ได้ .npz กับ .png"""
 import sys, os, time, pickle, types; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numpy as np, men, bl, paint; from core import *; from PIL import Image
+import numpy as np, men, men7, bl, paint; from core import *; from PIL import Image
 from garment import smw
 SZ = 1024
 def islands(f, uv):
@@ -24,8 +24,8 @@ def build(n, out):
     t = time.time(); bl.reset(); c_ = f'{out}/{n}.man'   # REUSE=1 ข้ามการจำลองผ้า ใช้ตอนแก้สีอย่างเดียว
     if os.environ.get('REUSE') and os.path.exists(c_): m = pickle.load(open(c_, 'rb'))
     else:
-        q = men.MEN[n](); m = types.SimpleNamespace(b=q.b, parts=q.parts, armoured=getattr(q, 'armoured', 0), skin=getattr(q, 'skin', 'young_asian_male'), string=getattr(q, 'string', None)); pickle.dump(m, open(c_, 'wb'))
-    b = m.b; bv, bf, W = b['v'], b['f'], b['W']; man = dict(arm=getattr(m, 'armoured', 0), skin=getattr(m, 'skin', 'young_asian_male'))
+        q = men.MEN[n](); m = types.SimpleNamespace(b=q.b, parts=q.parts, armoured=getattr(q, 'armoured', 0), skin=getattr(q, 'skin', 'young_asian_male'), tone=getattr(q, 'tone', None), hose=getattr(q, 'hose', None), string=getattr(q, 'string', None)); pickle.dump(m, open(c_, 'wb'))
+    b = m.b; bv, bf, W = b['v'], b['f'], b['W']; man = dict(arm=getattr(m, 'armoured', 0), skin=getattr(m, 'skin', 'young_asian_male'), tone=getattr(m, 'tone', None), hose=getattr(m, 'hose', None))
     P_ = {p['name']: p for p in m.parts}; sh, jo, do = (P_.get(k) for k in ('shirt', 'jong', 'dou'))
     if sh and do: sh['v'] = tuck(sh['v'], sh['f'], [do], .006)[0]
     if sh: jo['v'] = tuck(jo['v'], jo['f'], [sh], .010)[0]
