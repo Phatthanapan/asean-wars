@@ -19,3 +19,7 @@ def e_crew():
 def e_lord():
     m = Man(muscle=.66, weight=.56, age=.42); m.jong(mat='jonggold'); m.shirt(sleeve=.86, mat='brocade'); m.sash(); m.hair(); m.eyes(); mala(m); ngao(m, L=2.35); scabbard(m, L=.66); return m
 MEN = dict(ay_ewar=e_war, ay_emahout=e_mahout, ay_ecrew=e_crew, ay_elord=e_lord, ay_sword=sword, ay_spear=spear_, ay_bow=bow_, ay_gun=gun, ay_elite=elite)
+for _m in ('men_sea', 'men_east', 'men7'):   # อาณาจักรอื่นแยกไฟล์
+    try: MEN.update(__import__(_m).MEN)
+    except ModuleNotFoundError as e:
+        if e.name != _m: raise

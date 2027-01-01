@@ -10,7 +10,7 @@ const pic = (f, srgb) => TX[f] ??= new THREE.TextureLoader().loadAsync(`assets/$
 export function loadSoldiers(pk, lv = 1) {
   Q = lv; return PK[pk] ??= (async () => {
     const [[M, B], hi] = await Promise.all([grab('s_' + pk), lv > 1 ? grab('s_' + pk + '_hi').catch(() => null) : null]), s = lv ? '' : 's', N = Object.keys(M);
-    const T = await Promise.all(N.map(n => Promise.all([pic(`${n}_c${s}`, 1), pic(`${n}_n${s}`)])));
+    const T = await Promise.all(N.map(n => Promise.all([pic(`${n}_c${s}`, 1), pic(`${n}_n${lv > 1 ? '' : 's'}`)])));
     N.forEach((n, i) => { const m = M[n], L = m.lods.map(o => o && geo(o, B)); if (hi) L[0] = geo(hi[0][n], hi[1]); SOL[n] = { m, B, nb: m.nb, tex: m.sets ? null : bones(m, B), L, c: T[i][0], n: T[i][1] }; }); return true;
   })().catch(e => { console.warn('soldiers', pk, e); delete PK[pk]; return false; });
 }
@@ -58,10 +58,10 @@ const CUT = [[0, 34], [0, 62], [50, 95]]; // ระยะกล้องที�
 const hash = n => { const x = Math.sin((n + 1) * 12.9898) * 43758.5453; return x - Math.floor(x); };
 export class SoldierBatch {
   constructor(name, cap, scene, shadow = true, tex = null) {
-    this.ride = !!tex; const o = tex ? { ...SOL[name], tex } : SOL[name], M = mat(o), D = mat(o, 1); this.cap = cap; this.mesh = new THREE.Group(); this.mesh.material = { dispose() { M.dispose(); D.dispose(); } }; this.L = o.L.map(b => {
+    const src = SOL[name]; src.rc = (src.rc || 0) + 1; this.ride = !!tex; const o = tex ? { ...SOL[name], tex } : SOL[name], M = mat(o), D = mat(o, 1); this.cap = cap; this.mesh = new THREE.Group(); this.mesh.material = { dispose() { M.dispose(); D.dispose(); } }; this.L = o.L.map(b => {
       if (!b) return null; const g = new THREE.InstancedBufferGeometry(); g.index = b.index; for (const k in b.attributes) g.setAttribute(k, b.attributes[k]);
       const a = ['iPos', 'iAnim', 'iTint'].map(k => { const t = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); t.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, t); return t; }), m = new THREE.Mesh(g, M); m.customDepthMaterial = D; m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = true; this.mesh.add(m); return { g, a, m, n: 0 };
-    }); this.g = { dispose: () => this.L.forEach(l => l?.g.dispose()) }; scene.add(this.mesh);
+    }); this.g = { dispose: () => { this.L.forEach(l => l?.g.dispose()); tex?.dispose(); if (!--src.rc) { src.c.dispose(); src.n.dispose(); src.tex?.dispose(); } } }; scene.add(this.mesh);
   }
   begin() { for (const l of this.L) if (l) l.n = 0; }
   push(x, y, z, yaw, clip, frame, scale, tint, flash = 0, id = 0) {
@@ -72,17 +72,20 @@ export class SoldierBatch {
   end() { for (const l of this.L) if (l) { l.g.instanceCount = l.n; l.m.visible = l.n > 0; if (l.n) for (const x of l.a) { x.clearUpdateRanges(); x.addUpdateRange(0, l.n * 4); x.needsUpdate = true; } } }
 }
 
-// ช้างศึกอยุธยา: ช้างเปล่าของเดิม กับคนแบบละเอียดนั่งตามกระดูกช้าง [คน, ท่านั่ง, กระดูกช้าง, ตำแหน่งสะโพก, ขนาด]
-const MAHOUT = ['ay_emahout', 'rump', 'body', [0, 2.90, -1.24], 1.1], CREW = {
-  ay_elephant: [['ele_b'], 'elephant', [['ay_ewar', 'neck', 'rider', [0, 2.93, .80], 1.14], ['ay_ecrew', 'feather', 'body', [0, 2.98, -.30], 1.1], MAHOUT]],
-  ay_general: [['ele_b', 'gp_ay'], 'elephant', [['ay_elord', 'neck', 'rider', [0, 2.93, .80], 1.2], ['ay_ecrew', 'feather', 'body', [0, 2.98, -.45], 1.1], MAHOUT]],
-  ay_elegun: [['eleg_b'], 'elegun', [['ay_emahout', 'neck', 'rider', [0, 2.93, .82], 1.1], ['ay_ecrew', 'gun', 'gnr', [-.17, 2.98, -.58], 1.1]]],
+// อาณาจักรที่มีทหารแบบละเอียด ไฟล์ s_<อาณาจักร>.json โหลดเมื่อเลือกใช้ ชื่อทหาร <อาณาจักร>_sword _spear _bow _gun _elite (อยุธยาใช้ ay_)
+export const ARMY = new Set(), sname = (f, u) => (f === 'ayut' ? 'ay' : f) + '_' + u;
+// คนบนหลังช้าง [คน, ท่านั่ง, กระดูกช้าง, ตำแหน่งสะโพก, ขนาด]  _ewar กับ _elord เป็นของแต่ละอาณาจักร ควาญกับพลสัญญาณใช้ร่วมกัน
+const SIG = ['ay_ecrew', 'feather', 'body', [0, 2.98, -.30], 1.1], MAHOUT = ['ay_emahout', 'rump', 'body', [0, 2.90, -1.24], 1.1], CREW = {
+  elephant: f => [['ele_b'], 'elephant', [[sname(f, 'ewar'), 'neck', 'rider', [0, 2.93, .80], 1.14], SIG, MAHOUT]],
+  general: f => [['ele_b', 'gp_ay'], 'elephant', [[sname(f, 'elord'), 'neck', 'rider', [0, 2.93, .80], 1.2], [...SIG.slice(0, 3), [0, 2.98, -.45], 1.1], MAHOUT]],
+  elegun: () => [['eleg_b'], 'elegun', [['ay_emahout', 'neck', 'rider', [0, 2.93, .82], 1.1], ['ay_ecrew', 'gun', 'gnr', [-.17, 2.98, -.58], 1.1]]],
 };
-let crewOk = false; export const crew = n => crewOk && !!CREW[n];
+let crewOk = false; const cut = n => { const i = n.lastIndexOf('_'), f = n.slice(0, i); return [f === 'ay' ? 'ayut' : f, n.slice(i + 1)]; };
+export const crew = n => { if (!crewOk) return false; const [f, u] = cut(n); return (f === 'ayut' || ARMY.has(f)) && !!CREW[u] && CREW[u](f)[2].every(m => SOL[m[0]]); };
 export const loadCrew = lv => Promise.all([loadModels('m_common'), loadModels('m_ayr'), loadSoldiers('ayr', lv)]).then(r => crewOk = r[2], e => { console.warn('crew', e); return false; });
 export class CrewBatch {
   constructor(name, cap, scene, shadow = true) {
-    const [parts, kind, men] = CREW[name], P = poseOf(parts[0], kind), g = this.mesh = new THREE.Group(); scene.add(g); this.b = [new UnitBatch(parts, kind, cap, g, shadow), ...men.map(([n, set, bone, at, k]) => {
+    const [f, u] = cut(name), [parts, kind, men] = CREW[u](f), P = poseOf(parts[0], kind), g = this.mesh = new THREE.Group(); scene.add(g); this.b = [new UnitBatch(parts, kind, cap, g, shadow), ...men.map(([n, set, bone, at, k]) => {
       const o = SOL[n], h = o.m.hip, j = P.i(bone), L = new THREE.Matrix4().makeScale(k, k, k).setPosition(at[0] - h[0] * k, at[1] - h[1] * k, at[2] - h[2] * k), M = new THREE.Matrix4(), d = P.d;
       const seat = r => { const o = (r * P.nb + j) * 12; return M.set(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], d[o + 6], d[o + 7], d[o + 8], d[o + 9], d[o + 10], d[o + 11], 0, 0, 0, 1).multiply(L); };
       return new SoldierBatch(n, cap, g, shadow, bones(o.m, o.B, o.m.sets[set], seat));
