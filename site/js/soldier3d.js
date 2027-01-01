@@ -10,7 +10,7 @@ const pic = (f, srgb) => TX[f] ??= new THREE.TextureLoader().loadAsync(`assets/$
 export function loadSoldiers(pk, lv = 1) {
   Q = lv; return PK[pk] ??= (async () => {
     const [[M, B], hi] = await Promise.all([grab('s_' + pk), lv > 1 ? grab('s_' + pk + '_hi').catch(() => null) : null]), s = lv ? '' : 's', N = Object.keys(M);
-    const T = await Promise.all(N.map(n => Promise.all([pic(`${n}_c${s}`, 1), pic(`${n}_n${s}`)])));
+    const T = await Promise.all(N.map(n => Promise.all([pic(`${n}_c${lv > 1 && M[n].hx ? 'h' : s}`, 1), pic(`${n}_n${lv > 1 && M[n].hx ? 'h' : s}`)])));
     N.forEach((n, i) => { const m = M[n], L = m.lods.map(o => o && geo(o, B)); if (hi) L[0] = geo(hi[0][n], hi[1]); SOL[n] = { m, B, nb: m.nb, tex: m.sets ? null : bones(m, B), L, c: T[i][0], n: T[i][1] }; }); return true;
   })().catch(e => { console.warn('soldiers', pk, e); delete PK[pk]; return false; });
 }
@@ -18,7 +18,7 @@ function geo(o, B) {
   const g = new THREE.BufferGeometry(), A = (k, a, n, nm) => g.setAttribute(k, new THREE.BufferAttribute(a, n, nm)), N = o.n;
   A('position', new Int16Array(B, o.pos, N * 4), 4, false); A('normal', new Int8Array(B, o.nor, N * 4), 4, true); A('uv', new Uint16Array(B, o.uv, N * 2), 2, true); A('vbi', new Uint8Array(B, o.bi, N * 4), 4, false); A('vatt', new Uint8Array(B, o.att, N * 4), 4, true); g.setIndex(new THREE.BufferAttribute(new Uint16Array(B, o.idx, o.i), 1)); return g;
 }
-function bones(m, B, set = 0, seat = null) { // ควอเทอร์เนียนต่อเฟรม -> เมทริกซ์ 3 แถวต่อกระดูก   seat = (ท่า, เฟรม) => เมทริกซ์ที่นั่ง
+export function bones(m, B, set = 0, seat = null) { // ควอเทอร์เนียนต่อเฟรม -> เมทริกซ์ 3 แถวต่อกระดูก   seat = (ท่า, เฟรม) => เมทริกซ์ที่นั่ง
   const n = m.nb * FR * m.clips, s = new Int16Array(B, m.anim + set * n * 16, n * 8), d = new Float32Array(n * 12), M = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), k = new THREE.Vector3();
   for (let i = 0; i < n; i++) { const o = i * 8; q.set(s[o], s[o + 1], s[o + 2], s[o + 3]).normalize(); p.set(s[o + 4], s[o + 5], s[o + 6]).multiplyScalar(1 / 8192); k.setScalar(Math.max(.001, s[o + 7] / 8192)); M.compose(p, q, k); if (seat) M.premultiply(seat(i / m.nb | 0)); const e = M.elements; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) d[i * 12 + r * 4 + c] = e[c * 4 + r]; }
   const t = new THREE.DataTexture(d, m.nb * 3, FR * m.clips, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t;
