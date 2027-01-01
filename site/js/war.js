@@ -1,4 +1,5 @@
 // ระบบเสริมในสนามรบ: จุดยุทธศาสตร์ น้ำหลาก ยุทธหัตถี (ไม่ยุ่งกับการวาดภาพ)
+import { Math } from './dmath.js';
 import { FIELDS, MAP, BASES, N, H, CELL, ground } from './world.js';
 import { UN } from './data.js';
 export const DOM = 300, FLOOD = .7, MOVES = [{ n: 'งัดงา', d: 'ชนะหลบ' }, { n: 'ฟันของ้าว', d: 'ชนะงัดงา' }, { n: 'เบี่ยงหลบ', d: 'ชนะฟัน' }], beats = (a, b) => b === (a + 2) % 3;
@@ -58,7 +59,7 @@ export const War = {
   duelUnit(u) { const d = this.duel, s = u.team ? 1 : -1, g = this.ents.get(d.id[1 - u.team]); if (d.st === 'walk') { if (this.go(u, d.x + s * 3.1, d.z, 6.5)) u.yaw += Math.sin(Math.atan2(g.x - u.x, g.z - u.z) - u.yaw) * .2; return; } if (Math.hypot(u.x - d.x - s * 3.1, u.z - d.z) > .5 && d.st === 'pick') this.go(u, d.x + s * 3.1, d.z, 3); const y = Math.atan2(g.x - u.x, g.z - u.z); u.yaw += Math.atan2(Math.sin(y - u.yaw), Math.cos(y - u.yaw)) * .2; },
   duelStep() {
     const d = this.duel; if (!d) return; const g = [this.gen(0), this.gen(1)]; if (!g[0] || !g[1]) { for (const e of g) if (e) e.du = 0; this.duel = null; return; } if (d.st === 'ask') { if (this.t > d.end) this.answer(1 - d.by, 0); return; }
-    const round = () => { d.st = 'pick'; d.r++; d.mv = [null, null]; d.end = this.t + 3.2; this.ev.push({ e: 'round', r: d.r }); };
+    const round = () => { d.st = 'pick'; d.r++; d.mv = [null, null]; d.len = this.opt.mp ? 6 : 3.2; d.end = this.t + d.len; this.ev.push({ e: 'round', r: d.r }); };
     if (d.st === 'walk') { if (this.t > d.end || g.every((e, i) => Math.hypot(e.x - d.x - (i ? 3.1 : -3.1), e.z - d.z) < 1.2)) round(); return; } if (d.st === 'rest') { if (this.t > d.end) round(); return; }
     if (d.mv[0] == null || d.mv[1] == null) { if (this.t < d.end) return; for (const i of [0, 1]) d.mv[i] ??= this.rnd() * 3 | 0; }
     const [a, b] = d.mv, w = a === b ? -1 : beats(a, b) ? 0 : 1, L = this.teams.map(t => t.gen.lv), hit = (i, k) => { g[i].hp -= g[i].mhp * k; g[i].hit = this.t; }; for (const e of g) { e.atk = this.t; e.ptg = 0; } if (w < 0) { hit(0, .08); hit(1, .08); } else hit(1 - w, .33 * Math.max(.7, 1 + .08 * (L[w] - L[1 - w]))); d.log.push([a, b]); this.ev.push({ e: 'clash', m: [a, b], w, x: d.x, z: d.z });
