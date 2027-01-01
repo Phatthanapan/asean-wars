@@ -1,4 +1,5 @@
 // หน้าจอระหว่างรบบนมือถือ: ย้ายปุ่มไปชิดขอบล่าง แผงสร้างเปิดเมื่อกด ทำงานเฉพาะจอสัมผัสขนาดเล็ก หน้าตาอยู่ใน mobile.css
+import { vp } from './screen.js';
 const $ = q => document.querySelector(q), mq = matchMedia('(pointer:coarse)'), B = document.body;
 const ICON = {
   build: 'M14 4l6 6-3 3-2-2-8 9-3-3 9-8-2-2z', all: 'M6 21V3M6 4h12l-3 4 3 4H6', home: 'M3 11l9-7 9 7M6 9v11h12V9M10 20v-6h4v6',
@@ -20,6 +21,6 @@ export function mobile({ select, sfx }) {
   // คำแนะนำโผล่ชั่วคราวเมื่อเปลี่ยน แตะแถบเสบียงเพื่อดูอีกครั้ง
   const goal = $('#goal'); let gt; const tell = () => { goal.classList.remove('off'); clearTimeout(gt); gt = setTimeout(() => goal.classList.add('off'), 9000); };
   new MutationObserver(tell).observe(goal, { childList: true }); new MutationObserver(() => { if (!$('#hud').hidden) { open(false); tell(); } }).observe($('#hud'), { attributes: true, attributeFilter: ['hidden'] }); $('#top .res').addEventListener('click', tell);
-  const fit = () => { const on = mq.matches && Math.min(innerWidth, innerHeight) <= 500; if (B.classList.contains('mob') === on) return; B.classList.toggle('mob', on); if (on) $('#top').insertBefore($('#dom'), $('#clock').parentNode); else $('#hud').insertBefore($('#dom'), $('#toast')); };
+  const fit = () => { const on = mq.matches && Math.min(vp.w, vp.h) <= 500; if (B.classList.contains('mob') === on) return; B.classList.toggle('mob', on); if (on) $('#top').insertBefore($('#dom'), $('#clock').parentNode); else $('#hud').insertBefore($('#dom'), $('#toast')); };
   fit(); addEventListener('resize', fit); mq.addEventListener('change', fit);
 }
