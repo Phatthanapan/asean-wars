@@ -9,7 +9,7 @@ const KEYS = ['save', 'csave', 'camp', 'conq', 'hist', 'pick', 'helped', 'scdiff
 /* ---------- แปลงเป็นข้อความ ---------- */
 const b64 = b => { let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(t); };
 export async function encode(d) {
-  let b = new TextEncoder().encode(JSON.stringify({ g: 'asean-wars', v: VERSION, t: Date.now(), d })), z = 0;
+  let b = new TextEncoder().encode(JSON.stringify({ g: 'asean-wars' /* ชื่อเดิม ห้ามเปลี่ยน เซฟเก่าใช้ตรวจ */, v: VERSION, t: Date.now(), d })), z = 0;
   if (typeof CompressionStream !== 'undefined') { b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); z = 1; }
   return HEAD + z + '.' + b64(b);
 }
@@ -83,7 +83,7 @@ export function moveUI({ $, el, store, ready, refresh, describe, ask }) {
     for (const q of ['#mvsend', '#mvsave', '#mvcopy', '#mvshare']) $(q).disabled = true; $('#mvshare').hidden = true; if (!has) return;
     const g = ++gen; encode(d).then(t => { if (g !== gen) return; text = t; for (const q of ['#mvsend', '#mvsave', '#mvcopy', '#mvshare']) $(q).disabled = false; $('#mvshare').hidden = ios || !matchMedia('(pointer:coarse)').matches || !canShare(); }).catch(e => { console.error(e); note('เตรียมเซฟไม่สำเร็จ ปิดแล้วเปิดหน้านี้ใหม่', 1); });
   }
-  const file = () => new File([text], `asean-wars-${new Date().toISOString().slice(0, 10)}.txt`, { type: 'text/plain' }), canShare = () => { try { return !!navigator.canShare?.({ files: [file()] }); } catch { return false; } };
+  const file = () => new File([text], `mandala-wars-${new Date().toISOString().slice(0, 10)}.txt`, { type: 'text/plain' }), canShare = () => { try { return !!navigator.canShare?.({ files: [file()] }); } catch { return false; } };
   const down = () => { const a = el('a'), f = file(); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); note(`บันทึกไฟล์ ${f.name} แล้ว ส่งไปอีกเครื่อง แล้วกด "เลือกไฟล์เซฟ" ที่เครื่องนั้น`); };
   const share = () => navigator.share({ files: [file()] }).then(() => note('ส่งไฟล์แล้ว เปิดเกมที่อีกเครื่อง แล้วกด "เลือกไฟล์เซฟ"'), e => { if (e?.name !== 'AbortError') down(); });
   function join(code, host) {
