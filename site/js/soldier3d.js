@@ -81,7 +81,7 @@ const AR = f => f === 'mughal' ? ['ea_mughal'] : [], SIG = ['ay_ecrew', 'feather
   elegun: () => [['eleg_b'], 'elegun', [['ay_emahout', 'neck', 'rider', [0, 2.93, .82], 1.1], ['ay_ecrew', 'gun', 'gnr', [-.17, 2.98, -.58], 1.1]]],
 };
 let crewOk = false; const cut = n => { const i = n.lastIndexOf('_'), f = n.slice(0, i); return [f === 'ay' ? 'ayut' : f, n.slice(i + 1)]; };
-export const crew = n => { if (!crewOk) return false; const [f, u] = cut(n); return (f === 'ayut' || ARMY.has(f)) && !!CREW[u] && CREW[u](f)[2].every(m => SOL[m[0]]); };
+export const crew = n => { if (!crewOk || SOL[n]) return false; const [f, u] = cut(n); return (f === 'ayut' || ARMY.has(f)) && !!CREW[u] && CREW[u](f)[2].every(m => SOL[m[0]]); };
 export const loadCrew = lv => Promise.all([loadModels('m_common'), loadModels('m_ayr'), loadSoldiers('ayr', lv)]).then(r => crewOk = r[2], e => { console.warn('crew', e); return false; });
 export class CrewBatch {
   constructor(name, cap, scene, shadow = true) {

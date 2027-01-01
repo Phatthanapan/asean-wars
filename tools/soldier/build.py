@@ -38,10 +38,15 @@ def build(n, out):
         if not g: continue
         jo['v'], c = tuck(jo['v'], jo['f'], [g], .010)
         if g.get('hem'): k = ~((c & (jo['v'][:, 1] > g['hem']+.055))[jo['f']].all(1)); jo['f'], jo['uv'] = jo['f'][k], jo['uv'][k]
-    HD = [p for p in m.parts if p['name'] in ('hat', 'turban', 'hatgold', 'hatband', 'helm', 'crown')]; AR = [p for p in m.parts if p['name'].startswith('ring')]
+    for p in m.parts:   # ชายผ้าคาดเอวขยับตามขาข้างเดียวทั้งผืน ไม่ถูกขาสองข้างดึงจนฉีกเป็นสามเหลี่ยม
+        if not p['name'].startswith('sashtail'): continue
+        q = p['v'].copy(); cx = q[:, 0].mean(); q[:, 0] = cx; tt = p['W'][:, BI['thL']]+p['W'][:, BI['thR']]; k_ = float(np.clip((cx+.05)/.10, 0, 1)); w = np.zeros_like(p['W']); w[:, 0] = 1-tt; w[:, BI['thL']] = tt*k_; w[:, BI['thR']] = tt*(1-k_); o = sk or sh
+        if o: dd, j = cKDTree(o['v']).query(q); u = np.clip((.34-dd)/.12, 0, 1)[:, None]; w = w*(1-u)+o['W'][j]*u
+        p['W'] = w
+    HD = [p for p in m.parts if p['name'] in ('hat', 'turban', 'turbancap', 'hatgold', 'hatband', 'helm', 'crown')]; AR = [p for p in m.parts if p['name'].startswith('ring')]
     if HD and 'hair' in P_: P_['hair']['v'] = tuck(P_['hair']['v'], P_['hair']['f'], HD, .008)[0]
     if HD+AR: bv = tuck(bv, bf, HD+AR, .007)[0]
-    bv, c = tuck(bv, bf, [p for p in (sh, jo, sk, *(P_.get('boot'+k) for k in 'RL')) if p], .010); h = spread(c.astype(float), bf, 2, 'minimum') > .5; cu = b['uv'].mean(1); mouth = ((cu[:, 0] > .75) & (cu[:, 1] < .145)) | ((cu[:, 0] < .16) & (cu[:, 1] > .54) & (cu[:, 1] < .64)); k = ~h[bf].all(1) & ~mouth; u = np.unique(bf[k]); mp = np.full(len(bv), -1); mp[u] = np.arange(len(u)); hd = W[u][:, BI['head']]; hn = W[u][:, [BI['haR'], BI['haL']]].sum(1)
+    bv, c = tuck(bv, bf, [p for p in (sh, jo, sk, *(P_.get('boot'+k) for k in 'RL')) if p], .013); h = spread(c.astype(float), bf, 2, 'minimum') > .5; cu = b['uv'].mean(1); mouth = ((cu[:, 0] > .75) & (cu[:, 1] < .145)) | ((cu[:, 0] < .16) & (cu[:, 1] > .54) & (cu[:, 1] < .64)); k = ~h[bf].all(1) & ~mouth; u = np.unique(bf[k]); mp = np.full(len(bv), -1); mp[u] = np.arange(len(u)); hd = W[u][:, BI['head']]; hn = W[u][:, [BI['haR'], BI['haL']]].sum(1)
     parts = [dict(name='body', v=bv[u], f=mp[bf[k]], uv=b['uv'][k], W=W[u], mat='skin', imp=1., lod=(2700, 820, 300), keep=np.clip(hd*(bv[u][:, 2] > .04)+.2*hn, 0, 1))]+m.parts
     for o in list(bl.bpy.data.objects): bl.bpy.data.objects.remove(o)
     # คลี่ทุกชิ้นลงแผ่นเดียว ให้เนื้อที่ตามขนาดจริงคูณความสำคัญ
