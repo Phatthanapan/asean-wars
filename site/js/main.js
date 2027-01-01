@@ -14,7 +14,7 @@ import { FAC, UN, BL, HIST, stat, RANK, XP, SKILL as SKILL0, CAP, foeOf, lordOf 
 import { CHANGES, VERSION } from './version.js';
 import { FX } from './fx.js';
 import { mobile } from './mobile.js'; import { vp, screenUI } from './screen.js';
-import { Post } from './post.js'; import { SkyFx, ICO, WX } from './sky.js'; import { UPG, UPREQ, UPMAX, FORM, FMIN } from './tactics.js';
+import { Post, calmShadow } from './post.js'; import { SkyFx, ICO, WX } from './sky.js'; import { UPG, UPREQ, UPMAX, FORM, FMIN } from './tactics.js';
 import { initAudio, sfx as snd, setAudio, audioOn, ambient, setMix, mixer, state as sndState } from './audio.js';
 const $ = q => document.querySelector(q), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const coarse = matchMedia('(pointer:coarse)').matches, store = { get(k) { try { return JSON.parse(localStorage.getItem('aw_' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('aw_' + k, JSON.stringify(v)); } catch { } } };
@@ -29,6 +29,7 @@ const view = { x: -70, z: 70, d: 78, yaw: 0, tx: null }, sel = new Set(), bm = n
 let walls, wl = null, pulse = [], lostW = -99, mode = null, ghost = null, box = null, known = new Set(), acc = 0, last = 0, res = 1, fpsA = 60, shake = 0, alarmT = -99, menuT = 0;
 
 async function boot() {
+  calmShadow();
   try { R = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { return fail('เครื่องนี้เปิดกราฟิกสามมิติ (WebGL) ไม่ได้ ลองเปิดด้วย Chrome หรือ Safari รุ่นใหม่'); }
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .86; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.info.autoReset = true;
   if (q.post && Post.ok(R)) { try { post = new Post(R, q.post); } catch (e) { console.warn(e); } }
@@ -39,7 +40,7 @@ async function boot() {
     world = await W.buildWorld(scene, R, q, k => prog(.25 + k * .55, 'กำลังปลูกป่าและทำนา'));
   } catch (e) { console.error(e); return fail('โหลดไฟล์เกมไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่'); }
   prog(.85, 'กำลังสร้างกรุง'); await new Promise(r => setTimeout(r)); setUnitDetail({ low: 0, mid: 1, high: 2 }[qn] ?? 1); setUnitShared(world.T.hide, W.fogTex, W.SIZE, W.U.time, world.T.hide_n); kit = makeKit(world.T); fx = new FX(scene, world.T.smoke, coarse ? 380 : 700); walls = new Walls(scene, kit, world); sky = new SkyFx(scene, world, R, { low: 350, mid: 800, high: 1600 }[qn] ?? 800, !!post);
-  menuScene(); makeIcons(Object.keys(FAC), 1); ScUI.init({ coarse, store, launch, toMenu, thumb, toast, sfx, initAudio, view, cmd, S: () => S, picked: () => selU().length, shut: () => one() && select([]), look: (x, z) => view.tx = [x, z], ping: (x, z) => ping.push({ x, z, t: 0 }) }); buildMenu(); $('#load').classList.add('gone'); $('#menu').hidden = false; bind(); mpBoot(); requestAnimationFrame(frame);
+  menuScene(); makeIcons(Object.keys(FAC), 1); ScUI.init({ coarse, store, launch, toMenu, thumb, toast, sfx, initAudio, view, cmd, S: () => S, picked: () => selU().length, shut: () => one() && select([]), look: (x, z) => view.tx = [x, z], ping: (x, z) => ping.push({ x, z, t: 0 }) }); buildMenu(); $('#load').classList.add('gone'); $('#menu').hidden = false; bind(); mpBoot(); requestAnimationFrame(frame); if (new URLSearchParams(location.search).has('pic')) pic();
   const snap = window.claude?.hot; const go = d => { if (d?.save) launch({ ...d.save, resume: d.save }); }; snap?.snapshot?.(() => S && playing && !S.over && !lock ? { save: S.save() } : {}); if (snap?.ready) snap.ready(go); else if (snap?.data) go(snap.data);
 }
 function size() { const w = vp.w, h = vp.h; R.setPixelRatio(Math.min(devicePixelRatio, q.dpr) * res); R.setSize(w, h, false); post?.size(R.domElement.width, R.domElement.height); cam.aspect = w / h; cam.fov = w < h ? 44 : 32; cam.updateProjectionMatrix(); const o = $('#ov'); o.width = w; o.height = h; }
@@ -419,5 +420,7 @@ function mpBoot() { // เปิดจากลิงก์ชวน หรื�
   if (v && Date.now() - v.t < LIVE && Net.okCode(v.code) && (!code || code === v.code)) return rejoin(v); keep(null); if (code) { openLobby(code); enterCode(); }
 }
 addEventListener('hashchange', () => { const h = /[#&]r=([0-9A-Za-z]{6})\b/.exec(location.hash); if (h && !playing) { history.replaceState(null, '', location.pathname + location.search); openLobby(h[1]); enterCode(); } });
+// แผงตรวจภาพ เปิดจากลิงก์ ?pic=1 เท่านั้น (pic.js)
+function pic() { const P = post, d0 = q.dpr; import('./pic.js').then(m => m.picPanel({ R, scene, L: world.L, v: VERSION, q: qn, get fps() { return fpsA; }, post(v) { post = v ? P : null; size(); }, full(v) { q.dpr = v ? 3 : d0; res = 1; window.__noscale = v; size(); } })); }
 window.__g = { get snd() { return sndState(); }, get lock() { return lock; }, get room() { return room; }, get me() { return me; }, mapSum, cmd, launch, openCamp, duelHud, domHud, get world() { return world; }, ff(n) { for (let i = 0; i < n && !S.over; i++) { S.step(); S.think(DT); if (i < n - 40) S.ev = S.ev.filter(e => e.e === 'bplace' || e.e === 'die' && e.ent.k === 'b'); } }, act: null, get S() { return S; }, get ai() { return ai; }, view, sel, start, select, command, startPlace, confirmPlace, proj, vu, get R() { return R; }, get fps() { return fpsA; }, get ghost() { return ghost; }, icons };
 boot();
