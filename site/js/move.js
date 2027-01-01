@@ -46,7 +46,10 @@ function battle(s) { // ศึกที่ค้างหนึ่งศึก
 function campaign(c) { // สร้างใหม่จากเฉพาะช่องที่รู้จัก
   if (!isO(c) || !city(c.home) || !okFacs(c.facs) || !own(DIFF, c.diff) || !isO(c.own) || !isO(c.gen) || !int(c.gen.lv, 1, 9) || !num(c.gen.xp)) return null;
   const o = { v: 1, home: c.home, facs: c.facs, diff: c.diff, own: { [c.home]: 1 }, gen: { lv: c.gen.lv, xp: c.gen.xp }, n: int(c.n, 0, 1e6) ? c.n : 0, won: int(c.won, 0, 1e6) ? c.won : 0, atk: null }; for (const k in c.own) if (city(k)) o.own[k] = 1;
-  const a = c.atk; if (isO(a) && own(o.own, a.city) && city(a.from) && !own(o.own, a.from)) o.atk = { city: a.city, from: a.from, km: num(a.km) ? a.km : 0 }; return o;
+  const lim = (x, hi) => int(x, 0, hi) ? x : 0, sub = (v, f) => Object.fromEntries(Object.entries(isO(v) ? v : {}).filter(f)), X = { // ช่องของฉากจบ เซฟก่อน 1.8.0 ไม่มี
+    sn: v => lim(v, 1e6), end: v => sub(v, ([k, n]) => '123'.includes(k) && int(n, 1, 1e6)), caps: v => sub(v, ([k, n]) => city(k) && int(n, 0, 1e6)), lost: v => isO(v) && city(v.from) ? { from: v.from, n: lim(v.n, 1e6) } : null,
+    siege: v => isO(v) && city(v.from) && !own(o.own, v.from) && int(v.in, 1, 9) ? { from: v.from, km: num(v.km) ? v.km : 0, in: v.in } : null }; for (const k in c) if (own(X, k)) o[k] = X[k](c[k]);
+  const a = c.atk; if (isO(a) && own(o.own, a.city) && city(a.from) && !own(o.own, a.from)) o.atk = { city: a.city, from: a.from, km: num(a.km) ? a.km : 0, ...(a.last ? { last: 1 } : {}) }; return o;
 }
 export const needGeo = d => !!(d.camp || d.csave || d.conq || W.isWorld(d.save?.map) || W.isWorld(d.pick?.map)); // ต้องรู้ชื่อเมืองก่อนตรวจ
 export function check(d) { // คืน { ช่อง: ค่า } เฉพาะที่ใช้ได้ โยน Error ถ้ามีส่วนสำคัญเสีย

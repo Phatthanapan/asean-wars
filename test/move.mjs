@@ -8,7 +8,7 @@ const T = { timeout: 150000 }, menu = p => p.waitForFunction(() => window.__g &&
 const note = (p, re) => p.waitForFunction(s => new RegExp(s).test(document.querySelector('#mvn').textContent), re, { timeout: 60000 });
 
 // เซฟรุ่นเก่า: ศึกพิชิตโลกอยู่ในช่อง save
-await a.goto(o.url); await menu(a); await a.evaluate(() => { localStorage.aw_camp = JSON.stringify({ v: 1, home: 'อยุธยา', facs: ['ayut', 'hongsa'], diff: 'easy', own: { 'อยุธยา': 1 }, gen: { lv: 1, xp: 0 }, n: 0, won: 0, atk: null }); return __g.openCamp(); });
+await a.goto(o.url); await menu(a); await a.evaluate(() => { localStorage.aw_camp = JSON.stringify({ v: 1, home: 'อยุธยา', facs: ['ayut', 'hongsa'], diff: 'easy', own: { 'อยุธยา': 1 }, gen: { lv: 1, xp: 0 }, n: 0, won: 0, atk: null, siege: { from: 'หงสาวดี', km: 400.5, in: 2 }, sn: 3, end: { 1: 4 }, caps: { หงสาวดี: 2 }, lost: null }); return __g.openCamp(); });
 await a.waitForFunction(() => !document.querySelector('#wm').hidden, null, T); await a.click('#wgo'); await fight(a); await a.evaluate(() => __g.ff(900)); await quit(a); ok('ศึกพิชิตโลกเข้าช่อง csave', (await ls(a, 'csave'))?.camp && !(await ls(a, 'save')));
 await a.evaluate(() => { localStorage.aw_save = localStorage.aw_csave; localStorage.removeItem('aw_csave'); }); await a.reload(); await menu(a); ok('เซฟรุ่นเก่าย้ายช่องเอง', (await ls(a, 'csave'))?.camp && !(await ls(a, 'save')) && /พิชิตโลก/.test(await a.textContent('#contw')));
 await a.evaluate(() => __g.launch({ facs: ['ayut', 'lovek'], diff: 'easy', map: 'water' })); await fight(a); await a.evaluate(() => __g.ff(600)); await quit(a); ok('ศึกอื่นไม่ทับศึกพิชิตโลก', await vis(a, '#cont') && await vis(a, '#contw')); await shot(a, 'menu');
