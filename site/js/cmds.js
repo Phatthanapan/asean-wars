@@ -1,5 +1,5 @@
 // คำสั่งของผู้เล่นทุกอย่างผ่านที่นี่ ทั้งเล่นคนเดียวและเล่นกับเพื่อน คำสั่งจากอีกเครื่องเชื่อไม่ได้ จึงตรวจทุกช่องก่อนใช้
-import { UN, BL, SKILL } from './data.js'; import { H, FIELDS } from './world.js';
+import { UN, BL, SKILL } from './data.js'; import { H, FIELDS } from './world.js'; import { UPG, FORM } from './tactics.js';
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), num = v => typeof v === 'number' && Number.isFinite(v), lim = v => Math.max(1 - H, Math.min(H - 1, v)), pt = p => Array.isArray(p) && num(p[0]) && num(p[1]) ? [lim(p[0]), lim(p[1])] : null;
 export function apply(S, team, c) { // คืนข้อความเมื่อทำไม่ได้ หรือผลของการสร้างกำแพง
   if (!c || S.over) return null; const ids = Array.isArray(c.ids) ? [...new Set(c.ids.filter(Number.isInteger))].slice(0, 200) : [], xy = num(c.x) && num(c.z) ? [lim(c.x), lim(c.z)] : null, mine = k => ids.map(i => S.ents.get(i)).filter(e => e && e.k === 'u' && e.team === team && (!k || (e.type === 'cart') === (k === 'cart')));
@@ -14,6 +14,8 @@ export function apply(S, team, c) { // คืนข้อความเมื�
     case 'wall': { if (c.ring) return S.wallUp(team, S.ring(team)); const a = pt(c.a), b = pt(c.b); return a && b ? S.wallUp(team, S.plan(team, S.line(a, b))) : null; }
     case 'train': return own(UN, c.t) ? S.train(team, c.id, c.t) : null;
     case 'cancel': S.cancel(team, c.id); return null;
+    case 'up': return own(UPG, c.u) ? S.upgrade(team, c.id, c.u) : null;
+    case 'form': if (Number.isInteger(c.f) && FORM[c.f]) S.form(team, ids, c.f); return null;
     case 'sell': S.sell(team, c.id); return null;
     case 'repair': S.repair(team, c.id); return null;
     case 'cast': return own(SKILL, c.s) && (!SKILL[c.s].aim || xy) ? S.cast(team, c.s, ...(xy || [])) : null;

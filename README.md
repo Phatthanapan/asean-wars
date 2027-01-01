@@ -30,7 +30,7 @@
 - สองเครื่องคำนวณศึกเดียวกันเอง และส่งหากันเฉพาะคำสั่ง (`js/lock.js`) ทุกคำสั่งผ่าน `js/cmds.js`
 - โค้ดกติกา (`sim.js`, `war.js`, `world.js`, `geo.js`) ต้องได้ผลตรงกันทุกบิตทุกเบราว์เซอร์ จึงใช้ `Math` จาก `js/dmath.js` ห้ามใช้ `**` หรือ `Math.random` ในกติกา และหน้าจอห้ามแก้ค่าใน `S` โดยตรง
 - `js/net.js` นัดพบผ่าน MQTT สาธารณะ (EMQX, HiveMQ, Mosquitto) โดยเข้ารหัสด้วยรหัสห้อง แล้วต่อตรงด้วย WebRTC ถ้าต่อตรงไม่ได้ใช้จุดนัดพบส่งต่อแทน บริการเหล่านี้ฟรีแต่ไม่รับประกันว่าใช้ได้ตลอด
-- ทดสอบ: `node test/mpsim.mjs`, `node test/net.mjs`, `node test/mp.mjs`, `node test/mpworld.mjs` (ต้องมี `three`, `aedes`, `ws`)
+- ทดสอบ: `node test/tactics.mjs`, `node test/tacui.mjs`, `node test/mpsim.mjs`, `node test/net.mjs`, `node test/mp.mjs`, `node test/mpworld.mjs` (ต้องมี `three`, `aedes`, `ws`)
 
 ## แหล่งข้อมูล
 
