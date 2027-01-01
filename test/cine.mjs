@@ -1,0 +1,8 @@
+// ภาพนิ่งของฉากจบ: node test/cine.mjs [0-3] [เวลา,เวลา,...] [pc|ipad|land|port] [low|mid|high] [อาณาจักร]   ภาพอยู่ที่ /tmp/cine_*.png
+import { open } from './shot.mjs';
+const [k = '1', ts = '', scr = 'pc', qq = 'high', fac = 'ayut'] = process.argv.slice(2), V = { pc: [960, 540], ipad: [1194, 834], land: [844, 390], port: [390, 844] }[scr], o = await open(V[0], V[1]), p = o.p; let err = 0; p.on('pageerror', () => err++);
+await p.addInitScript(([q, f]) => { localStorage.aw_q = JSON.stringify(q); localStorage.aw_helped = '1'; localStorage.aw_pick = JSON.stringify({ facs: [f, f === 'hongsa' ? 'ayut' : 'hongsa'], diff: 'normal' }); window.__noscale = 1; }, [qq, fac]);
+await p.goto(o.url); await p.waitForFunction(() => window.__g && !document.querySelector('#menu').hidden, null, { timeout: 90000 }); await p.evaluate(k => { window.__hold = 1; __g.watch(k); }, +k); await p.waitForFunction(() => __g.S?.end && !document.querySelector('#fin').hidden, null, { timeout: 90000 });
+const dur = await p.evaluate(() => { const c = __g.S.end.cine; return [c.dur, c.shots.map(s => s.t0)]; }); console.log(k, 'ยาว', dur[0], 'ตัดที่', dur[1].join(' ')); const T = ts ? ts.split(',').map(Number) : dur[1].map((t, i) => t + ((dur[1][i + 1] ?? dur[0]) - t) * .5);
+for (const t of T) { await p.evaluate(t => { const c = __g.S.end.cine; const n = t - c.t; if (n > .6) { c.t = t - .6; } while (c.t < t - .001) __g.tick(Math.min(.1, t - c.t)); }, t); await p.waitForTimeout(600); await p.screenshot({ path: `/tmp/cine_${scr === 'pc' ? '' : scr}${k}_${t.toFixed(1)}.png`, timeout: 120000 }); }
+console.log(err ? 'มี error ' + err : 'ไม่มี error'); await o.close(); process.exit(err ? 1 : 0);

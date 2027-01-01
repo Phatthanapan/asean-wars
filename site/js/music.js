@@ -41,8 +41,20 @@ export class Music { // A บริบทเสียง, out ปลายทา
     if (S.long[0] !== S.fill[0] && sec !== 1 && j % 4 === 0) { this.note(S.long[0], a, S.long[1], t + .03, .8, Math.min(3, q * 3.1)); if (q * 3.1 < 3) this.note(S.long[0], line[j + 3], S.long[1], t + q * 3, .65, q); }
     const P = this.get('i_perc'); if (P) { const L = S.tri ? 12 : 8, h = S.tri ? 3 : 2, at = (this.i % (L / h)) * h, hit = (M, g) => { for (const k in M) for (let u = 0; u < h; u++) if (M[k][at + u] === 'x') { const c = P.clips[k]; this.play(c[R() * c.length | 0], t + u * q / h + R() * .006, PL[k] * g * (u ? .8 : 1) * (.85 + R() * .3)); } }; hit(S.p, .55 + .45 * Math.min(1, this.heat * 2)); if (hot) hit(S.w, .5 + this.heat * .6); if (j === 0 && (S.gongs || sec === 0)) this.play(P.clips.gong[0], t, PL.gong * .6); }
   }
+  setCue(lv) { // ระดับดนตรีตามภาพ 0 เศร้า 1 ถึง 4 ยิ่งมากยิ่งยิ่งใหญ่
+    if (lv === this.cue) return; if (lv == null) { this.cue = null; this.stop(); this.nx = this.A.currentTime + 3; this.i = 0; return; } const t = this.A.currentTime; if (this.cue == null) { this.stop(); this.nx = t + .25; this.i = 0; } this.cue = lv; this.hitAt = lv > 1;
+  }
+  cueBeat(t, q) {
+    const S = this.s, lv = this.cue, i = this.i, j = i & 15, line = lv > 2 || (lv && (i >> 4) & 1) ? S.B : S.A, a = line[j], b = line[(j + 1) & 15], P = this.get('i_perc'), hit = (k, g, u = 0) => { const c = P?.clips[k]; if (c) this.play(c[R() * c.length | 0], t + u * q, PL[k] * g * (.9 + R() * .2)); };
+    if (!lv) { if (j % 2 === 0) this.note('khlui', a, 0, t, 1.9, q * 2.1); if (j % 4 === 2) this.note('tranh', a, 0, t + q / 2, .5); if (j % 8 === 0) { this.note('khong', S.A[j], 0, t, .7); hit('gong', .8); } if (j % 4 === 0) { hit('big', .5); hit('big', .3, .34); } return; }
+    if (this.hitAt) { this.hitAt = 0; hit('gong', 1.2); hit('big', 1); hit('cym', 1); }
+    this.note('khong', a, 0, t, .9); if (lv > 1) this.note('khong', a, 1, t, .5); if (lv > 2) { this.note('tranh', a, 0, t, .6); this.note('tranh', a + 2, 0, t, .4); }
+    const n = lv > 2 ? 4 : 2; let x = a; for (let k = 0; k < n; k++) { const u = k / n; x = k ? Math.round(a + (b - a) * u) + (k & 1 ? (b > a ? 1 : -1) : 0) : a; this.note('ranat', x, 1, t + u * q, .5 + .25 * !k); if (lv > 1) this.note('ranat', x, 0, t + u * q, .35); }
+    if (j % 2 === 0 || lv > 2) { const L = lv > 2 ? q * 1.05 : q * 2.05; this.note('pi', a, 1, t + .02, .7 + lv * .12, L); if (lv > 1) this.note('khlui', a, 1, t + .03, .8, L); if (lv > 3) this.note('pi', a, 0, t, .8, L); }
+    hit(j & 1 ? 'chap' : 'ching', .9); hit('tum', .7); hit('tak', .6, .5); if (j % 4 === 0) { hit('big', .45 + lv * .15); if (j % 8 === 0) hit('gong', .4 + lv * .12); } if (lv > 1) { hit('klong', .55); hit('klong', .4, .5); if (j % 4 === 3) { hit('klong', .5, .25); hit('klong', .6, .75); } } if (lv > 2) { if (j % 4 === 2) hit('big', .8); hit('klong', .5, .75); if (j % 8 === 0) hit('cym', .9); } if (lv > 3) { hit('big', .55, .5); if (j % 4 === 0) hit('cym', .6); if (j > 13) for (const u of [.25, .5, .75]) hit('big', .7, u); }
+  }
   run(ahead = 1.2) { // เรียกซ้ำเรื่อยๆ วางโน้ตล่วงหน้า
-    if (!this.s || !this.get('i_' + this.s.main[0])) { this.nx = this.A.currentTime + .3; return; } const T = this.A.currentTime; if (this.nx < T - .5) this.nx = T + .2;
+    if (!this.s || !this.get('i_' + this.s.main[0])) { this.nx = this.A.currentTime + .3; return; } const T = this.A.currentTime; if (this.nx < T - .5) this.nx = T + .2; if (this.cue != null) { while (this.nx < T + .45) { const q = 60 / (this.cue ? Math.max(70, Math.min(92, this.s.bpm)) * (1 + .05 * this.cue) : 50); this.cueBeat(this.nx, q); this.nx += q; this.i++; } return; }
     if (this.rest && this.heat > .35) { this.rest = 0; this.nx = Math.min(this.nx, T + .3); } // ศึกเริ่มแล้ว ไม่ต้องพักต่อ
     while (this.nx < T + ahead) { this.rest = 0; const q = 60 / (this.s.bpm * (this.heat > .35 ? 1.14 : 1)); this.beat(this.nx, q); this.nx += q; this.i++; if (this.i % 64 === 0 && this.heat < .35) { this.rest = 1; this.nx += 2 + 14 + R() * 14; } } // จบเพลงแล้วเว้นให้ได้ยินเสียงธรรมชาติ
   }
