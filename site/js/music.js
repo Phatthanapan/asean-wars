@@ -20,7 +20,7 @@ const SETS = {
 };
 export const BAND = { ayut: 'thai', hongsa: 'mon', lovek: 'khmer', lanxang: 'lao', lanna: 'lanna', viet: 'viet', aceh: 'aceh', ming: 'ming', japan: 'japan', joseon: 'joseon', mughal: 'mughal', mataram: 'java', portu: 'portu' };
 export const needs = f => { const s = SETS[BAND[f] || 'thai']; return [...new Set([s.fill[0], s.main[0], s.long[0], 'perc'])]; };
-const LV = { ranat: .30, khong: .30, tranh: .42, khlui: .17, pi: .12 }, PL = { ching: .10, chap: .09, tum: .34, tak: .2, ka: .16, klong: .42, big: .62, cym: .13, wood: .13, snare: .2, gong: .4 }, R = Math.random;
+const LV = { ranat: .30, khong: .30, tranh: .42, khlui: .17, pi: .12 }, PL = { ching: .10, chap: .09, tum: .34, tak: .2, ka: .16, klong: .42, big: .62, cym: .13, wood: .13, snare: .2, gong: .28 }, R = Math.random;
 
 export class Music { // A บริบทเสียง, out ปลายทาง, get(ชื่อชุด) คืน { clips, hz } หรือ null ถ้ายังโหลดไม่เสร็จ
   constructor(A, out, get) { Object.assign(this, { A, out, get, heat: 0, nx: 0, i: 0, live: new Set() }); this.fac = null; }
