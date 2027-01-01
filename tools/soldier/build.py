@@ -50,7 +50,7 @@ def build(n, out):
     if HD+AR: bv = tuck(bv, bf, HD+AR, .007)[0]
     bv, c = tuck(bv, bf, [p for p in (sh, jo, sk, *(P_.get('boot'+k) for k in 'RL')) if p], .010); h = spread(c.astype(float), bf, 2, 'minimum') > .5
     if sh and hasattr(m, 'tone') and m.tone: # ผิวใต้เสื้อห่างจากชายผ้า ซ่อนให้หมด
-        from garment import border; be = sh['v'][np.unique(border(sh['f']))]; h |= (cKDTree(sh['v']).query(bv)[0] < .075) & (cKDTree(be).query(bv)[0] > .005) & (np.hypot(bv[:, 0]*.9, bv[:, 2]-.01) > .086)
+        from garment import border; be = sh['v'][np.unique(border(sh['f']))]; nb = np.hypot(be[:, 0], be[:, 2]) < .17; nb &= be[:, 1] > m.b['J']['uaL'][1]-.03; h |= (cKDTree(sh['v']).query(bv)[0] < .075) & (cKDTree(be[nb]).query(bv)[0] > .005) & (cKDTree(be[~nb]).query(bv)[0] > .07) & (np.hypot(bv[:, 0]*.9, bv[:, 2]-.01) > .086)
     cu = b['uv'].mean(1); mouth = ((cu[:, 0] > .75) & (cu[:, 1] < .145)) | ((cu[:, 0] < .16) & (cu[:, 1] > .54) & (cu[:, 1] < .64)); k = ~h[bf].all(1) & ~mouth; k = drop_small(bf, k); u = np.unique(bf[k]); mp = np.full(len(bv), -1); mp[u] = np.arange(len(u)); hd = W[u][:, BI['head']]; hn = W[u][:, [BI['haR'], BI['haL']]].sum(1)
     parts = [dict(name='body', v=bv[u], f=mp[bf[k]], uv=b['uv'][k], W=W[u], mat='skin', imp=1., lod=(2700, 820, 300), keep=np.clip(hd*(bv[u][:, 2] > .04)+.2*hn, 0, 1))]+m.parts
     for o in list(bl.bpy.data.objects): bl.bpy.data.objects.remove(o)

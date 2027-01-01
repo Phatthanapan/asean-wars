@@ -86,6 +86,7 @@ def color(mat, P, N, ao, uv0, p, man):
             ht = .5*(sm(.47, .49, y)*sm(1.02, 1.0, y)*(np.abs(x) < .30)); a2 = np.arctan2(z, np.abs(x)-.095); pt = np.maximum(sm(.10, .04, np.abs(((y/.062) % 1)-.5)), sm(.30, .18, np.abs(np.sin(a2*4))*.6+np.abs(np.cos(y*math.pi/.062))*.5)); k2 = ht*2*(.42+.58*pt)
             if man['tat'] == 2: k2 = np.maximum(k2, sm(.34, .24, np.abs(np.sin(y*math.pi/.055))*.5+np.abs(np.sin(x*math.pi/.050))*.5)*sm(1.14, 1.17, y)*sm(1.42, 1.38, y)*(np.abs(x) < .46)*.85)
             c = mix(c, C(.075, .095, .12)*np.ones_like(c), k2*.80)
+        if 'african' in k: L = c.max(1); c = c*np.minimum(1, 1.45*np.median(L)/np.maximum(L, 1e-4))[:, None]   # ฝ่ามือไม่ให้สว่างโดด
         if man.get('hose'): l_ = sm(.085, .10, y)*sm(.62, .60, y)*(np.abs(x) < .32); c = mix(c, cloth(man['hose']), l_); r = np.where(l_ > .5, .85, r)   # ถุงน่อง
         if man.get('arm'): # อาสาญี่ปุ่น: สนับแข้ง รองเท้าสาน ปลอกแขน
             leg = sm(.105, .112, y)*sm(.47, .46, y)*(np.abs(x) < .32); sp = cloth((.13, .15, .21)); tie = np.abs(((y-.15)/.075) % 1-.5) < .07; sp = mix(sp, C(.40, .33, .22)*np.ones_like(sp), tie*.8); c = mix(c, sp, leg); ft = sm(.108, .10, y)*(np.abs(x) < .35); st = C(.44, .36, .23)*(.6+.6*n3)[:, None]; c = mix(c, st, ft*(np.abs(np.sin((z+y*.8)*math.pi/.034)) > .55)); W = sm(.34, .35, np.abs(x))*sm(1.25, 1.2, y)*sm(.497, .487, np.abs(x)); kt = cloth((.12, .14, .20)); pl = np.abs(np.sin(np.abs(x)*math.pi/.022)) > .5; c = mix(c, mix(kt, C(.17, .16, .16)*np.ones_like(kt), pl*.9), W); r = np.where((leg+W) > .5, .8, r)
