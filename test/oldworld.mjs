@@ -1,0 +1,5 @@
+// เซฟศึกแผนที่โลกจากรุ่นก่อนต้องเล่นต่อได้แม้เพิ่มเมืองหรือเปลี่ยนเจ้าของ: node test/oldworld.mjs make|load เมือง เมือง [ไฟล์]
+globalThis.document={createElement:()=>({getContext:()=>({})})};import fs from 'fs';const {Sim,AI,DT}=await import('../site/js/sim.js');const W=await import('../site/js/world.js');const {loadNode}=await import('./geonode.mjs');await loadNode();
+const [m,a,b,F='/tmp/oldworld.json']=process.argv.slice(2),run=(S,t)=>{const A=S.ais||[new AI(S,0,'normal'),new AI(S,1,'normal')];const e=S.t+t;while(!S.over&&S.t<e){S.step();for(const x of A)x?.run(DT);S.ev.length=0}},sum=S=>JSON.stringify({t:S.t|0,c:S.cities.map(c=>c.n+c.own+(c.key?'*':'')).join(' '),n:S.ents.size,rice:S.teams.map(t=>t.rice|0),over:S.over});
+if(m==='make'){const map=W.worldId(a,b);const S=new Sim({facs:['mughal','portu'],map,seed:5});run(S,240);fs.writeFileSync(F,JSON.stringify(S.save()));console.log(sum(S))}
+else{const s=JSON.parse(fs.readFileSync(F)),S=new Sim({facs:s.facs,map:s.map,diff:s.diff,save:s});if(!S.ais)s.ais?.forEach((q,i)=>q&&new AI(S,i,q.d,q.s));console.log(sum(S));run(S,200);console.log(sum(S))}
