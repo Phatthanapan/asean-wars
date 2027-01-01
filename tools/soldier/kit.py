@@ -12,7 +12,7 @@ class Man:
     def jong(s, ky=None, mat='jong', bag=.040, hem=.015, grow=.16, lod=(1500, 460, 170)):
         wy = s.wy; ky = s.J['shR'][1]+.05 if ky is None else ky; cr = s.J['hips'][1]-.115; off = lambda P: np.minimum(.010+bag*sm(wy, wy-.14, P[:, 1])-(bag+.010-hem)*sm(ky+.10, ky-.01, P[:, 1]), np.where(P[:, 1] < cr, .004+np.abs(P[:, 0])*.42, 1))   # ขาแยกเป็นสองข้าง
         v, f = shell(s.B, (-.36, ky-.05, -.28), (.36, wy+.05, .28), off, lambda p: (p[:, 1] < wy) & (p[:, 1] > ky)); pin = np.maximum(sm(wy-.035, wy-.01, v[:, 1]), .5*sm(ky+.03, ky, v[:, 1]))
-        g = sew(s.B, s.ob, v, f, pin, frontback(v, f), grow=grow, frames=32); s.jg = g; s.ky = ky
+        g = sew(s.B, s.ob, v, f, pin, frontback(v, f), grow=.05 if mat == 'slops' else grow, frames=32, self_col=mat != 'slops'); s.jg = g; s.ky = ky
         s.put('jong', g, mat, smooth=14, imp=.95, lod=lod, hem=ky)
     def shirt(s, sleeve=.72, hy=None, mat='shirt', neck=.088, grow=.09, off=(.010, .016), lod=(1700, 520, 200), opening=0, **k):
         hy = s.J['hips'][1]-.07 if hy is None else hy; J = s.J; sy = J['uaL'][1]

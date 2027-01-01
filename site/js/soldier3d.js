@@ -99,7 +99,7 @@ export const loadCrew = lv => Promise.all([loadModels('m_common'), loadModels('m
 export class CrewBatch {
   constructor(name, cap, scene, shadow = true) {
     const [f, u] = cut(name), [parts, kind, men] = crewOf(f, u)(f), P = poseOf(parts[0], kind), g = this.mesh = new THREE.Group(); scene.add(g); this.b = [new UnitBatch(parts, kind, cap, g, shadow), ...men.map(([n, set, bone, at, k]) => {
-      const o = SOL[n], h = o.m.hip, j = bone && P.i(bone), L = new THREE.Matrix4().makeScale(k, k, k).setPosition(at[0] - h[0] * k, at[1] - h[1] * k, at[2] - h[2] * k), M = new THREE.Matrix4(), d = P.d;
+      const o = SOL[n], h = o.m.hip, j = bone && P.i(bone), L = new THREE.Matrix4().makeScale(k, k, k).setPosition(at[0] - h[0] * k, bone ? at[1] - h[1] * k : 0, at[2] - h[2] * k), M = new THREE.Matrix4(), d = P.d;
       const seat = r => { const o = (r * P.nb + j) * 12; return M.set(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], d[o + 6], d[o + 7], d[o + 8], d[o + 9], d[o + 10], d[o + 11], 0, 0, 0, 1).multiply(L); };
       return new SoldierBatch(n, cap, g, shadow, bones(o.m, o.B, o.m.sets[set], bone ? seat : () => L)); // ไม่มีกระดูก = ยืนบนพื้นเอง
     })]; g.material = { dispose: () => this.b.forEach(b => b.mesh.material.dispose()) }; this.g = { dispose: () => this.b.forEach(b => b.g.dispose()) };
