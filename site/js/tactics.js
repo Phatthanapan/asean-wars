@@ -24,7 +24,6 @@ const hash = (a, b) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.im
 const gunp = s => s.proj === 'ball' || s.proj === 'shell', turn = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
 export const Tactics = {
-  foe(a, b) { return a !== b; }, // สองฝ่ายนี้เป็นศัตรูกันหรือไม่
   initTac(sv) { const o = this.opt; this.sk = sv?.sk ?? (o.seed || 1) & 0xffffff; this.skm = sv?.skm ?? o.sky ?? null; for (const T of this.teams) T.up ??= { blade: 0, armor: 0, powder: 0, cart: 0 }; this.dry = false; if (MAP.world) { let n = 0; const P = [{ x: 0, z: 0 }, ...BASES]; for (const p of P) if (MAP.sand(p.x, p.z) > .5 || MAP.snow(p.x, p.z) > .5) n++; this.dry = n * 2 > P.length; } this.skyNow(); this.was = [this.nt > .5, this.rn > .5]; },
 
   /* ---------- ท้องฟ้า ---------- */
