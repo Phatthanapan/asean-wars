@@ -52,7 +52,7 @@ def assemble(n, out, parts, man, meta, hw=None, ao=.35):
             elif p['mat'] in ('tunic', 'hjong'): g = gr(lambda x: hpaint.height(p, x, u_))
             else:
                 k = hpaint.um(p); gu = (hpaint.height(p, Q, u_+np.array([e/k, 0]))-hpaint.height(p, Q, u_-np.array([e/k, 0])))/(2*e/k); gv = (hpaint.height(p, Q, u_+np.array([0, e/k]))-hpaint.height(p, Q, u_-np.array([0, e/k])))/(2*e/k); g = gu[:, None]*GU[fi[q]]+gv[:, None]*GV[fi[q]]
-                if p['mat'] in ('yak', 'tassel', 'ivory'): g = gr(lambda x: hpaint.height(p, x, u_))
+                if p['mat'] in ('yak', 'tassel', 'ivory', 'coat', 'mane'): g = gr(lambda x: hpaint.height(p, x, u_))
         g = np.clip(np.nan_to_num(g), -.8, .8); g -= nn*(nn*g).sum(1, keepdims=True); c = hpaint.color(p, Q, nn, A[q], uv0[q], man); rgb[q], ro[q] = c if c else paint.color(p['mat'], Q, nn, A[q], uv0[q], p, man); nh[q] = unit(nn-g); p['ro'] = float(np.mean(ro[q]))
     log('paint'); fo = 0; lods = []
     for p in parts: p['uv'] = uv[fo:fo+len(p['f'])]; fo += len(p['f'])

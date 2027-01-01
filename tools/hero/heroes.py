@@ -89,7 +89,116 @@ class Hero(Man):
     def swap(s, **k):
         for p in s.parts:
             if p['name'] in k: p['mat'] = k[p['name']]
+    def dome(s, prof, o, R, mat='hat', n=64, bone='head', bend=None, name='hat', lod=(900, 300, 110), imp=1.6):
+        g = disc(prof, n, o, R); g = (bend(g[0]), g[1], g[2]) if bend else g; s.put(name, g, mat, bone=bone, lod=lod, o=o, imp=imp)
+    def petals(s, o, R, r0, y0, h, n, w=.012, out=.010, tip=-.004, flat=.45):
+        """กลีบบัวตั้งเรียงรอบ"""
+        G_ = []
+        for x in np.linspace(0, 2*math.pi, n, endpoint=False): d = V(math.sin(x), 0, math.cos(x)); G_.append(tube([o+R@(d*r0+V(0, y0, 0)), o+R@(d*(r0+out)+V(0, y0+h*.45, 0)), o+R@(d*(r0+tip)+V(0, y0+h, 0))], [w, w*.95, .001], 6, flat=flat, up=tuple(np.cross(d, V(0, 1, 0))), sub=2))
+        return G_
+    def head_o(s, dy=.030, dz=-.095): e = s.b['eyes']['helper-l-eye'][0]; return e, V(0, e[1]+dy, e[2]+dz)
+    def flare(s, o, R, y, L, sg, w=.030, out=.060, back=.045):
+        """กรรเจียก แผ่นทองหลังหู ปลายสะบัดขึ้น"""
+        n, m = 7, 14; P = np.zeros((m, n, 3)); uv = np.zeros((m, n, 2)); K = np.array([(.096, 0, -.005), (.110, .035, -.020), (.118, .075, -.045), (.128, .110, -.055), (.150, .150, -.045)]); K = K*V(1, L/.15, 1)+V(0, y, 0)
+        for i in range(m):
+            t = i/(m-1)*(len(K)-1); a = min(int(t), len(K)-2); c = K[a]+(K[a+1]-K[a])*(t-a); ww = w*math.sin(min(1, (i+.6)/(m*.38))*math.pi/2)*(1-(i/(m-1))**2.5)+.0015
+            for j in range(n): u = (j/(n-1)-.5)*2; P[i, j] = o+R@(c*V(sg, 1, 1)+V(0, 0, -u*ww)); uv[i, j] = (u*ww, i/(m-1)*L)
+        g = grid(P, uv); q = bl.subdiv(*g); E = np.concatenate([P[:, 0], P[::-1, -1]]); return q, tube(E, .0032, 6)
+    def crown(s, tall=.0, hair=True):
+        """เกี้ยวทองสวมมวยผม กระบังหน้า และกรรเจียก"""
+        e, o = s.head_o(.050, -.098); R = axang((1, 0, 0), -.16); a = np.linspace(0, 2*math.pi, 65); prof = lambda x: .018+.050*max(0, math.cos(x))**6+.016*max(0, math.cos(x*1.0))**1
+        r = .1065; P = np.zeros((6, 65, 3)); uv = np.zeros((6, 65, 2))
+        for i in range(6):
+            t = i/5
+            for j, x in enumerate(a): h = prof(x); d = V(math.sin(x)*.93, 0, math.cos(x)*1.06); P[i, j] = o+R@(d*(r+.010*t+.004*math.sin(t*math.pi))+V(0, t*h-.004, 0)); uv[i, j] = (x*r, t*h)
+        g = bl.subdiv(*grid(P, uv, flip=True)); g = g if (nrm(g[0], g[1])*(g[0]-o)).sum() > 0 else (g[0], g[1][:, ::-1], g[2][:, ::-1]); s.put('tiara', g, 'gold', bone='head', lod=(900, 260, 80), two=1, imp=1.6); G_ = [tube(P[0], .0048, 7, cap=False), tube(P[-1], .0036, 7, cap=False)]
+        for x in np.linspace(-math.pi, math.pi, 27): h = prof(x); d = V(math.sin(x)*.93, 0, math.cos(x)*1.06); G_.append(tube([o+R@(d*(r+.011)+V(0, h-.006, 0)), o+R@(d*(r+.016)+V(0, h+.010, 0)), o+R@(d*(r+.011)+V(0, h+.024, 0))], [.0075, .0070, .001], 6, sub=2))
+        s.put('tiarab', join(*G_), 'gold', bone='head', lod=(1500, 420, 110), imp=.9); f = o+R@V(0, .036, r*1.06+.014); s.put('hatstar', disc([(.026, 0), (.024, .006), (.016, .009), (.013, .015), (1e-4, .020)], 20, tuple(f), R@axang((1, 0, 0), math.pi/2-.10)), 'goldflower', bone='head', lod=(200, 60, 20), imp=1.6, R=.0605)
+        F_ = [s.flare(o, R, -.060, .150, sg) for sg in (-1, 1)]; s.put('flare', join(*[q[0] for q in F_]), 'gold', bone='head', lod=(500, 150, 44), two=1, imp=1.2); s.put('flarer', join(*[q[1] for q in F_]), 'gold', bone='head', lod=(400, 110, 24), imp=.5)
+        c = o+R@V(0, .088, -.030); Q = R@axang((1, 0, 0), -.22)
+        if hair:
+            s.put('bun', lathe([(.030, -.012), (.050, .006), (.056, .030), (.046, .055), (.026, .070), (1e-4, .075)], 26, c, Q), 'hair', bone='head', lod=(240, 80, 30), imp=1.1); G_ = [lathe([(.046, -.004), (.061, .002), (.063, .012), (.058, .018), (.050, .012)], 30, c, Q)]+s.petals(c, Q, .058, .010, .042, 14, w=.010, out=.008, tip=.004)
+            G_ += [lathe([(.030, .060), (.034, .066), (.026, .076), (.018, .084), (.022, .092), (.012, .104), (.015, .113), (.006, .140), (1e-4, .176+tall)], 18, c, Q), tube([c+Q@V(-.095, .030, 0), c+Q@V(.095, .030, 0)], [.0045, .0045], 8), *[lathe([(1e-4, -.010), (.010, 0), (1e-4, .014)], 10, c+Q@V(sg*.098, .030, 0), Q@axang((0, 0, 1), -sg*math.pi/2)) for sg in (-1, 1)]]
+            s.put('bungold', join(*G_), 'gold', bone='head', lod=(1500, 420, 110), imp=1.)
+        return e, o, R
+    def mongkut(s):
+        """มงกุฎยอดสูงซ้อนชั้น (ชุดทอง)"""
+        e, o, R = s.crown(hair=False); c = o+R@V(0, .010, -.006); pr = [(.104, 0), (.108, .014), (.104, .034), (.092, .060), (.078, .078), (.082, .084), (.084, .092), (.076, .102), (.066, .122), (.056, .136), (.060, .142), (.060, .150), (.052, .158), (.044, .176), (.036, .190), (.040, .196), (.038, .204), (.029, .214), (.022, .236), (.018, .252), (.021, .258), (.015, .270), (.010, .310), (.005, .360), (1e-4, .410)]
+        s.put('mong', lathe(pr, 44, c, R), 'gold', bone='head', lod=(1300, 420, 140), imp=1.5); G_ = s.petals(c, R, .082, .088, .030, 20, w=.0085)+s.petals(c, R, .060, .146, .026, 16, w=.0075)+s.petals(c, R, .039, .200, .022, 12, w=.0062)+s.petals(c, R, .106, .010, .032, 26, w=.0085, out=.006, tip=-.006); s.put('mongp', join(*G_), 'gold', bone='head', lod=(2400, 640, 150), imp=.7)
+        for k, (r, y, q) in enumerate(((.084, .066, .016), (.062, .124, .013))):
+            for x in np.linspace(0, 2*math.pi, 8, endpoint=False): d = V(math.sin(x), .25, math.cos(x)); rr = r+.006; f = c+R@V(d[0]*rr, y, d[2]*rr); dn = R@unit(d); xx = unit(np.cross(dn, V(0, 1, 0))); s.put('gem', disc([(q, 0), (q*.9, .004), (q*.5, .007), (1e-4, .008)], 14, tuple(f), np.stack([xx, dn, np.cross(xx, dn)], 1)), 'goldflower', bone='head', lod=(60, 20, 0), imp=1.4, R=.0605)
+    def burhelm(s):
+        """หมวกศึกทรงพม่า โดมทองซ้อนชั้น ปีกสะบัดสองข้าง ยอดแหลม และแผ่นคลุมท้ายทอย"""
+        e, o = s.head_o(.030, -.096); R = axang((1, 0, 0), -.08)
+        s.dome([(.126, -.010), (.128, .0), (.122, .012), (.118, .040), (.110, .072), (.096, .100), (.078, .122), (.060, .136), (1e-4, .150)], o, R, name='hat'); G_ = [lathe([(.121, -.006), (.131, -.004), (.134, .006), (.129, .016), (.121, .018)], 48, o, R), lathe([(.113, .062), (.119, .066), (.117, .076), (.108, .080)], 44, o, R), lathe([(.066, .128), (.074, .134), (.072, .144), (.056, .152), (.046, .158), (.050, .166), (.046, .174), (.034, .182), (.028, .192), (.032, .199), (.026, .207), (.017, .218), (.020, .226), (.012, .238), (.007, .272), (1e-4, .318)], 26, o, R)]
+        G_ += s.petals(o, R, .129, .012, .040, 24, w=.0095, out=.006, tip=-.006)+s.petals(o, R, .114, .074, .034, 18, w=.0095, out=.004, tip=-.010)
+        for x in np.linspace(0, 2*math.pi, 8, endpoint=False): d = V(math.sin(x), 0, math.cos(x)); G_.append(tube([o+R@(d*q[0]+V(0, q[1], 0)) for q in ((.124, .020), (.120, .044), (.112, .074), (.097, .102), (.074, .128))], .0030, 6))
+        s.put('hatgold', join(*G_), 'gold', bone='head', lod=(3400, 900, 200), imp=.95); s.put('hatin', disc([(1e-4, .11), (.09, .07), (.120, .002)], 32, o, R), 'redlac', bone='head', lod=(120, 40, 14), imp=.4)
+        F_ = []
+        for sg in (-1, 1):
+            for k, (an, L) in enumerate(((0, .205), (-.42, .165), (-.84, .125))): F_.append(s.flare(o, R@axang((0, 1, 0), -sg*an*-1), -.030+.008*k, L, sg, w=.036))
+        s.put('flare', join(*[q[0] for q in F_]), 'gold', bone='head', lod=(1100, 330, 90), two=1, imp=1.1); s.put('flarer', join(*[q[1] for q in F_]), 'gold', bone='head', lod=(900, 240, 50), imp=.5)
+        P = np.zeros((9, 27, 3)); uv = np.zeros((9, 27, 2))   # แผ่นคลุมท้ายทอย
+        for i in range(9):
+            for j in range(27): t = i/8; x = math.pi+(j/26-.5)*2.9; P[i, j] = o+R@V(math.sin(x)*(.122+.030*t**1.5), -.002-.125*t, math.cos(x)*(.122+.034*t**1.5)); uv[i, j] = ((j/26-.5)*.36, t*.13)
+        g = bl.subdiv(*grid(P, uv)); s.put('nape', g, 'scale', bone='head', lod=(500, 150, 50), two=1, imp=1.1); s.rims('nape', .0045); f = o+R@V(0, .040, .121); s.put('hatstar', disc([(.030, 0), (.028, .006), (.019, .009), (.016, .016), (1e-4, .022)], 20, tuple(f), R@axang((1, 0, 0), math.pi/2-.14)), 'goldflower', bone='head', lod=(180, 60, 20), imp=1.6, R=.0605)
+    def kabuto(s):
+        """หมวกเกราะญี่ปุ่น ซี่ทองบนลงรักดำ กระบังหน้า ชิโคะโระร้อยเชือก และจันทร์เสี้ยวทอง"""
+        e, o = s.head_o(.034, -.096); R = axang((1, 0, 0), -.04); s.dome([(.122, -.004), (.123, .006), (.121, .034), (.112, .068), (.094, .098), (.066, .120), (.034, .131), (1e-4, .134)], o, R, mat='black'); G_ = [lathe([(.121, -.008), (.128, -.005), (.129, .006), (.122, .011)], 48, o, R), lathe([(.018, .128), (.026, .133), (.024, .142), (.014, .146), (.017, .152), (.010, .160), (1e-4, .164)], 18, o, R)]
+        for x in np.linspace(0, 2*math.pi, 20, endpoint=False): d = V(math.sin(x), 0, math.cos(x)); G_.append(tube([o+R@(d*q[0]+V(0, q[1], 0)) for q in ((.1235, .010), (.1225, .036), (.1135, .069), (.0955, .099), (.0675, .121), (.030, .133))], [.0028, .0028, .0026, .0024, .002, .0016], 5))
+        s.put('hatgold', join(*G_), 'gold', bone='head', lod=(1900, 560, 130), imp=.8); s.put('hatin', disc([(1e-4, .10), (.09, .06), (.118, .0)], 32, o, R), 'redlac', bone='head', lod=(120, 40, 14), imp=.4)
+        def plate(x0, x1, rows, n, name, mat, f, lod):
+            P = np.zeros((rows, n, 3)); uv = np.zeros((rows, n, 2))
+            for i in range(rows):
+                for j in range(n): t = i/(rows-1); x = x0+(x1-x0)*j/(n-1); q, l = f(t, x); P[i, j] = o+R@q; uv[i, j] = (x*.15, l)
+            g = grid(P, uv); m_ = nrm(g[0], g[1]); g = g if (m_*(g[0]-o)).sum() > 0 else (g[0], g[1][:, ::-1], g[2][:, ::-1]); s.put(name, g, mat, bone='head', lod=lod, two=1, imp=1.2, row=.036)
+        plate(math.pi-2.05, math.pi+2.05, 13, 41, 'shik', 'lace', lambda t, x: (V(math.sin(x)*(.125+.066*t+.006*((t*4) % 1)), -.002-.115*t, math.cos(x)*(.125+.060*t+.006*((t*4) % 1))), t*.144), (900, 280, 80)); s.rims('shik', .0042)
+        plate(-1.05, 1.05, 6, 27, 'brim', 'black', lambda t, x: (V(math.sin(x)*(.122+.040*t*math.cos(x*.9)), .004-.020*t, math.cos(x)*(.122+.046*t*math.cos(x*.9))), t*.05), (200, 70, 24)); s.rims('brim', .0040)
+        C_ = []   # จันทร์เสี้ยว
+        for sg in (-1, 1): C_.append([o+R@V(sg*.155*math.sin(a)*1.0, .095-.155*math.cos(a)+.060, .138+.012*math.cos(a)) for a in np.linspace(0, 2.35, 15)])
+        L = C_[0][::-1]+C_[1][1:]; rr = [.0015+.0165*math.sin(math.pi*i/(len(L)-1))**.8 for i in range(len(L))]; s.put('crest', tube(L, rr, 8, flat=.28, up=(0, 0, 1)), 'gold', bone='head', lod=(420, 140, 50), imp=1.2); s.put('crestb', disc([(.022, 0), (.021, .008), (.012, .012), (1e-4, .014)], 18, tuple(o+R@V(0, .030, .134)), R@axang((1, 0, 0), math.pi/2)), 'goldflower', bone='head', lod=(120, 40, 16), imp=1.3, R=.05)
+        cx = e[2]; y = o[1]; s.put('strap', tube([(-.095, y-.02, cx-.085), (-.074, y-.085, cx-.045), (-.03, y-.152, cx-.028), (.03, y-.152, cx-.028), (.074, y-.085, cx-.045), (.095, y-.02, cx-.085)], .0055, 7, sub=5), 'redcord', bone='head', lod=(110, 36, 0), imp=.5)
+    def sode(s):
+        """โซเดะ แผ่นเกราะไหล่ร้อยเชือก และแผ่นทองหัวแผ่น"""
+        for S, sg in (('R', -1), ('L', 1)):
+            a = s.J['ua'+S]; d = unit(s.J['fa'+S]-a); m, n = 15, 13; P = np.zeros((m, n, 3)); uv = np.zeros((m, n, 2)); o_ = unit(V(sg, .35, 0)-d*(V(sg, .35, 0)@d))
+            for i in range(m):
+                t = i/(m-1)
+                for j in range(n): u = (j/(n-1)-.5)*2; P[i, j] = a+d*(-.030+.265*t)+o_*(.078+.014*t+.005*((t*5) % 1)-.030*u*u)+V(0, 0, 1)*u*(.088+.012*t); uv[i, j] = (u*.10, t*.25)
+            g = grid(P, uv); g = g if (nrm(g[0], g[1])@o_).mean() > 0 else (g[0], g[1][:, ::-1], g[2][:, ::-1]); W = np.tile(one('chest')*.15+one('ua'+S)*.85, (len(g[0]), 1)); s.put('sode'+S, g, 'lace', W=W, lod=(560, 190, 60), two=1, imp=1.3, row=.050); s.rims('sode'+S, .0045); q = tube(P[0], .0085, 7); s.put('sodet', q, 'gold', W=np.tile(W[0], (len(q[0]), 1)), lod=(90, 40, 14), imp=.6)
+    def kusazuri(s):
+        """กระโปรงเกราะเจ็ดแผ่น"""
+        G = []; W = []
+        for i in range(7):
+            a0 = (i-3)*2*math.pi/7; n, k = 9, 17; P = np.zeros((k, n, 3)); uv = np.zeros((k, n, 2))
+            for r in range(k):
+                t = r/(k-1); rad = 1+.26*t; lam = .006*((t*5) % 1)
+                for j in range(n): a = a0+(j/(n-1)-.5)*.78; P[r, j] = (math.sin(a)*(.192*rad+lam), s.wy+.010-t*.25, math.cos(a)*(.158*rad+lam)+.005); uv[r, j] = ((j/(n-1)-.5)*.16, t*.25)
+            q = grid(P, uv, flip=True); q = q if (nrm(q[0], q[1])*(q[0]-V(0, s.wy, 0))).sum() > 0 else (q[0], q[1][:, ::-1], q[2][:, ::-1]); G.append(q); t = np.clip((s.wy-q[0][:, 1])/.25, 0, 1)*.80; w = np.zeros((len(q[0]), len(BN))); s_ = sm(-.05, .05, q[0][:, 0]); w[:, 0] = 1-t; w[:, BI['thL']] = t*s_; w[:, BI['thR']] = t*(1-s_); W.append(w)
+        s.put('kusa', join(*G), 'lace', W=np.concatenate(W), lod=(900, 300, 100), two=1, imp=1.1, row=.050); s.rims('kusa', .0038, lod=(900, 220, 50))
+    def banner(s):
+        """ธงหลังสีทีม"""
+        b, e = V(0, s.wy+.05, -.165), V(0, s.wy+1.62, -.30); s.put('pole', join(tube([b, e], [.011, .009], 8), tube([e-V(0, .01, .0), e+V(.36, -.01, 0)], [.007, .006], 7)), 'redlac', bone='chest', lod=(70, 30, 12), imp=.4); s.put('finial', join(lathe([(1e-4, .09), (.014, .05), (.018, .02), (.010, 0)][::-1], 12, tuple(e)), lathe([(1e-4, .012), (.010, 0), (1e-4, -.012)][::-1], 10, tuple(e+V(.365, -.01, 0)))), 'gold', bone='chest', lod=(90, 30, 12), imp=.7); n, m = 27, 11; P = np.zeros((n, m, 3)); uv = np.zeros((n, m, 2)); L, w = .92, .34
+        for i in range(n):
+            for j in range(m): t, u = i/(n-1), j/(m-1); P[i, j] = e+(b-e)*(t*L/np.linalg.norm(b-e))+V(.006+u*w, -.01-.02*u*t, .030*math.sin(t*5+u*2.5)*u); uv[i, j] = (t*L, u*w)
+        s.put('flag', grid(P, uv), 'flag', bone='chest', lod=(420, 140, 46), two=1, imp=1.1, w=L, h=w)
 def naresuan():
     m = Hero(muscle=.72, weight=.47, age=.16, ideal=.9, H=1.74, face={'head/head-square': .25, 'chin/chin-jaw-drop-decr': 0}); m.pal = dict(tunic='red', hjong='maroon', scale='black', collar='red', plume=(.80, .50, .12))
     m.jong(mat='hjong', bag=.045); m.shirt(sleeve=1.62, mat='tunic', neck=.082); m.parts[-1]['cuff'] = np.linalg.norm(m.J['faL']-m.J['uaL'])*1.62; m.sash(tail=False); m.armour(); m.collar(); m.belt(); m.jewel(); m.epaulet(); m.ring('fa', 'ha', .86, .020, 'fa'); m.ring('ua', 'fa', .62, .020, 'ua'); m.ring('sh', 'ft', .80, .018, 'sh', lift=.004); m.shoes(); m.hair(); m.eyes(); m.mala(); kit.ngao(m, L=2.45, back=.90); m.swap(shaft='shaft', socket='gold', blade='hsteel'); scabbard(m, L=.66); m.swap(saya='redlac', sayafit='gold'); return m
-HERO = dict(nare=naresuan)
+def cloth(m, sl=1.62): m.jong(mat='hjong', bag=.045); m.shirt(sleeve=sl, mat='tunic', neck=.082); m.parts[-1]['cuff'] = np.linalg.norm(m.J['faL']-m.J['uaL'])*sl
+def jewels(m): m.belt(); m.jewel(); m.ring('fa', 'ha', .86, .020, 'fa'); m.ring('ua', 'fa', .62, .020, 'ua'); m.ring('sh', 'ft', .80, .018, 'sh', lift=.004); m.shoes(); m.hair(); m.eyes()
+def suriyothai():
+    """พระสุริโยทัย แต่งอย่างชายออกศึก เสื้องาช้าง เกราะเงินมุก มวยผมสวมเกี้ยวทอง"""
+    m = Hero(sex='female', muscle=.50, weight=.40, age=.22, ideal=.9, H=1.64); m.skin = 'young_asian_female'; m.pal = dict(tunic='ivory', hjong='blue', scale='pearl', collar='blue', lipc=1); cloth(m); m.sash(tail=False); m.armour(); m.collar(); jewels(m); m.epaulet(); m.crown(); kit.ngao(m, L=2.35, back=.86); m.swap(shaft='shaft', socket='gold', blade='hsteel'); scabbard(m, L=.62); m.swap(saya='redlac', sayafit='gold'); return m
+def bayinnaung():
+    """บุเรงนอง หมวกศึกทรงพม่า เกราะเขียวทอง ไหล่ซ้อนสองชั้น"""
+    m = Hero(muscle=.82, weight=.60, age=.45, ideal=.7, H=1.76, face={'head/head-square': .5}); m.skin = 'middleage_asian_male'; m.pal = dict(tunic='dgreen', hjong='umber', scale='honey', collar='dgreen', mous=.95, hat=(.030, .070, .045)); cloth(m); m.sash(tail=False); m.armour(); m.collar(R1=.185); jewels(m); m.epaulet(); k = len(m.parts); m.epaulet()
+    for p in m.parts[k:]: c = V(0, m.J['uaL'][1]+.05, 0); q = p['v']-c; p['v'] = c+q*V(1.02, 1.0, 1.28)+V(0, -.030, 0)+np.sign(q[:, :1])*V(.020, 0, 0)
+    m.burhelm(); kit.ngao(m, L=2.45, back=.90); m.swap(shaft='shaft', socket='gold', blade='hsteel'); scabbard(m, L=.66); m.swap(saya='redlac', sayafit='gold'); return m
+def golden():
+    """ชุดทองจักรพรรดิราช ผ้ายกทองทั้งองค์ มงกุฎยอดสูง"""
+    m = Hero(muscle=.70, weight=.48, age=.22, ideal=.9, H=1.74, face={'head/head-oval': .3}); m.pal = dict(tunic='honey', hjong='maroon', scale='gold', collar='red', brow=.9); cloth(m); m.sash(tail=False); m.armour(); m.collar(R1=.185); jewels(m); m.epaulet(); m.mongkut(); kit.ngao(m, L=2.45, back=.90); m.swap(shaft='shaft', socket='gold', blade='hsteel'); scabbard(m, L=.66); m.swap(saya='gold', sayafit='goldflower'); return m
+def yamada():
+    """ยามาดะ นางามาซะ เกราะลงรักดำร้อยเชือกแดง หมวกจันทร์เสี้ยว ธงหลังสีทีม"""
+    m = Hero(muscle=.74, weight=.50, age=.30, ideal=.8, H=1.70, face={'head/head-square': .3}); m.pal = dict(tunic='navy', hjong='maroon', lace='red', collar='red', mous=.9); m.jong(mat='hjong', bag=.050, hem=.020); m.shirt(sleeve=1.62, mat='tunic', neck=.082); m.parts[-1]['cuff'] = np.linalg.norm(m.J['faL']-m.J['uaL'])*1.62; m.sash(tail=False); m.armour(mat='lace'); m.parts[[p['name'] for p in m.parts].index('dou')]['row'] = .050; m.collar(R1=.150); m.belt(w=.020); m.kusazuri(); m.sode(); m.ring('fa', 'ha', .72, .060, 'fa', lift=.007, mat='black'); m.ring('fa', 'ha', .96, .012, 'fa', lift=.008); m.ring('fa', 'ha', .40, .012, 'fa', lift=.008); m.ring('sh', 'ft', .50, .100, 'sh', lift=.010, mat='black'); m.ring('sh', 'ft', .82, .012, 'sh', lift=.012); m.ring('sh', 'ft', .22, .012, 'sh', lift=.012); m.shoes(); m.hair(); m.eyes(); m.kabuto(); m.banner(); katana(m); m.swap(blade='hsteel', tsuba='gold', hilt='tsuka'); scabbard(m, L=.72, r=.0165, c=(.215, .965, .07), d=(.06, -.30, -.95)); m.swap(saya='redlac', sayafit='gold'); return m
+HERO = dict(nare=naresuan, suri=suriyothai, bayi=bayinnaung, gold=golden, yama=yamada)

@@ -7,7 +7,7 @@ class Mount:
         v, f, uv = g; W = np.tile(one(bone), (len(v), 1)) if bone else skin(v) if W is None else W; s.parts.append(dict(name=name, v=v, f=f, uv=uv, W=W, mat=mat, imp=imp, lod=lod, **k))
     def beast(s, tusk=1.):
         v, f, W, cls = body(); import bl; o = bl.mesh('b', v, f); bl.unwrap(o, cls); g = bl.get(o); bl.bpy.data.objects.remove(o); s.put('body', g, 'hide', W=W, imp=1., lod=(8200, 2900, 1000), keep=np.clip(W[:, EI['head']]+W[:, EI['t1']], 0, 1))
-        for sd, n in ((-1, 'earR'), (1, 'earL')): a = ear(sd); s.put(n, a[:3], 'earskin', bone=n, lod=(620, 200, 70), imp=1., fr=a[3])
+        for sd, n in ((-1, 'earR'), (1, 'earL')): a = ear(sd); s.put(n, a[:3], 'earskin', bone=n, lod=(1000, 280, 80), imp=1., fr=a[3])
         for sd in (-1, 1):   # ตา เล็บ งา
             p, _ = hit((sd*.9, 2.345, 1.765), (-sd, 0, 0), off=-.010); s.put('eye', disc([(.030*math.cos(x)+1e-4, .030*math.sin(x)) for x in np.linspace(-.1, math.pi/2, 7)], 16, tuple(p[0]), axang((0, 0, 1), -sd*math.pi/2)), 'eleye', bone='head', lod=(90, 30, 10), c=p[0], imp=1.6)
             for dy, a0 in ((.026, 1), (-.022, -1)): s.put('lid', tube([p[0]+V(-sd*.004, dy*.2, .045), p[0]+V(sd*.014, dy*1.25, .022), p[0]+V(sd*.016, dy*1.45, -.005), p[0]+V(sd*.004, dy*.6, -.042)], [.007, .012, .012, .006], 7, sub=3), 'hide', bone='head', lod=(70, 20, 0))
@@ -103,6 +103,16 @@ class Mount:
                 t = j/(n-1)
                 for i in range(m): u = i/(m-1); cut = 1-.42*max(0, 1-abs(u-.5)*2)*1.; L = w*(.62+.38*abs(u-.5)*2)*t; p = e+(b-e)*((.02+h*u*(1-.10*t))/np.linalg.norm(b-e)); P[i, j] = p+V(sd*.05*math.sin(t*5.5+u*1.5)*t, -.10*t*t, -L*1.55); uv[i, j] = (L*1.55, h*u)
             s.put('flag', grid(P, uv), 'flag', bone='body', lod=(460, 150, 50), two=1, imp=.9, w=w*1.55, h=h)
+    def parasol(s, tiers=1):
+        """พระกลดหรือฉัตร ปักกลางท้ายสัปคับ ใช้ผ้าซับซ้อนชั้น ระบายทองรอบ"""
+        b, t = V(0, 2.72, -1.02), V(0, 4.72+.16*tiers, -1.16); d = unit(t-b); R = np.stack([unit(np.cross(d, V(0, 0, 1))), d, np.cross(unit(np.cross(d, V(0, 0, 1))), d)], 1); R[:, 0] *= np.sign(np.linalg.det(R)); s.put('parap', tube([b, t], [.024, .018], 10), 'gold', bone='body', lod=(60, 30, 12), imp=.5); G_ = []
+        for k in range(tiers):
+            r = (.74, .52, .34)[k]; o = t+d*(-.20*(tiers-1)*1.15+k*.27-.10); n = 64; a = np.linspace(0, 2*math.pi, n, endpoint=False); pr = np.array([(1e-4, .30*r), (r*.18, .27*r), (r*.40, .205*r), (r*.62, .125*r), (r*.82, .050*r), (r, -.035*r)]); pr = np.stack([np.interp(np.linspace(0, 5, 21), range(6), pr[:, i]) for i in (0, 1)], 1); sc = 1-.022*np.abs(np.sin(a*8)); P = np.stack([pr[:, :1]*np.sin(a)*sc, pr[:, 1:]+0*a-.018*r*(pr[:, :1]/r)**2*np.cos(a*16)*0, pr[:, :1]*np.cos(a)*sc], -1)@R.T+o; uv = np.stack([pr[:, :1]*np.sin(a), pr[:, :1]*np.cos(a)], -1); v_, f_, _ = grid(P, uv, True); g = (v_, f_, uv.reshape(-1, 2)[f_]); g = g if nrm(g[0], g[1])[:, 1].mean() > 0 else (g[0], g[1][:, ::-1], g[2][:, ::-1]); s.put('para', g, 'parasol', bone='body', lod=(1300, 420, 140), two=1, imp=.85, c=o, R=r, ribs=16)
+            H = .085 if k else .11; Q = np.zeros((5, n+1, 3)); uq = np.zeros((5, n+1, 2)); aa_ = np.linspace(0, 2*math.pi, n+1)
+            for i in range(5): h = i/4; Q[i] = np.stack([np.sin(aa_)*(r*(1-.022*np.abs(np.sin(aa_*8)))+.004+.010*np.sin(aa_*32)*h), 0*aa_-.035*r-h*(H-.022*np.abs(np.sin(aa_*8))), np.cos(aa_)*(r*(1-.022*np.abs(np.sin(aa_*8)))+.004+.010*np.sin(aa_*32)*h)], 1)@R.T+o; uq[i] = np.stack([aa_*r, 0*aa_+h*H], 1)
+            g = grid(Q, uq); g = g if (nrm(g[0], g[1])*(g[0]-o)).sum() > 0 else (g[0], g[1][:, ::-1], g[2][:, ::-1]); s.put('para', g, 'fringe', bone='body', lod=(700, 220, 70), two=1, imp=.9, H=H); G_.append(tube([o+R@V(math.sin(x)*r*(1-.022*abs(math.sin(x*8))), -.035*r, math.cos(x)*r*(1-.022*abs(math.sin(x*8)))) for x in aa_], .010, 6, cap=False))
+            for x in np.linspace(0, 2*math.pi, 16, endpoint=False): p = o+R@V(math.sin(x)*r, -.035*r-H*.95, math.cos(x)*r); G_.append(lathe([(1e-4, -.032), (.011, -.020), (.006, .0), (1e-4, .012)], 7, tuple(p)))
+        e = o+d*(.30*r); G_.append(lathe([(.050, -.02), (.044, .01), (.022, .025), (.030, .045), (.018, .065), (.024, .082), (.010, .11), (.006, .18), (1e-4, .26)], 16, tuple(e), R)); s.put('paraf', join(*G_), 'gold', bone='body', lod=(1500*tiers, 380*tiers, 80*tiers), imp=.5)
 def tube_at(T, t): i = min(int(t), len(T)-2); return T[i]+(T[i+1]-T[i])*(t-i)
 def tassel(p, L, r, n=9):
     return join(*[tube([p, p+V(r*.8*math.cos(a), -L*.35, r*.8*math.sin(a)), p+V(r*math.cos(a), -L*(.95+.06*math.sin(a*3)), r*math.sin(a))], [r*.25, r*.42, r*.20], 5) for a in np.linspace(0, 6.283, n, endpoint=False)])
