@@ -49,6 +49,10 @@
 
 ค่าของแต่ละระดับอยู่ที่ `DIFF` ใน `js/sim.js` ระดับง่ายต้องวัดด้วยตัวแทนคนเพิ่งเล่นที่สั่งช้าและพลาดบ้าง ไม่ใช่บอทสู้บอท: `node --preserve-symlinks test/novice.mjs easy duel 8 new` (โหมดและแบบผู้เล่นอื่นอยู่หัวไฟล์) ส่วนศึกประวัติศาสตร์ใช้ `SLOW=9 node --preserve-symlinks test/scen.mjs all easy 1`
 
+## จุดจบของโหมดพิชิตแผนที่โลก
+
+กติกาทั้งหมดอยู่ใน `js/camp.js` (`goals` เป้าหมาย 3 ขั้น, `result` ภัยเมืองหลวง) ฉากอยู่ใน `js/ending.js` และ `endScene` ใน `js/main.js` จำนวนเมืองหลวงนับจาก `CAP` ใน `js/data.js` เพิ่มอาณาจักรแล้วไม่ต้องแก้ที่นี่ ขั้นที่จบไปแล้วเก็บใน `end` ของเซฟ จึงไม่หายเมื่อเพิ่มอาณาจักร ทดสอบด้วย `node --preserve-symlinks test/ending.mjs`, `node test/endflow.mjs lose` (หรือ `win`) และ `node test/endui.mjs port 2`
+
 ## เสียง
 
 `js/audio.js` คุมเสียงรบและบรรยากาศ `js/music.js` เล่นดนตรีของแต่ละอาณาจักร ไฟล์เสียงสร้างด้วย `tools/audio.py` ทดสอบด้วย `node test/sound.mjs`, `node test/soundgame.mjs` และ `node test/soundios.mjs` โค้ดเสียงห้ามแก้ค่าใน `S` หรือเรียก `S.rnd()` เพราะศึกหลายเครื่องต้องตรงกัน
