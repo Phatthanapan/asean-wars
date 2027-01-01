@@ -136,3 +136,6 @@ RIDERS = dict(arakan=[_h('arakan_rhorse', 'lance', 'arakan_spear')], makas=[_h('
   otto=[_h('otto_rhorse', 'saber'), _h('otto_rheavy', 'lance'), _h('otto_rlord', 'saber')], spain=[_h('spain_rhorse', 'lance'), _h('spain_rheavy', 'pistol'), _h('spain_rlord', 'saber')],
   songhai=[_h('songhai_rhorse', 'lance'), _h('songhai_relite', 'lance'), _h('songhai_rlord', 'saber'), _h('songhai_rcamel', 'bow', 'songhai_bow', 'camel')], mamluk=[_h('mamluk_rhorse', 'lance'), _h('mamluk_rheavy', 'saber'), _h('mamluk_rlord', 'saber')])
 FOOT = dict(makas=[('makas_elephant', 'sword')], mamluk=[('mamluk_elegun', 'pot')])
+
+# พลปืนใหญ่ใช้โมเดลทหารเดินเท้า ซ่อนอาวุธ เพิ่มท่าเข็น จุดชนวน และปิดหู
+for _f, _u in dict(arakan='gun', makas='gun', vijaya='gun', otto='gun', spain='gun', songhai='sword', mamluk='gun').items(): RIDERS[_f].append((f'{_f}_ccrew', f'{_f}_{_u}', dict(match=('crew', 'match'), cover=('crew', 'cover'))))

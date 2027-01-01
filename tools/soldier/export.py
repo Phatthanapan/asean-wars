@@ -1,6 +1,6 @@
 """รวมทหารทุกแบบเป็นไฟล์ของเกม: python export.py /tmp/out ../../site/assets ชื่อชุด"""
 import sys, os, json, base64, pickle; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numpy as np, anim; from anim7 import bake_horse; from core import *; from PIL import Image
+import numpy as np, anim; from anim7 import bake_horse, bake_crew; from core import *; from PIL import Image
 # คนขี่: ท่านั่งหลายที่ใช้ตัวเดียวกัน
 RIDE = {'ay_ewar': dict(neck=('war', 'neck')), 'ay_elord': dict(neck=('war', 'neck')), 'ay_emahout': dict(neck=('mahout', 'neck'), rump=('mahout', 'rump')), 'ay_ecrew': dict(feather=('feather', 'deck'), gun=('gun', 'deck'))}
 KIND = dict(sword='sword', spear='spear', bow='bow', gun='gun', elite='katana')
@@ -19,7 +19,7 @@ def main(src, dst, pk):
         if isinstance(k, tuple): o_, k = k   # ใช้โมเดลร่วมกับทหารเดินเท้า เพิ่มแค่ท่า
         p = f'{src}/{o_}.pkl'
         if not os.path.exists(p): print('ไม่มี', n); continue
-        d = pickle.load(open(p, 'rb')); ride = isinstance(k, dict); A = np.concatenate([bake_horse(d['J'], x[1], d['string'], x[2]) if x[0] == 'h' else anim.bake_ride(d['J'], x) for x in k.values()]) if ride else anim.bake(d['J'], k, d['string']); q = A.copy(); q[..., :4] *= 32767; q[..., 4:7] *= 8192; q[..., 7] *= 8192; ML[n] = dict(nb=len(BN), anim=put(lo, np.clip(np.round(q), -32767, 32767).astype(np.int16)), clips=len(A), lods=[None, None, None]); MH_[n] = {}
+        d = pickle.load(open(p, 'rb')); ride = isinstance(k, dict); A = np.concatenate([bake_horse(d['J'], x[1], d['string'], x[2]) if x[0] == 'h' else bake_crew(d['J'], x[1]) if x[0] == 'crew' else anim.bake_ride(d['J'], x) for x in k.values()]) if ride else anim.bake(d['J'], k, d['string']); q = A.copy(); q[..., :4] *= 32767; q[..., 4:7] *= 8192; q[..., 7] *= 8192; ML[n] = dict(nb=len(BN), anim=put(lo, np.clip(np.round(q), -32767, 32767).astype(np.int16)), clips=len(A), lods=[None, None, None]); MH_[n] = {}
         if ride: ML[n].update(sets={x: i for i, x in enumerate(k)}, clips=4, hip=[float(x) for x in d['J']['hips']])
         if o_ != n: ML[n]['of'] = o_; del ML[n]['lods'], MH_[n]; continue
         for lv, L in enumerate(d['lods']):

@@ -34,5 +34,18 @@ def horse_ride(J, who, seat='horse'):
     elif who == 'pistol': att = lambda t: keys([(0, i), (.25, up), (.40, up), (.43, md), (.60, dn), (1, i)], t)
     else: att = lambda t: keys([(0, w), (.32, up), (.42, md), (.52, dn), (.62, dn), (1, w)], t)
     return dict(idle=lambda t: (lambda q: (q.update(h=V(0, 0, 0)), q)[1])(breathe(i, t, .8)), walk=lambda t: sw(w, t), attack=att, die=die)
+# ---------- พลปืนใหญ่: เดินเข็น ยืนรอ จุดชนวน ล้ม  who = match (ถือไม้ชนวน) cover (ก้มปิดหู) ----------
+def gun_crew(who, step=.80):
+    b = P_(BASE, wv=0, ov=0, av=0, two=0, eR=(-.8, -.6, -.2), eL=(.8, -.6, -.2)); s = 1 if who == 'match' else -1
+    i = P_(b, hR=V(0, .25*s, 0), nR=V(.05, .2*s, 0), G=(-.27, .88, .12), D=(0, .15, 1), L=(.27, .88, .12), N=(1, 0, .1), LU=(0, .15, 1)); pu = P_(b, G=(-.20, 1.12, .50), D=(.9, .2, .1), L=(.20, 1.12, .50), N=(0, 0, 1), LU=(-.9, .2, .1))
+    if who == 'match': a = P_(i, h=V(0, -.10, .05), hR=V(.15, .5, 0), cR=V(.12, .15, 0), nR=V(-.1, 0, 0), G=(-.10, 1.16, .56), D=(.1, .9, .2), fR=V(-.16, .069, -.26, 0, -.3), fL=V(.14, .069, .28, 0, .5)); r = P_(a, h=V(0, -.06, -.08), hR=V(-.08, .5, 0), cR=V(-.10, .1, 0), nR=V(.05, .3, 0), G=(-.24, 1.20, .34))
+    else: a = P_(i, h=V(0, -.20, 0), hR=V(.25, -.3, 0), sR=V(.15, 0, 0), cR=V(.15, 0, 0), nR=V(.10, 0, 0), G=(-.15, 1.53, .10), D=(0, .9, -.3), L=(.15, 1.53, .10), N=(1, 0, 0), LU=(0, .9, -.3), eR=(-.9, .1, .3), eL=(.9, .1, .3)); r = P_(a, h=V(0, -.26, -.03))
+    def walk(t):
+        q = jog(pu, t, .42)
+        for S in 'RL': q['f'+S] = q['f'+S]*V(1, 1, step, 1, 1)
+        return q
+    L = [dict(G=(-.40, 1.30, .20), L=(.45, 1.35, .25)), dict(G=(-.55, 1.28, .05), L=(.55, 1.28, .1)), dict(G=(-.58, 1.15, -.08), L=(.56, 1.15, -.09))]
+    return dict(idle=lambda t: breathe(i, t), walk=walk, attack=lambda t: keys([(0, a), (.40, a), (.44, r), (.56, r), (.72, i), (.90, i), (1, a)], t), die=lambda t: fall(i, L, t))
+def bake_crew(J, who): C_ = gun_crew(who); return flipq(np.array([[solve(J, C_[c](f/FR if c != 'die' else f/(FR-1)), 'sword') for f in range(FR)] for c in ('idle', 'walk', 'attack', 'die')]))
 def bake_horse(J, who, string=None, seat='horse'):
     C_ = horse_ride(J, who, seat); k = {'lance': 'spear', 'bow': 'bow'}.get(who, 'sword'); return flipq(np.array([[solve(J, C_[c](f/FR if c != 'die' else f/(FR-1)), k, string) for f in range(FR)] for c in ('idle', 'walk', 'attack', 'die')]))
