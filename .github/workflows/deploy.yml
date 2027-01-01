@@ -1,0 +1,39 @@
+name: เผยแพร่เกม
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: สร้าง Release เมื่อเลขเวอร์ชันเปลี่ยน
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$(node tools/changelog.mjs --version)"
+          if gh release view "$v" >/dev/null 2>&1; then echo "$v มีแล้ว"; exit 0; fi
+          node tools/changelog.mjs --notes > /tmp/notes.md
+          gh release create "$v" --target "$GITHUB_SHA" --title "$v" --notes-file /tmp/notes.md

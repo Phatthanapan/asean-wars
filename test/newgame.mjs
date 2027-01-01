@@ -1,0 +1,9 @@
+import {open} from './shot.mjs'; // เปิดศึกจริงด้วยอาณาจักรใหม่แล้วถ่ายภาพเมือง: node test/newgame.mjs me foe map
+const [me='viet',foe='ming',map='water']=process.argv.slice(2);const o=await open(1400,720),p=o.p;await p.addInitScript(()=>{localStorage.aw_q='"high"';localStorage.aw_helped='1';window.__noscale=1;const E=console.error;console.error=(...a)=>E(...a,new Error().stack)});p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,500)));p.on('console',m=>m.type()==='error'&&console.log('CON',m.text().slice(0,1500)));
+await p.goto(o.url);await p.waitForFunction(()=>window.__g&&!document.querySelector('#menu').hidden,null,{timeout:120000});
+await p.evaluate(([a,b,m])=>__g.launch({facs:[a,b],diff:'easy',map:m}),[me,foe,map]);await p.waitForFunction(()=>__g.S&&!__g.S.menu&&document.querySelector('#load').classList.contains('gone'),null,{timeout:120000}).catch(()=>console.log('no start'));
+await p.evaluate(()=>{const S=__g.S;for(const t of [0,1]){const h=[...S.ents.values()].find(e=>e.team===t&&e.type==='hq'),s=t?-1:1;let i=0;for(const b of ['wat','barracks','foreign','house','foundry','stable','granary','tower','house','tower']){const a=i++/10*6.283+.3,r=b==='tower'?24:17;A:for(let k=0;k<30;k++){const x=Math.round(h.x+Math.cos(a+k*.2)*(r+k*.5)),z=Math.round(h.z+Math.sin(a+k*.2)*(r+k*.5));if(!S.canPlace(b,t,x,z,0)){S.addB(b,t,x,z,0,1);break A}}}
+let j=0;for(const u of ['general','elephant','elegun','horse','cannon','elite','sword','spear','bow','gun','sword','spear','bow','gun','elite'])S.addU(u,t,h.x-10+j%8*3,h.z+(t?-1:1)*(12+((j++/8)|0)*3))}
+S.seen=()=>1;S.teams[1].rice=0;});
+for(const [n,dz,d] of [['',5,58],['2',13,26],['3',-16,40]]){await p.evaluate(([dz,d])=>{const S=__g.S,h=[...S.ents.values()].find(e=>e.team===0&&e.type==='hq');Object.assign(__g.view,{x:h.x,z:h.z+dz,d,tx:null})},[dz,d]);await p.waitForTimeout(6000);await p.screenshot({path:`/tmp/g_${me}${n}.png`})}
+await o.close?.();process.exit(0);

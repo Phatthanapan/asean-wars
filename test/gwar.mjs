@@ -1,0 +1,6 @@
+// บอทรบบอทบนแผนที่โลก: node test/gwar.mjs a b [seed diff]
+import fs from 'fs'; globalThis.document={createElement:()=>({getContext:()=>({})})}; const g=await import('../site/js/geo.js'),W=await import('../site/js/world.js'),{Sim,AI,DT}=await import('../site/js/sim.js');
+g.setGeo(JSON.parse(fs.readFileSync('site/assets/world.json')),new Uint8Array(fs.readFileSync('/tmp/geo/elev.bin')),new Uint8Array(fs.readFileSync('/tmp/geo/bio.bin')));
+const [a,b,seed=1,diff='normal']=process.argv.slice(2),S=new Sim({facs:(process.argv[6]||'ayut,hongsa').split(','),map:W.worldId(a,b),seed:+seed}),A=[new AI(S,0,diff),new AI(S,1,diff)];let mx=0,T0=performance.now(),far=0,cap=0,sl=0;
+while(!S.over&&S.t<1500){const t=performance.now();S.step();for(const x of A)x.run(DT);const d=performance.now()-t;mx=Math.max(mx,d);if(d>12)sl++;for(const e of S.ev)if(e.e==='city')cap++;S.ev.length=0;if(S.tick%150===0)for(const e of S.ents.values())if(e.k==='u'&&S.blocked(e.x,e.z,e.nav,e.team))far++}
+console.log(a,b,'win',S.over?.win,S.t|0,'ms/step',((performance.now()-T0)/S.tick).toFixed(2),'max',mx|0,'slow',sl,'navy',S.navy,'boats',[...S.ents.values()].filter(e=>e.nav).length,'captures',cap,'own',S.cities.map(c=>c.own).join(),'inwall',far,'gath',S.teams.map(t=>t.gath|0),'lv',S.teams.map(t=>t.gen.lv),'save',JSON.stringify(S.save()).length);

@@ -1,0 +1,3 @@
+import {open} from './shot.mjs';
+const S={a:{d:7,h:3.5,z:17,r:[[['warboat'],'boat:6',0,0,.9],[['warboat'],'boat:6',1,8,-.8]]},b:{d:7,h:3.5,z:17,r:[[['gunboat'],'boat:4',0,0,.9],[['gunboat'],'boat:4',1,8,-.6]]},c:{d:6,h:3,z:15,r:[[['elegun'],'elegun',0,0,.9],[['elegun'],'elegun',2,10,-.7]]}};
+await Promise.all(Object.entries(S).map(async([k,v])=>{const o=await open(1300,650);await o.p.goto(o.url+`viewer.html?d=${v.d}&h=${v.h}&z=${v.z}&r=`+encodeURIComponent(JSON.stringify(v.r)));await o.p.waitForFunction(()=>document.title=='ok',null,{timeout:60000}).catch(e=>console.log(k,'timeout'));await o.p.screenshot({path:`/tmp/w_${k}.png`});await o.close()}));

@@ -1,0 +1,1 @@
+F="ayut hongsa lovek lanxang"; for a in $F; do for b in $F; do [ $a != $b ] && echo "$a $b normal normal 1500 $((RANDOM))"; done; done | xargs -P4 -L1 timeout 50 node test/sim.mjs 2>/dev/null | grep win

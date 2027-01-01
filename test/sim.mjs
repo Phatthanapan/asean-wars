@@ -1,0 +1,7 @@
+globalThis.document={createElement:()=>({getContext:()=>({})})};
+const {Sim,AI,DT}=await import('../site/js/sim.js'); const [fa,fb,da='normal',db='normal',max='1800',seed='1',map='land']=process.argv.slice(2);
+const S=new Sim({facs:[fa,fb],seed:+seed,map}); const A=[new AI(S,0,da),new AI(S,1,db)]; const t0=Date.now(); let worst=0,log=[];
+while(!S.over&&S.t<+max){const a=performance.now();S.step();for(const x of A)x.run(DT);worst=Math.max(worst,performance.now()-a);S.ev.length=0;if(S.tick%(15*180)===0)log.push(S.teams.map(t=>`${Math.round(t.rice)}r ${t.pop}/${t.cap} g${Math.round(t.gath)} k${t.kills}`).join(' | '));}
+const bad=[...S.ents.values()].filter(e=>!isFinite(e.x)||!isFinite(e.hp)).length; JSON.parse(JSON.stringify(S.save()));
+const nn={};for(const e of S.ents.values()){const k=e.team+e.type;nn[k]=(nn[k]||0)+1;}console.log(JSON.stringify(nn));console.log(fa,da,fb,db,'win',S.over?.win,'t',Math.round(S.t),'ms/tick',((Date.now()-t0)/S.tick).toFixed(2),'worst',worst.toFixed(0),'bad',bad,'\n  '+log.join('\n  '));
+if(process.env.D)for(const a of A){const U=a.s.atk.map(i=>S.ents.get(i)).filter(Boolean);console.log(a.i,JSON.stringify({...a.s,atk:U.length}),U.slice(0,5).map(u=>[u.type,u.x|0,u.z|0,JSON.stringify(u.o),u.tg,u.stk].join(' ')),S.ents.size,[...S.ents.values()].filter(e=>e.team==a.i&&e.k=='u'&&!a.s.atk.includes(e.id)).slice(0,4).map(u=>[u.type,u.x|0,u.z|0,JSON.stringify(u.o)].join(' ')));}

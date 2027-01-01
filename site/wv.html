@@ -1,0 +1,13 @@
+<!DOCTYPE html><style>body{margin:0}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script type="module">
+import * as THREE from 'three'; import {loadModels,UnitBatch,setUnitShared} from './js/units3d.js'; import * as W from './js/world.js';
+const Q=new URLSearchParams(location.search); const r=new THREE.WebGLRenderer({antialias:true}); r.setSize(innerWidth,innerHeight); r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=.82; r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFShadowMap; document.body.append(r.domElement);
+const s=new THREE.Scene(); const c=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,1,500);
+const w=await W.buildWorld(s,r,{aniso:4,shadow:2048,terrain:250,trees:300,border:420,grass:14000,rice:5},()=>{});
+W.updateFogTex(new Uint8Array(14400).fill(1),new Uint8Array(14400).fill(1),1); await loadModels(); setUnitShared(w.T.hide,W.fogTex,W.SIZE);
+let bb; try{bb=await import('./js/buildings.js')}catch(e){console.warn(''+e)}
+const x=+Q.get('x'),z=+Q.get('z'),d=+Q.get('d'),el=+(Q.get('e')||.9); const col=new THREE.Color(.45,.03,.02);
+if(bb){const K=bb.makeKit(w.T); (JSON.parse(Q.get('b')||'[]')).forEach(([t,f,px,pz,rot])=>{const g=K.build(t,f,col); g.position.set(px,W.ground(px,pz),pz); g.rotation.y=rot||0; s.add(g); w.rectPad(px,pz,bb.FOOT[t][0],bb.FOOT[t][1],rot||0)})}
+const add=(p,a,L)=>{const b=new UnitBatch(p,a,60,s); L.forEach(([X,Z,y,cl,f])=>b.push(X,W.ground(X,Z),Z,y,cl,f,1.3,col)); b.end()};
+if(Q.get('u')){ add(['sword','h_ayut'],'human:melee',Array.from({length:20},(_,i)=>[x-4+i%5*1.8,z+3+(i/5|0)*1.8,2.4,1,i*5%24])); add(['gun','h_kub'],'human:gun',Array.from({length:10},(_,i)=>[x+6+i%5*1.8,z+2+(i/5|0)*1.8,2.4,2,i*7%24])); add(['elephant'],'elephant',[[x,z-3,2.2,1,5],[x+7,z-4,2.6,1,12]]); add(['oxcart'],'oxcart',[[x-9,z,1,2,3]]); add(['horse'],'horse',[[x+13,z,2,1,4],[x+15,z+3,2,1,14]]);}
+c.position.set(x,W.ground(x,z)+Math.sin(el)*d,z+Math.cos(el)*d); c.lookAt(x,W.ground(x,z),z); w.focusSun(x,z,Math.max(30,d*.75)); r.render(s,c); console.warn('info',JSON.stringify(r.info.render)); document.title='ok';
+</script>
