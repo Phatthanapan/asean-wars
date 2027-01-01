@@ -1,0 +1,66 @@
+/* หน้าจอระหว่างรบบนมือถือ ใช้เมื่อ body มี class mob (ใส่โดย js/mobile.js) ส่วนจอใหญ่ใช้แค่สามบรรทัดแรก */
+body:not(.mob) :is(span.sm,svg.sm,#buildb,#buildx){display:none}
+body.mob .lg,.sm:empty{display:none}
+svg.sm{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mob{--l:calc(8px + env(safe-area-inset-left));--r:calc(8px + env(safe-area-inset-right));--b:calc(6px + env(safe-area-inset-bottom));--m:92px;--x:calc(var(--l) + var(--m) + 6px)}
+/* แถบบนแถวเดียว */
+.mob #top{padding:5px 8px;gap:6px;align-items:center}
+.mob #top .res{min-height:34px;padding:2px 10px;gap:12px;font-size:15px;background:rgba(43,13,10,.74);pointer-events:auto}
+.mob #top .res small{font-size:12px;margin-inline-end:4px}.mob #lv{display:none}
+.mob #top .ib{min-width:44px;min-height:34px;padding:0;display:grid;place-items:center;position:relative;background:rgba(43,13,10,.74)}
+.mob #top .ib::after,.mob .kp::after{content:"";position:absolute;inset:-5px -2px -6px}
+.mob #goal{position:static;min-height:34px;max-width:min(300px,32vw)!important;font-size:13px;padding:2px 10px;line-height:1.2;transition:opacity .5s}.mob #goal.off{opacity:0}
+.mob #dom{position:relative;inset:auto;width:138px;gap:2px}.mob #dpt{gap:4px}
+.mob .kp{position:relative;min-height:26px;font-size:13px;line-height:20px;border-bottom-width:3px;border-radius:5px;background:rgba(43,13,10,.74)}.mob .kp.hot{background:#a32616}
+.mob #dbar{height:14px;line-height:14px;font-size:12px;padding:0 5px}
+.mob #fl{position:absolute;top:calc(100% + 5px);right:0;width:max-content;font-size:13px}
+.mob #toast{top:calc(50px + env(safe-area-inset-top))!important;gap:4px;max-width:70vw}.mob #toast>*{font-size:14px;padding:4px 12px}
+/* แถบล่าง: แผนที่ย่อ แม่ทัพกับสกิล แล้วปุ่มสั่งทัพ */
+.mob #dock{position:static;padding:0}
+.mob #mini{position:absolute;left:var(--l);bottom:var(--b);width:var(--m);height:var(--m);border-width:2px;opacity:.92}
+.mob #gen{top:auto!important;left:var(--x);bottom:var(--b);gap:5px;max-width:none}
+.mob .gb,.mob .sk,.mob #side .ib{flex:0 1 52px;width:52px;min-width:0;height:46px;min-height:46px;padding:0;border-radius:8px;background:rgba(43,13,10,.78)}
+.mob .gb{display:block;border-bottom:0;box-shadow:inset 0 0 0 2px var(--fac)}.mob .gb img{width:100%;height:42px}.mob .gx b{display:none}.mob .gx i{position:absolute;left:4px;right:4px;bottom:3px;min-width:0;height:4px}
+.mob .sk.lock{display:none}.mob .sk{flex-basis:60px;width:60px}.mob .sk b{font-size:12px}.mob .sk.rdy{background:linear-gradient(#8a4a1c,#5a2412)}.mob .sk.rdy span{display:none}
+.mob #side{right:var(--r);bottom:var(--b);display:flex;gap:5px}
+.mob #side .ib{display:grid;place-content:center;justify-items:center;font-size:12px;line-height:1.25}.mob #side .ib.on{background:var(--ivory)}
+.mob #side #buildb{background:var(--gold);color:#2a0f08}
+.mob #side #chal{position:fixed;top:calc(74px + env(safe-area-inset-top));right:var(--r);width:auto;padding:0 16px;font-size:15px;background:var(--gold)}
+.mob #side #bigb{position:fixed;left:var(--l);bottom:calc(var(--b) + var(--m) + 4px);width:44px;height:40px;min-height:40px}.mob #bigb span{display:none}
+/* แผง: ซ่อนไว้จนกว่าจะเลือกอะไรหรือกดสร้าง */
+.mob #pan{position:absolute;pointer-events:auto;right:var(--r);bottom:var(--b);border-radius:8px;border-top-width:2px;padding:4px;background:rgba(43,13,10,.86)}
+.mob[data-pan=n]:not(.build) #pan{display:none}.mob:not([data-pan=n]) #buildx{display:none}
+.mob:is(.build,[data-pan=b]) :is(#gen,#side .ib:not(#chal):not(#bigb)){display:none}
+.mob:is(.build,[data-pan=b]) #pan{left:var(--x);height:var(--m);display:flex;gap:6px}
+.mob[data-pan=b] #pan{left:auto;max-width:calc(100vw - var(--x) - var(--r))}
+.mob #cards{margin:0;gap:5px;flex:1}
+.mob .cd{flex:0 0 82px;height:82px;padding-bottom:3px;line-height:1.15}.mob .cd img{width:60px;height:38px}.mob .cd b{font-size:12px;white-space:normal;text-align:center;padding-inline:2px}.mob .cd .cost{font-size:12px}
+.mob.build #ph{display:none}#buildx{flex:0 0 44px;border-radius:6px;background:#f6ead226;font-size:18px}
+.mob .mini-b{min-width:46px;padding:0 7px;font-size:13px;white-space:nowrap}.mob #unitcmd,.mob #bcmd{gap:4px}
+.mob[data-pan=b] #ph{order:2;flex:0 0 auto;max-width:244px;flex-direction:column;align-items:stretch;justify-content:space-between;gap:2px;padding:0}
+.mob[data-pan=b] #info{flex:none;font-size:12.5px;line-height:1.25;max-height:2.5em;overflow:hidden;width:0;min-width:100%}.mob[data-pan=b] #bcmd{justify-content:flex-end}.mob[data-pan=b] .mini-b{flex:1}
+/* เลือกทหารหรือข้าศึก: แถบเตี้ยแถวเดียวเหนือปุ่มล่าง */
+.mob:is([data-pan=u],[data-pan=f]) #pan{bottom:calc(var(--b) + 51px);max-width:calc(100vw - var(--x) - var(--r));display:flex;gap:4px;border-top:0;padding:2px;background:rgba(43,13,10,.6)}
+.mob:is([data-pan=u],[data-pan=f]) #cards{order:-1;flex:0 1 auto}
+.mob:is([data-pan=u],[data-pan=f]) .cd{flex:0 0 46px;height:44px;padding:0;display:block}.mob:is([data-pan=u],[data-pan=f]) .cd img{width:44px;height:42px;margin:0}.mob:is([data-pan=u],[data-pan=f]) .cd b{display:none}
+.mob[data-pan=u] .cd .cost{position:absolute;right:2px;bottom:0;text-shadow:0 0 3px #000,0 0 3px #000;color:#fff;font-weight:700}.mob[data-pan=f] .cd .cost{display:none}
+.mob:is([data-pan=u],[data-pan=f]) #ph{padding:0;gap:6px;flex:0 0 auto}.mob[data-pan=f] #ph{padding-inline:6px}.mob[data-pan=u] #info{display:none}
+.mob[data-pan=u] #pan:has(#cards>[data-k=general]:only-child) #info{display:block;font-size:12px;line-height:1.2;max-width:112px}
+/* กำลังวางอาคาร กำแพง เล็งปืน หรือลาดตระเวน: เหลือแค่แถบยืนยัน */
+.mob:is([data-mode=wall],[data-mode=place],[data-mode=volley],[data-mode=patrol]) :is(#pan,#gen,#side .ib){display:none}
+.mob #place{left:var(--x);right:var(--r);bottom:var(--b)!important;transform:none;width:fit-content;max-width:none;margin-inline:auto;padding:6px 8px;gap:8px;background:rgba(43,13,10,.8)}.mob #place button{min-height:44px}
+/* จอแคบ: ปุ่มแคบลง ชื่อสกิลขึ้นสองบรรทัด */
+@media(max-width:800px){.mob .gb,.mob .sk,.mob #side .ib{flex:0 1 46px;width:46px}.mob .sk b{white-space:normal;text-align:center;line-height:1.15}.mob :is(#gen,#side){gap:4px}}
+/* แนวตั้ง */
+@media(orientation:portrait){
+.mob #top{flex-wrap:wrap}.mob #top .sp{order:1}.mob #top .res:has(#clock){order:2}.mob #top .ib{order:3}.mob #goal{order:4;flex:1 1 calc(100% - 160px);max-width:none!important}.mob #dom{order:5;margin-inline-start:auto}
+.mob #toast{top:calc(96px + env(safe-area-inset-top))!important;max-width:92vw}.mob #side #chal{top:calc(124px + env(safe-area-inset-top))}
+.mob #gen{bottom:calc(var(--b) + 51px);right:var(--r)}.mob #side{left:var(--x);justify-content:flex-end}
+.mob{--m:97px}
+.mob:is(.build,[data-pan=b]) #pan{left:var(--l);bottom:calc(var(--b) + var(--m) + 6px);height:auto;max-width:none}
+.mob #pan{width:auto}.mob #side #bigb{bottom:calc(var(--b) + var(--m) + 60px)}
+.mob[data-pan=b] #pan{flex-direction:column}.mob[data-pan=b] #ph{max-width:none;flex-direction:row;align-items:center;order:0}.mob[data-pan=b] #info{width:auto;min-width:0;flex:1}.mob[data-pan=b] .mini-b{flex:none}.mob[data-pan=b] #cards{width:100%;flex:none}
+.mob:is([data-pan=u],[data-pan=f]) #pan{bottom:calc(var(--b) + var(--m) + 6px);max-width:calc(100vw - 16px)}
+.mob #place{flex-wrap:wrap;width:auto}
+}
+@media(max-width:400px){.mob[data-pan=u] #pan #info{display:none!important}}
