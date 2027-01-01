@@ -1,0 +1,5 @@
+// แผนที่โลกจริงในโหมดเพื่อน: สองหน้าสร้างสนามได้ตรงกัน และฝั่งที่สองเล่นได้
+import { open } from './shot.mjs';
+const o = await open(640, 360), a = o.p, init = `localStorage.aw_q='"low"';localStorage.aw_helped='1';window.__noscale=1`; await a.addInitScript(init); const c = await o.b.newContext(), b = await c.newPage(); await b.addInitScript(init); await b.route('**/fonts.g*/**', r => r.abort()); for (const p of [a, b]) p.on('pageerror', e => console.log('ERR', e.stack));
+const R = await Promise.all([a, b].map(async (p, i) => { await p.goto(o.url); await p.waitForFunction(() => window.__g && !document.querySelector('#menu').hidden, null, { timeout: 90000 }); return p.evaluate(async i => { await __g.launch({ facs: ['ayut', 'ming'], map: 'w:อยุธยา|หงสาวดี', seed: 5, diff: 'normal', mp: 1, me: i }); const S = __g.S; for (let k = 0; k < 300; k++) S.step(); return { m: __g.mapSum(), map: S.map, me: __g.me, n: S.ents.size, x: [...S.ents.values()].reduce((s, e) => s + e.x * e.z, 0), goal: document.querySelector('#goal').textContent }; }, i); }));
+console.log(R[0].m === R[1].m && R[0].x === R[1].x ? 'PASS' : 'FAIL', JSON.stringify(R)); await o.close(); process.exit(0);

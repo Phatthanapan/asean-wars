@@ -43,7 +43,7 @@ E_=np.zeros((4096,4096),np.float32)
 for i in range(16):
     for j in range(16): a=np.asarray(Image.open(f'{G}/t/{i}_{j}.png').convert('RGB')).astype(np.float32); E_[j*256:j*256+256,i*256:i*256+256]=a[...,0]*256+a[...,1]+a[...,2]/256-32768
 from scipy.ndimage import map_coordinates,gaussian_filter
-W,Hh=2048,1024; lat=np.radians(90-(np.arange(Hh)+.5)*180/Hh); my=(1-np.log(np.tan(np.pi/4+np.clip(lat,-1.48,1.48)/2))/np.pi)/2*4096-.5; X,Y=np.meshgrid((np.arange(W)+.5)*2-.5,my); e=map_coordinates(gaussian_filter(E_,1),[Y,X],order=1,mode='nearest'); v=np.clip(np.sqrt(np.clip(e,0,6400)/6400)*255,0,255).astype('uint8'); Image.fromarray(v).save(O+'elev.webp',quality=82); v.tofile('/tmp/geo/elev.bin')
-m=Image.open(f'{G}/earth-blue-marble.jpg').convert('RGB'); m.save(O+'earth.webp',quality=72); s=np.asarray(m.resize((1024,512),Image.LANCZOS)); s.tofile('/tmp/geo/bio.bin')
-for f in('world.json','elev.webp','earth.webp'): print(f,os.path.getsize(O+f))
+W,Hh=2048,1024; lat=np.radians(90-(np.arange(Hh)+.5)*180/Hh); my=(1-np.log(np.tan(np.pi/4+np.clip(lat,-1.48,1.48)/2))/np.pi)/2*4096-.5; X,Y=np.meshgrid((np.arange(W)+.5)*2-.5,my); e=map_coordinates(gaussian_filter(E_,1),[Y,X],order=1,mode='nearest'); v=np.clip(np.sqrt(np.clip(e,0,6400)/6400)*255,0,255).astype('uint8'); Image.fromarray(v).convert('RGB').save(O+'elev.webp',lossless=True,quality=100,method=6); v.tofile('/tmp/geo/elev.bin')
+m=Image.open(f'{G}/earth-blue-marble.jpg').convert('RGB'); m.save(O+'earth.webp',quality=72); s=np.minimum(np.asarray(m.resize((1024,512),Image.LANCZOS))//8*8+4,255).astype('uint8'); Image.fromarray(s).save(O+'biome.webp',lossless=True,quality=100,method=6); s.tofile('/tmp/geo/bio.bin')
+for f in('world.json','elev.webp','biome.webp','earth.webp'): print(f,os.path.getsize(O+f))
 m.crop((0,200,4096,1750)).resize((480,182),Image.LANCZOS).save(O+'earthmini.webp',quality=70)

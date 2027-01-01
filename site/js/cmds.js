@@ -1,0 +1,25 @@
+// คำสั่งของผู้เล่นทุกอย่างผ่านที่นี่ ทั้งเล่นคนเดียวและเล่นกับเพื่อน คำสั่งจากอีกเครื่องเชื่อไม่ได้ จึงตรวจทุกช่องก่อนใช้
+import { UN, BL, SKILL } from './data.js'; import { H, FIELDS } from './world.js';
+const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), num = v => typeof v === 'number' && Number.isFinite(v), lim = v => Math.max(1 - H, Math.min(H - 1, v)), pt = p => Array.isArray(p) && num(p[0]) && num(p[1]) ? [lim(p[0]), lim(p[1])] : null;
+export function apply(S, team, c) { // คืนข้อความเมื่อทำไม่ได้ หรือผลของการสร้างกำแพง
+  if (!c || S.over) return null; const ids = Array.isArray(c.ids) ? [...new Set(c.ids.filter(Number.isInteger))].slice(0, 200) : [], xy = num(c.x) && num(c.z) ? [lim(c.x), lim(c.z)] : null, mine = k => ids.map(i => S.ents.get(i)).filter(e => e && e.k === 'u' && e.team === team && (!k || (e.type === 'cart') === (k === 'cart')));
+  switch (c.k) {
+    case 'go': if (!xy) return null; S.order(team, ids, { t: c.slow ? 'move' : 'amove', x: xy[0], z: xy[1] }); return null;
+    case 'hit': { const t = S.ents.get(c.id); if (t && t.team !== team) S.order(team, ids, { t: 'attack', id: t.id }); return null; }
+    case 'farm': { const L = mine('cart'); for (const e of L) { e.pad = null; if (c.back) e.back = 1; } S.order(team, L.map(e => e.id), Number.isInteger(c.f) && FIELDS[c.f] ? { t: 'harv', f: c.f } : { t: 'harv' }); return null; }
+    case 'patrol': { const P = Array.isArray(c.pts) ? c.pts.slice(0, 7).map(pt).filter(Boolean) : []; if (P.length > 1) S.order(team, ids, { t: 'patrol', pts: P }); return null; }
+    case 'stop': S.order(team, ids, { t: 'idle' }); for (const e of mine()) e.hx = null; return null;
+    case 'rally': { const b = S.ents.get(c.id); if (xy && b?.k === 'b' && b.team === team) b.rally = { x: xy[0], z: xy[1] }; return null; }
+    case 'build': return own(BL, c.t) && c.t !== 'hq' && c.t !== 'wall' && xy ? S.build(team, c.t, ...xy) : null;
+    case 'wall': { if (c.ring) return S.wallUp(team, S.ring(team)); const a = pt(c.a), b = pt(c.b); return a && b ? S.wallUp(team, S.plan(team, S.line(a, b))) : null; }
+    case 'train': return own(UN, c.t) ? S.train(team, c.id, c.t) : null;
+    case 'cancel': S.cancel(team, c.id); return null;
+    case 'sell': S.sell(team, c.id); return null;
+    case 'repair': S.repair(team, c.id); return null;
+    case 'cast': return own(SKILL, c.s) && (!SKILL[c.s].aim || xy) ? S.cast(team, c.s, ...(xy || [])) : null;
+    case 'chal': return S.challenge(team);
+    case 'ans': S.answer(team, c.y ? 1 : 0); return null;
+    case 'pick': if ([0, 1, 2].includes(c.m)) S.choose(team, c.m); return null;
+    case 'gg': S.over = { win: 1 - team, t: S.t, why: 'gg' }; return null;
+  } return null;
+}
