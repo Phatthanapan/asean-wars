@@ -75,9 +75,9 @@ export class SoldierBatch {
 // อาณาจักรที่มีทหารแบบละเอียด ไฟล์ s_<อาณาจักร>.json โหลดเมื่อเลือกใช้ ชื่อทหาร <อาณาจักร>_sword _spear _bow _gun _elite (อยุธยาใช้ ay_)
 export const ARMY = new Set(['hongsa', 'lovek', 'lanxang', 'lanna', 'viet', 'aceh', 'ming', 'japan', 'joseon', 'mughal', 'mataram', 'portu']), sname = (f, u) => (f === 'ayut' ? 'ay' : f) + '_' + u;
 // คนบนหลังช้าง [คน, ท่านั่ง, กระดูกช้าง, ตำแหน่งสะโพก, ขนาด]  _ewar กับ _elord เป็นของแต่ละอาณาจักร ควาญกับพลสัญญาณใช้ร่วมกัน
-const SIG = ['ay_ecrew', 'feather', 'body', [0, 2.98, -.30], 1.1], MAHOUT = ['ay_emahout', 'rump', 'body', [0, 2.90, -1.24], 1.1], CREW = {
-  elephant: f => [['ele_b'], 'elephant', [[sname(f, 'ewar'), 'neck', 'rider', [0, 2.93, .80], 1.14], SIG, MAHOUT]],
-  general: f => [['ele_b', 'gp_ay'], 'elephant', [[sname(f, 'elord'), 'neck', 'rider', [0, 2.93, .80], 1.2], [...SIG.slice(0, 3), [0, 2.98, -.45], 1.1], MAHOUT]],
+const AR = f => f === 'mughal' ? ['ea_mughal'] : [], SIG = ['ay_ecrew', 'feather', 'body', [0, 2.98, -.30], 1.1], MAHOUT = ['ay_emahout', 'rump', 'body', [0, 2.90, -1.24], 1.1], CREW = {
+  elephant: f => [['ele_b', ...AR(f)], 'elephant', [[sname(f, 'ewar'), 'neck', 'rider', [0, 2.93, .80], 1.14], SIG, MAHOUT]],
+  general: f => [['ele_b', 'gp_ay', ...AR(f)], 'elephant', [[sname(f, 'elord'), 'neck', 'rider', [0, 2.93, .80], 1.2], [...SIG.slice(0, 3), [0, 2.98, -.45], 1.1], MAHOUT]],
   elegun: () => [['eleg_b'], 'elegun', [['ay_emahout', 'neck', 'rider', [0, 2.93, .82], 1.1], ['ay_ecrew', 'gun', 'gnr', [-.17, 2.98, -.58], 1.1]]],
 };
 let crewOk = false; const cut = n => { const i = n.lastIndexOf('_'), f = n.slice(0, i); return [f === 'ay' ? 'ayut' : f, n.slice(i + 1)]; };
