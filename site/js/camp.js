@@ -20,6 +20,9 @@ export function goals(st) { // [ขั้น, ชื่อ, ทำได้, ต
   const r = regionOf(st.home), K = capitals(st); let h = 0; for (const n in st.own) if (regionOf(n) === r) h++; const need = Math.min(20, Math.ceil(inReg(r) * .6));
   return [{ k: 1, n: 'เจ้าแห่ง' + r[1], reg: r[1], have: Math.min(h, need), need }, { k: 2, n: 'จักรพรรดิราช', have: K.filter(n => st.own[n]).length, need: K.length, left: K.filter(n => !st.own[n]) }, { k: 3, n: 'หนึ่งเดียวใต้ฟ้า', have: count(st), need: total() }].map(g => ({ ...g, ok: !!st.end?.[g.k] || g.have >= g.need }));
 }
+export function sample(k, st) { // แผนที่สมมุติสำหรับดูฉากจบ k จากหน้าแรก โดยไม่แตะเซฟจริง
+  st = JSON.parse(JSON.stringify(st)); st.own ??= {}; const r = regionOf(st.home), D = c => Math.hypot(c.lon - city(st.home).lon, c.lat - city(st.home).lat); if (k) for (const c of CITIES.filter(c => regionOf(c.n) === r).sort((a, b) => D(a) - D(b)).slice(0, goals(st)[0].need)) st.own[c.n] = 1; if (k > 1) for (const n of capitals(st)) st.own[n] = 1; if (k > 2) for (const c of CITIES) st.own[c.n] = 1; const m = [3, 14, 31, 84][k]; if (st.n < m) { st.n = m; st.won = Math.round(m * .9); st.gen.lv = Math.max(st.gen.lv, [1, 3, 4, 5][k]); } if (k) st.lost = null; else st.lost ??= { from: near(st, st.home)?.from || 'หงสาวดี', n: st.n }; return st;
+}
 export const pending = st => { const L = goals(st).filter(g => g.ok && !st.end?.[g.k]); return L.length ? L.at(-1).k : 0; }; // ขั้นสูงสุดที่ทำได้แล้วแต่ยังไม่ได้ดูฉากจบ
 export function claim(st) { st.end ??= {}; for (const g of goals(st)) if (g.ok) st.end[g.k] ??= Math.max(1, st.n); }
 export const mortal = st => st.diff !== 'easy'; // ระดับง่ายเมืองหลวงไม่มีวันเสีย

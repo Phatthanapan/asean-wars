@@ -173,9 +173,9 @@ varying vec4 vC; varying vec3 vA; varying vec3 vOP; varying vec3 vON; varying ve
 // เมทริกซ์กระดูกของโมเดลหนึ่งตัว ให้คนที่นั่งอยู่บนหลังขยับตาม
 export const poseOf = (part, kind) => { const b = META[part].bones, [k, w] = kind.split(':'); return { d: bakeBones(b, ANIM[k](w)).image.data, nb: b.length, i: n => b.findIndex(x => x[0] === n) }; };
 export class UnitBatch {
-  constructor(parts, anim, cap, scene, shadow = true) {
+  constructor(parts, anim, cap, scene, shadow = true, clips = null) { // clips: ท่าของตัวเองแทนชุด ANIM
     if (!DET) parts = parts.map(p => META[p + '_l'] ? p + '_l' : p); const heads = parts.flatMap(p => META[p].heads || []), hum = anim.startsWith('human');
-    const bones = META[parts[0]].bones, [k, w] = anim.split(':'), tex = bakeBones(bones, ANIM[k](w));
+    const bones = META[parts[0]].bones, [k, w] = anim.split(':'), tex = bakeBones(bones, clips || ANIM[k](w));
     this.g = geo(parts); this.cap = cap; this.n = 0;
     this.p = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); this.a = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); this.t = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
     for (const x of [this.p, this.a, this.t]) x.setUsage(THREE.DynamicDrawUsage); this.g.setAttribute('iPos', this.p); this.g.setAttribute('iAnim', this.a); this.g.setAttribute('iTint', this.t);

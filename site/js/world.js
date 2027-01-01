@@ -4,7 +4,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Math } from './dmath.js';
 import { region, geoReady, setGeo } from './geo.js';
-export const U = { fogT: { value: null }, mS: { value: 240 }, time: { value: 0 }, pad: { value: null }, hT: { value: null }, lv: { value: 0 } }, CELL = 2; export let WL = 0; // ระดับน้ำปัจจุบัน
+export const U = { fogT: { value: null }, mS: { value: 240 }, time: { value: 0 }, pad: { value: null }, hT: { value: null }, lv: { value: 0 }, hz: { value: new THREE.Color(.40, .37, .29) } }, CELL = 2; export let WL = 0; // ระดับน้ำปัจจุบัน
 export let SIZE = 240, H = 120, N = 120; // แผนที่โลกจริงใหญ่กว่านี้ ดู setMap
 export function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const h2 = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
@@ -94,6 +94,12 @@ MAPS.valley4 = {
   river(x, z) { const [a, b] = ab4(x, z); return { d: Math.hypot(a - 64, b - 64) + 2 + 2 * Math.sin(Math.atan2(b - 64, a - 64) * 3), ford: 0 }; },
   rock(x, z) { const [a, b] = ab4(x, z), m = Math.min(a, b), l = Math.max(a, b), w = 10 + 2.5 * Math.cos(l * .2); return (1 - ss(w - 4, w + 2, m)) * ss(40, 48, l) * ss(9, 15, Math.abs(l - 98)); },
 };
+// สนามของฉากจบ (ending.js, cine.js) ไม่ขึ้นในรายการแผนที่ เพราะ enumerable เป็นเท็จ: กรุงทางเหนือ ถนนหลวงลงใต้ แม่น้ำขนานทางตะวันออก ภูเขาเป็นฉากหลัง
+Object.defineProperty(MAPS, 'fin', { enumerable: false, value: {
+  name: 'ฉากจบ', desc: '', navy: 1, walls: 1, asym: 1, bases: [{ x: -4, z: -62 }, { x: -96, z: 96 }], fields: [[-34, 24, 26, 16], [-34, 46, 26, 16], [-34, 68, 26, 16], [-66, 34, 24, 18], [-66, 60, 24, 18], [22, 60, 12, 20], [22, 84, 12, 18]].map(([x, z, w, d]) => ({ x, z, w, d })), pts: [],
+  roads: [[-4, -62, -4, 125]], river(x, z) { return { d: Math.abs(x - 56 - 5 * Math.sin(z * .035)) - 9, ford: 0 }; },
+  rock(x, z) { return ss(-98, -116, z) * ss(.34, .6, vn(x * .045 + 3, z * .05 + 7) + .25); },
+} });
 export const seatsOf = id => isW(id) ? +(id.split('@')[1] || 2) : (MAPS[id]?.bases || B0).length, baseId = id => id.split('@')[0]; // แผนที่นี้มีกี่ฐาน
 export let MAP = MAPS.land, mapId = 'land', FIELDS = MAP.fields; export const river = (x, z) => MAP.river(x, z), rocky = (x, z) => MAP.rock ? MAP.rock(x, z) : 0;
 export const roadD = (x, z, wob) => { if (MAP.roadD) return MAP.roadD(x, z); let m = 1e9; for (const [ax, az, bx, bz] of MAP.roads) { const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) * (bx - ax) + (bz - az) * (bz - az)))), w = wob ? 24 * Math.sin(t * 7 + bx) * t * (1 - t) * (MAP.navy ? .4 : 1) : 0; m = Math.min(m, Math.hypot(x - ax - (bx - ax) * t + w, z - az - (bz - az) * t + w)); } return m; };
@@ -120,10 +126,10 @@ export function updateFogTex(vis, exp, k) { for (let i = 0; i < FN * FN; i++) { 
 fogSize();
 // เงาเมฆลอยผ่านช้าๆ ใช้ร่วมกันทั้งพื้นและหน่วยรบ
 export const CLOUD = `float cloudS(vec2 p){ p=p*.020+vec2(cT*.011,cT*.006); float n=sin(p.x*1.7+sin(p.y*1.3)*1.4)+sin(p.y*1.9+sin(p.x*1.1+1.7)*1.6)+.45*sin((p.x+p.y)*3.3+sin(p.x*4.1)); return mix(.70,1.06,smoothstep(-1.5,-.1,n)); }`;
-export const FOGC = `uniform sampler2D fogT; uniform float cT,mS,lvl; varying vec3 vWP; ${CLOUD} vec3 warFog(vec3 c){ c*=cloudS(vWP.xz); float hz=distance(cameraPosition,vWP)/max(cameraPosition.y,12.); c=mix(c,vec3(.40,.37,.29),smoothstep(1.25,3.1,hz)*.34); vec2 f=texture2D(fogT,vWP.xz/mS+.5).rg; vec2 e=abs(vWP.xz)/mS*2.; float o=smoothstep(1.,1.25,max(e.x,e.y)); f=mix(f,vec2(1.,.35),o*f.r); c*=mix(.40,1.,f.g); return mix(vec3(.016,.019,.022),c,smoothstep(.05,.9,f.r)); }`;
+export const FOGC = `uniform sampler2D fogT; uniform float cT,mS,lvl; uniform vec3 hzC; varying vec3 vWP; ${CLOUD} vec3 warFog(vec3 c){ c*=cloudS(vWP.xz); float hz=distance(cameraPosition,vWP)/max(cameraPosition.y,12.); c=mix(c,hzC,smoothstep(1.25,3.1,hz)*.34); vec2 f=texture2D(fogT,vWP.xz/mS+.5).rg; vec2 e=abs(vWP.xz)/mS*2.; float o=smoothstep(1.,1.25,max(e.x,e.y)); f=mix(f,vec2(1.,.35),o*f.r); c*=mix(.40,1.,f.g); return mix(vec3(.016,.019,.022),c,smoothstep(.05,.9,f.r)); }`;
 export function fogify(m, { wind = 0, vs = '', fs } = {}) {
   const prev = fs; m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { fogT: U.fogT, mS: U.mS, time: U.time, cT: U.time, pad: U.pad, hT: U.hT, lvl: U.lv });
+    Object.assign(s.uniforms, { fogT: U.fogT, mS: U.mS, time: U.time, cT: U.time, pad: U.pad, hT: U.hT, lvl: U.lv, hzC: U.hz });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; uniform float time;\n' + (vs.pars || ''))
       .replace('#include <project_vertex>', `vec4 wp0=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wp0=instanceMatrix*wp0;\n#endif\n wp0=modelMatrix*wp0; vWP=wp0.xyz; ${wind ? `{ float ww=${wind.toFixed(3)}*WIND; transformed.x+=ww*sin(time*1.3+wp0.x*.25+wp0.z*.2); transformed.z+=ww*.6*sin(time*1.7+wp0.z*.3); transformed.y+=ww*.35*sin(time*2.9+wp0.x*2.+position.y*3.); }` : ''}\n#include <project_vertex>`);
     if (vs.main) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + vs.main);

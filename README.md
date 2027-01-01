@@ -51,7 +51,7 @@
 
 ## จุดจบของโหมดพิชิตแผนที่โลก
 
-กติกาทั้งหมดอยู่ใน `js/camp.js` (`goals` เป้าหมาย 3 ขั้น, `result` ภัยเมืองหลวง) ฉากอยู่ใน `js/ending.js` และ `endScene` ใน `js/main.js` จำนวนเมืองหลวงนับจาก `CAP` ใน `js/data.js` เพิ่มอาณาจักรแล้วไม่ต้องแก้ที่นี่ ขั้นที่จบไปแล้วเก็บใน `end` ของเซฟ จึงไม่หายเมื่อเพิ่มอาณาจักร ทดสอบด้วย `node --preserve-symlinks test/ending.mjs`, `node test/endflow.mjs lose` (หรือ `win`) และ `node test/endui.mjs port 2`
+กติกาทั้งหมดอยู่ใน `js/camp.js` (`goals` เป้าหมาย 3 ขั้น, `result` ภัยเมืองหลวง) หน้าจอฉากจบอยู่ใน `js/ending.js` บทภาพยนตร์ กล้อง แสง และตัวแสดงอยู่ใน `js/cine.js` (หนึ่งฟังก์ชันต่อหนึ่งฉาก) สนามคือแผนที่ซ่อน `fin` ใน `js/world.js` ดนตรีตามภาพคือ `cueBeat` ใน `js/music.js` จำนวนเมืองหลวงนับจาก `CAP` ใน `js/data.js` เพิ่มอาณาจักรแล้วไม่ต้องแก้ที่นี่ ขั้นที่จบไปแล้วเก็บใน `end` ของเซฟ จึงไม่หายเมื่อเพิ่มอาณาจักร ทดสอบด้วย `node --preserve-symlinks test/ending.mjs`, `node test/endflow.mjs lose` (หรือ `win`) และ `node test/endui.mjs port 2` ดูภาพนิ่งด้วย `node test/cine.mjs 3` วัดภาระการวาดด้วย `node test/cinecost.mjs mid` อัดวิดีโอด้วย `test/cinevid.mjs`
 
 ## เสียง
 
