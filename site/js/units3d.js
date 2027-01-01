@@ -117,7 +117,7 @@ function geo(list) { // รวมหลายเมช (ตัว + หมวก
   A('position', pos, 3); A('normal', nor, 4, true); A('vcol', col, 4, true); A('vaux', aux, 4, true); A('vbi', bi, 4, false); g.setIndex(new THREE.BufferAttribute(ix, 1)); return g;
 }
 let DET = 2; export const setUnitDetail = d => DET = d; // 0 ประหยัด 1 กลาง 2 สูง
-const shared = { time: { value: 0 }, hide: { value: null }, hideN: { value: null }, fogT: { value: null }, fogS: { value: 1 } };
+export const shared = { time: { value: 0 }, hide: { value: null }, hideN: { value: null }, fogT: { value: null }, fogS: { value: 1 } };
 export function setUnitShared(hide, fogT, size, time, hn) { if (time) shared.time = time; if (hn) shared.hideN.value = hn; shared.hide.value = hide; shared.fogT.value = fogT; shared.fogS.value = size; }
 
 // กรองค่าเสีย (NaN, อนันต์) ตรวจจากบิตโดยตรง เพราะการ์ดจอ Apple ตัด isnan ทิ้งได้ และ min/max กับค่าเสียให้ผลไม่เหมือนกันในแต่ละรุ่น
