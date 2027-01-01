@@ -25,7 +25,7 @@ def color(mat, P, N, ao, uv0, p, man):
     x, y, z = P.T; a = np.arctan2(x, z); O = np.ones((len(P), 3))
     known = mat in CL or mat in MT or mat in ('tcloth', 'kaftan', 'doublet', 'slops', 'batik', 'check', 'goldcloth', 'stripe', 'turban', 'turbant', 'felt', 'felt2', 'scale', 'hide', 'dhal', 'kalkan', 'boot', 'bootr', 'beard', 'plume', 'plumew', 'clay', 'flame', 'bigsh', 'ebony')
     if mat == 'skin' and man.get('tone'): # คิ้ว และไรหนวดใต้เครา
-        c, r = _c(mat, P, N, ao, uv0, p, man); e = man['eye']; X = np.abs(x); f = z > e[2]-.045; t = (X-.012)/.040; yb = e[1]+.0165+.009*np.sin(np.clip(t, 0, 1)*2.2); w = .0042*(1-.55*np.clip(t, 0, 1)); b = sm(w+.0016, w*.5, np.abs(y-yb))*sm(-.05, .06, t)*sm(1.08, .9, t)*f; n_ = noise(np.stack([x*260, y*700, z*200], 1), 1, 5, 2); c = mix(c, C(.07, .05, .04)*O, b*(.55+.5*n_))
+        c, r = _c(mat, P, N, ao, uv0, p, man); e = man['eyes'][0][0]; X = np.abs(x); f = z > e[2]-.045; t = (X-.012)/.040; yb = e[1]+.0165+.009*np.sin(np.clip(t, 0, 1)*2.2); w = .0042*(1-.55*np.clip(t, 0, 1)); b = sm(w+.0016, w*.5, np.abs(y-yb))*sm(-.05, .06, t)*sm(1.08, .9, t)*f; n_ = noise(np.stack([x*260, y*700, z*200], 1), 1, 5, 2)
         if man.get('beard'): d = sm(e[1]-.058, e[1]-.074, y+.045*sm(e[2]-.05, e[2]-.10, z)*-1)*sm(e[1]-.158, e[1]-.138, y)*sm(e[2]-.125, e[2]-.095, z)*(1-sm(.012, .006, np.abs(y-e[1]+.079))*(X < .026)); c = mix(c, c*C(.42, .38, .36), np.clip(d, 0, 1)*.75*(.6+.6*n_))
         return c, r
     if not known: return _c(mat, P, N, ao, uv0, p, man)

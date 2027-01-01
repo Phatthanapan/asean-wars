@@ -14,7 +14,7 @@ def main(src, dst, pk):
     def put(b, a):
         while len(b) % 4: b.append(0)
         o = len(b); b.extend(a.tobytes()); return o
-    for n, k in RIDE.items() if pk == 'ayr' else [(f'{pk}_{u}', KINDS.get(f'{pk}_{u}', k)) for u, k in KIND.items()]+([(f'{pk}_{u}', dict(neck=('war', 'neck'))) for u in ('ewar', 'elord')] if pk != 'ay' else [])+FOOT.get(pk, [])+[(n, (o, k)) for n, o, k in RIDERS.get(pk, [])]:
+    for n, k in RIDE.items() if pk == 'ayr' else [(f'{pk}_{u}', KINDS.get(f'{pk}_{u}', k)) for u, k in KIND.items()]+([(f'{pk}_{u}', dict(neck=('war', 'neck'))) for u in ('ewar', 'elord')] if pk != 'ay' else [])+FOOT.get(pk, [])+[(n, k) for n, k in KINDS.items() if n.rsplit('_', 1)[0] == pk and n.rsplit('_', 1)[1] not in KIND]+[(n, (o, k)) for n, o, k in RIDERS.get(pk, [])]:
         o_ = n; 
         if isinstance(k, tuple): o_, k = k   # ใช้โมเดลร่วมกับทหารเดินเท้า เพิ่มแค่ท่า
         p = f'{src}/{o_}.pkl'

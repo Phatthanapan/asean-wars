@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as W from './world.js';
 import { loadModels, UnitBatch, setUnitShared, setUnitDetail, CLIP, FR } from './units3d.js';
+import { FAC2 } from './data2.js';
 import { ARMY, sname, crew, loadCrew, CrewBatch, loadSoldiers, setSoldierCam, soldier, SoldierBatch } from './soldier3d.js';
 import { makeKit, FOOT, HGT, footOf } from './buildings.js';
 import { Walls } from './walls.js';
@@ -52,8 +53,8 @@ function size() { const w = vp.w, h = vp.h; R.setPixelRatio(Math.min(devicePixel
 /* ---------- ชุดหน่วยรบต่อฝ่าย ---------- */
 const SPEC0 = f => ({ sword: [['sword', FAC[f].head[0]], 'human:melee'], spear: [['spear', FAC[f].head[1]], 'human:spear'], bow: [['bow', FAC[f].head[0]], 'human:bow'], gun: [['gun', FAC[f].head[1]], 'human:gun'], elite: f === 'ayut' ? [['jap', 'h_jingasa'], 'human:melee'] : f === 'lanxang' ? [['xbow', 'h_lao'], 'human:gun'] : [['port', 'h_morion'], 'human:gun'], horse: [['horse'], 'horse'], elephant: [['elephant'], 'elephant'], general: [['general'], 'elephant'], cannon: [['cannon'], 'cannon'], elegun: [['elegun'], 'elegun'], warboat: [['warboat'], 'boat:6'], gunboat: [['gunboat'], 'boat:4'], cart: [['oxcart'], 'oxcart'] });
 const mkBatch = (parts, ...a) => crew(parts[0]) ? new CrewBatch(parts[0], ...a.slice(1)) : soldier(parts[0]) ? new SoldierBatch(parts[0], ...a.slice(1)) : new UnitBatch(parts, ...a);
-const SPEC = f => { // อาณาจักรใหม่ใช้ชุดโมเดลของตัวเอง
-  if (ARMY.has(f) && FAC[f].pk) { const o = SPEC0(f), h = FAC[f].ride; if (h) o.general = [['horse'], 'horse']; o.warboat[0] = ['wb_' + f]; o.gunboat[0] = ['gb_' + f]; if (f === 'songhai') o.elephant = [['songhai_bulls'], 'horse']; for (const u in o) { const n = sname(f, u); if (soldier(n) || crew(n)) o[u][0] = [n]; } return o; }
+const SPEC1 = f => { // อาณาจักรใหม่ใช้ชุดโมเดลของตัวเอง
+  if (f in FAC2) { const o = SPEC0(f), h = FAC[f].ride; if (h) o.general = [['horse'], 'horse']; o.warboat[0] = ['wb_' + f]; o.gunboat[0] = ['gb_' + f]; if (f === 'songhai') o.elephant = [['songhai_bulls'], 'horse']; for (const u in o) { const n = sname(f, u); if (soldier(n) || crew(n)) o[u][0] = [n]; } return o; }
   if (!FAC[f].pk) { const o = SPEC0(f); for (const u in o) { const n = sname(f, u); if (soldier(n) || crew(n)) o[u][0] = [n]; } return o; } const [a, b] = FAC[f].head, h = FAC[f].ride, o = SPEC0(f); o.sword[0] = [f + '_sword', a]; o.spear[0] = [f + '_spear', b]; o.bow[0] = [f + '_bow', b]; o.gun[0] = [f + '_gun', b]; o.elite = [[f + '_elite', f === 'aceh' ? 'h_bork' : a], { lanna: 'human:melee', japan: 'human:melee', ming: 'human:spear' }[f] || 'human:gun']; o.horse[0] = ['horse_b', 'hr_' + f]; o.cannon[0] = ['ca_' + f]; if (f !== 'lanna') { o.warboat[0] = ['wb_' + f]; o.gunboat[0] = ['gb_' + f]; }
   if (h) o.general = [['horse_b', 'gh_' + f], 'horse']; else { o.general[0] = ['ele_b', 'ge_' + f]; o.elephant[0] = ['ele_b', 'er_' + f]; o.elegun[0] = ['eleg_b', 'eg_' + f]; }
   if (f === 'ming') { o.elephant = [['ming_wagon'], 'cannon']; o.elegun = [['ming_rocket'], 'cannon']; } if (f === 'japan') { o.elephant = [['japan_turtle'], 'turtle']; o.elegun = [['japan_oz', a], 'human:gun']; }
@@ -62,6 +63,7 @@ const SPEC = f => { // อาณาจักรใหม่ใช้ชุดโ
   if (f === 'mataram') { o.bow[0][1] = a; o.elite[1] = 'human:melee'; o.elegun = [['mataram_lgun'], 'cannon']; }
   if (f === 'portu') { o.bow = [['portu_bow', 'h_po2'], 'human:gun']; o.gun[0][1] = 'h_po2'; o.elite[1] = 'human:melee'; o.elephant = [['portu_mont', a], 'human:melee']; o.elegun = [['portu_lgun'], 'cannon']; } return o;
 };
+const SPEC = f => { const o = SPEC1(f); if (ARMY.has(f) && FAC[f].pk) for (const u in o) { const n = sname(f, u); if (soldier(n) || crew(n) && o[u][1] === u.replace('general', 'elephant')) o[u][0] = [n]; } return o; }; // ทหารแบบละเอียดแทนของเดิม ยกเว้นหน่วยที่ไม่ใช่ช้างจริง เช่น เกวียนของหมิง
 const OVR = { ming: { elephant: [1.25, 2.4, 1.32], elegun: [1.3, 2.4, 1.32], general: [1.48, 6.5, 1.05] }, japan: { elephant: [1.12, 2.4, 1.0], elegun: [1.5, 3.1, 1.32], general: [1.48, 6.5, 1.05] },
   joseon: { elephant: [1.42, 6.5, 1.05], elegun: [1.3, 2.4, 1.32], general: [1.48, 6.5, 1.05] }, mughal: { elegun: [1.3, 5.5, 1.05], elite: [1.38, 6.5, 1.05] }, mataram: { elegun: [1.25, 2.4, 1.32] }, portu: { elephant: [1.56, 3.1, 1.07], elegun: [1.25, 2.4, 1.32], general: [1.48, 6.5, 1.05] },
   makas: { elephant: [1.56, 3.1, 1.07], elegun: [1.25, 2.4, 1.32], general: [1.48, 6.5, 1.05] }, vijaya: { elegun: [1.18, 3.0, .95] }, otto: { elephant: [1.38, 6.5, 1.05], elegun: [1.25, 2.4, 1.32], general: [1.48, 6.5, 1.05] }, spain: { elephant: [1.36, 6.5, 1.05], elegun: [1.25, 2.4, 1.32], general: [1.48, 6.5, 1.05] },
