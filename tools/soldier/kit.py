@@ -18,7 +18,7 @@ class Man:
         hy = s.J['hips'][1]-.07 if hy is None else hy; J = s.J; sy = J['uaL'][1]
         def o(P): return off[0]+off[1]*sm(sy+.08, sy-.09, P[:, 1])+.010*sm(.1, .8, s.arm(P))*(P[:, 1] > sy-.29)+.052*sm(s.wy+.03, s.wy-.12, P[:, 1])*(np.abs(P[:, 0]) < .27)
         def keep(p): r = np.hypot(p[:, 0]*.9, p[:, 2]-.010); A = s.isarm(p); cut = np.where(A > .5, s.arm(p) < sleeve, p[:, 1] > hy); return cut & ~((p[:, 1] > sy+.045) & (r < neck)) & (p[:, 1] < sy+.13) & ~((p[:, 2] > 0) & (np.abs(p[:, 0]) < opening*sm(hy-.1, sy+.1, p[:, 1])))
-        v, f = shell(s.B, (-.52, hy-.05, -.28), (.52, sy+.16, .28), o, keep); pin = sm(sy+.02, sy+.06, v[:, 1])*.9; g = sew(s.B, s.ob, v, f, pin, frontback(v, f), grow=grow, frames=32, over=(s.jg[0], s.jg[1]))
+        v, f = shell(s.B, (-max(.52, .33*sleeve), hy-.05, -.28), (max(.52, .33*sleeve), sy+.16, .28 if sleeve < 1.2 else .34), o, keep); pin = sm(sy+.02, sy+.06, v[:, 1])*.9; g = sew(s.B, s.ob, v, f, pin, frontback(v, f), grow=grow, frames=32, over=(s.jg[0], s.jg[1]))
         # รัดเอวด้วยผ้าคาด
         sd = s.B.sd(g[0]); d = np.clip(sd-.019, 0, None)*np.exp(-((g[0][:, 1]-s.wy-.005)/.042)**2); g = (g[0]-s.B.N[s.B.t.query(g[0])[1]]*d[:, None], g[1], g[2])
         s.sg = g; s.put('shirt', g, mat, smooth=6, lod=lod, hem=hy, **k)

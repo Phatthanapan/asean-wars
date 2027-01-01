@@ -14,7 +14,7 @@ def height(mat, P, p):
         if mat == 'slops': h = h+.005*np.abs(np.sin(a*9))**.6
         return h
     if mat == 'mail': u, w = a*.17/.0105, y/.0085; return .0016*np.abs(np.sin(u*math.pi+math.pi/2*(np.floor(w) % 2)))*np.abs(np.sin(w*math.pi))
-    if mat in ('plate', 'plateg', 'plateb'): return .0003*noise(P, 60, 4, 2)
+    if mat in ('plate', 'plateg', 'plateb'): return .0001*noise(P, 40, 4, 2)
     if mat == 'scale': u, w = a*.17/.022, y/.019; return .0022*(1-(w % 1))*(np.abs(np.sin(math.pi*(u+.5*(np.floor(w) % 2)))) > .18)
     if mat in ('hide', 'dhal'): return .0008*noise(P, 55, 4, 3)
     if mat == 'kalkan': r = np.hypot(x, y); return .0022*np.abs(np.sin(r*math.pi/.012))
@@ -24,6 +24,10 @@ def height(mat, P, p):
 def color(mat, P, N, ao, uv0, p, man):
     x, y, z = P.T; a = np.arctan2(x, z); O = np.ones((len(P), 3))
     known = mat in CL or mat in MT or mat in ('tcloth', 'kaftan', 'doublet', 'slops', 'batik', 'check', 'goldcloth', 'stripe', 'turban', 'turbant', 'felt', 'felt2', 'scale', 'hide', 'dhal', 'kalkan', 'boot', 'bootr', 'beard', 'plume', 'plumew', 'clay', 'flame', 'bigsh', 'ebony')
+    if mat == 'skin' and man.get('tone'): # คิ้ว และไรหนวดใต้เครา
+        c, r = _c(mat, P, N, ao, uv0, p, man); e = man['eye']; X = np.abs(x); f = z > e[2]-.045; t = (X-.012)/.040; yb = e[1]+.0165+.009*np.sin(np.clip(t, 0, 1)*2.2); w = .0042*(1-.55*np.clip(t, 0, 1)); b = sm(w+.0016, w*.5, np.abs(y-yb))*sm(-.05, .06, t)*sm(1.08, .9, t)*f; n_ = noise(np.stack([x*260, y*700, z*200], 1), 1, 5, 2); c = mix(c, C(.07, .05, .04)*O, b*(.55+.5*n_))
+        if man.get('beard'): d = sm(e[1]-.058, e[1]-.074, y+.045*sm(e[2]-.05, e[2]-.10, z)*-1)*sm(e[1]-.158, e[1]-.138, y)*sm(e[2]-.125, e[2]-.095, z)*(1-sm(.012, .006, np.abs(y-e[1]+.079))*(X < .026)); c = mix(c, c*C(.42, .38, .36), np.clip(d, 0, 1)*.75*(.6+.6*n_))
+        return c, r
     if not known: return _c(mat, P, N, ao, uv0, p, man)
     n1, n2, n3 = noise(P, 7, 11), noise(P, 30, 12), noise(P, 110, 13, 3); cav = sm(.35, .95, ao); h = p.get('hem', -9); GD = C(.80, .58, .22)*(.72+.45*n2)[:, None]
     def cloth(c, fade=.2, dirt=.4):
@@ -33,7 +37,7 @@ def color(mat, P, N, ao, uv0, p, man):
         if p.get('trim'): c = mix(c, GD if p['trim'] == 2 else cloth((.80, .76, .68)), sm(.016, .014, np.abs(y-h-.022)))
         return c, np.full(len(P), .9)
     if mat == 'tcloth': c = cloth((.84, .81, .78), .15, .25); c = mix(c, c*.6, sm(.004, .0025, np.abs(y-h-.014))); return c, np.full(len(P), .88)
-    if mat in ('turban', 'turbant'): c = cloth((.83, .80, .74) if mat == 'turban' else (.85, .82, .80), .1, 0); return c, np.full(len(P), .9)
+    if mat in ('turban', 'turbant'): cav = sm(.05, .6, ao); c = cloth((.80, .77, .70) if mat == 'turban' else (.85, .82, .80), .1, 0); return c, np.full(len(P), .9)
     if mat in ('felt', 'felt2'): c = cloth((.84, .81, .74) if mat == 'felt' else (.48, .07, .05), .1, 0); return c, np.full(len(P), .95)
     if mat == 'kaftan': # เสื้อคลุมผ่าหน้า ขลิบทอง กระดุมเชือกถัก
         c = cloth((.84, .80, .77), .12, .2); fr = z > 0; g = sm(.009, .007, np.abs(np.abs(x)-.012))*fr; g = np.maximum(g, sm(.008, .006, np.abs(y-h-.018))); b = (np.abs(x) < .075)*fr*(y > .98)*sm(.005, .0035, np.abs(((y-.98)/.048) % 1-.5)*.048); g = np.maximum(g, b); return mix(c, GD, g*.92), .87-.3*g
@@ -49,7 +53,7 @@ def color(mat, P, N, ao, uv0, p, man):
         c = cloth((.84, .79, .75), .08, .1); u, w = a*.17/.070, y/.085; w = w+.5*(np.floor(u) % 2); d = np.hypot((u % 1-.5)*1.3, w % 1-.5); g = np.maximum(sm(.34, .31, d)-sm(.27, .24, d), sm(.15, .12, d)*(np.abs(np.sin(np.arctan2(w % 1-.5, u % 1-.5)*3)) > .35)); fr = (z > 0)*sm(.020, .017, np.abs(x)); g = np.maximum.reduce([g, fr, sm(.030, .027, np.abs(y-h-.030))]); return mix(c, GD, g*.95), .84-.3*g
     if mat == 'mail': r = np.abs(np.sin(a*.17/.0105*math.pi+math.pi/2*(np.floor(y/.0085) % 2)))*np.abs(np.sin(y/.0085*math.pi)); c = C(.50, .49, .475)*(.42+.75*r)[:, None]*(.72+.5*n2)[:, None]; c = mix(c, C(.30, .21, .14)*O, .35*sm(.55, .8, n2)); e = sm(.014, .012, np.abs(y-h-.012)); return mix(c*(.45+.55*cav)[:, None], GD, e*.8), .42+.2*n2
     if mat in ('plate', 'plateg', 'plateb'):
-        c = (C(.13, .125, .13) if mat == 'plateb' else C(.64, .64, .645))*(.78+.35*n3)[:, None]; c = mix(c, C(.34, .25, .17)*O, .28*sm(.6, .85, n2)*(mat == 'plate')); y0, y1 = P[:, 1].min(), P[:, 1].max(); g = 0
+        c = (C(.13, .125, .13) if mat == 'plateb' else C(.62, .62, .625))*(.88+.12*n3+.08*(n2-.5))[:, None]; c = mix(c, C(.34, .25, .17)*O, .28*sm(.6, .85, n2)*(mat == 'plate')); y0, y1 = P[:, 1].min(), P[:, 1].max(); g = 0
         if mat != 'plate': g = np.maximum(sm(.010, .008, np.minimum(y-y0, y1-y)), sm(.006, .004, np.abs(np.abs(x)-.045-.02*np.sin(y*40)))*(z > 0)*(mat == 'plateg')); c = mix(c, GD, g)
         return c*(.55+.45*cav)[:, None], .30+.22*n2
     if mat == 'bronze': c = C(.46, .33, .17)*(.65+.55*n2)[:, None]; return mix(c, C(.20, .22, .15)*O, .4*sm(.55, .8, n1)), .42+.2*n2

@@ -9,9 +9,9 @@ const pic = (f, srgb) => TX[f] ??= new THREE.TextureLoader().loadAsync(`assets/$
 // lv: 0 ประหยัด 1 กลาง 2 สูง โหลดไม่ได้ก็ยังเล่นได้ เกมใช้โมเดลเดิมแทน
 export function loadSoldiers(pk, lv = 1) {
   Q = lv; return PK[pk] ??= (async () => {
-    const [[M, B], hi] = await Promise.all([grab('s_' + pk), lv > 1 ? grab('s_' + pk + '_hi').catch(() => null) : null]), s = lv ? '' : 's', N = Object.keys(M);
+    const [[M, B], hi] = await Promise.all([grab('s_' + pk), lv > 1 ? grab('s_' + pk + '_hi').catch(() => null) : null]), s = lv ? '' : 's', N = Object.keys(M).filter(n => !M[n].of);
     const T = await Promise.all(N.map(n => Promise.all([pic(`${n}_c${s}`, 1), pic(`${n}_n${lv > 1 ? '' : 's'}`)])));
-    N.forEach((n, i) => { const m = M[n], L = m.lods.map(o => o && geo(o, B)); if (hi) L[0] = geo(hi[0][n], hi[1]); SOL[n] = { m, B, nb: m.nb, tex: m.sets ? null : bones(m, B), L, c: T[i][0], n: T[i][1] }; }); return true;
+    N.forEach((n, i) => { const m = M[n], L = m.lods.map(o => o && geo(o, B)); if (hi) L[0] = geo(hi[0][n], hi[1]); SOL[n] = { m, B, nb: m.nb, tex: m.sets ? null : bones(m, B), L, c: T[i][0], n: T[i][1] }; }); for (const n in M) if (M[n].of) { const s = SOL[M[n].of]; SOL[n] = { m: M[n], B, nb: M[n].nb, tex: null, L: s.L, c: s.c, n: s.n }; } return true;
   })().catch(e => { console.warn('soldiers', pk, e); delete PK[pk]; return false; });
 }
 function geo(o, B) {

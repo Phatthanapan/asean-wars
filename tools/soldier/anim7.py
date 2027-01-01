@@ -19,7 +19,7 @@ def axe():
 EXTRA.update(pipe=pipe, jav=throw, pot=lambda: throw(1), axe=axe); SOLVE.update(pipe='gun', jav='sword', pot='sword', axe='katana')
 # ---------- คนขี่ม้า: สะโพกอยู่กับที่ ม้าพาไปเอง  who = lance saber bow pistol lead ----------
 def horse_ride(J, who, seat='horse'):
-    hy = J['hips'][1]; a, b, c, pt, yw = dict(horse=(.315, -.66, .06, -.12, .18), camel=(.30, -.34, .52, .25, .10))[seat]; base = dict(h=V(0, 0, 0), hR=V(0, 0, 0), sR=V(.05, 0, 0), cR=V(.03, 0, 0), nR=V(-.06, 0, 0), fR=V(-a, hy+b, c, pt, -yw), fL=V(a, hy+b, c, pt, yw), kn=(.55, .30, 1.))
+    hy = J['hips'][1]; a, b, c, pt, yw = dict(horse=(.315, -.66, .06, -.12, .18), camel=(.30, -.34, .52, .25, .10), deck=(.20, -.30, .46, .3, .2))[seat]; base = dict(h=V(0, 0, 0), hR=V(0, 0, 0), sR=V(.05, 0, 0), cR=V(.03, 0, 0), nR=V(-.06, 0, 0), fR=V(-a, hy+b, c, pt, -yw), fL=V(a, hy+b, c, pt, yw), kn=(.55, .30, 1.))
     sw = lambda p, t, k=1.: (lambda q, a: (q.update(sR=q['sR']+V(-.05*math.sin(a), 0, 0)*k, cR=q['cR']+V(.03*math.sin(a+.6), 0, 0)*k, nR=q['nR']+V(.03*math.sin(a+1), 0, 0)*k), q)[1])(P_(p), t*2*math.pi); R_ = dict(eR=(-.9, -.5, -.3), eL=(.85, -.6, .0))
     if who == 'lance':
         i = P_(base, G=(-.30, 1.06, .16), D=(.02, .93, .30), s=0, l=.3, two=0, L=(.10, 1.02, .34), LD=(.2, .2, 1), **R_); w = P_(i, G=(-.27, 1.10, .08), D=(.05, .30, .95), s=-.05); up = P_(w, sR=V(-.05, -.18, 0), cR=V(-.05, -.18, 0), nR=V(0, .30, 0), G=(-.30, 1.16, -.16), D=(.10, .06, 1)); md = P_(w, sR=V(.14, .12, 0), cR=V(.14, .12, 0), nR=V(-.20, -.18, 0), G=(-.18, 1.14, .42), D=(.02, -.12, 1)); dn = md

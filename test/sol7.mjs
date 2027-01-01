@@ -1,0 +1,4 @@
+// ภาพทหารอาณาจักรใหม่เรียงแถว: node test/sol7.mjs out.png "mamluk_sword:0:0:.5 otto_elite:2:10" [ชุดที่โหลด] [ระยะกล้อง] [สูง] [ห่าง] [pk]
+import { open } from './shot.mjs';
+const [out, list, z = 6, h = 1.7, d = 1.15, ty = '', lv = 2, pk = 'm_common', e = .58] = process.argv.slice(2), row = list.split(' ').map(s => { const [n, c = 0, f = 0, y = .5] = s.split(':'); return [n.split('+'), 'horse', +c, +f, +y]; }), sol = [...new Set(list.split(' ').map(s => s.split('_')[0]))].filter(x => !/^ay$|^horse|^ele/.test(x)).join(','), o = await open(1600, 700, { deviceScaleFactor: 1 }), p = o.p;
+await p.goto(`${o.url}viewer.html?pk=${pk}&sol=${sol}&r=${encodeURIComponent(JSON.stringify(row))}&h=${h}&d=${d}&z=${z}&lv=${lv}&id=2&e=${e}&ty=${ty}`); await p.waitForFunction(() => document.title === 'ok', null, { timeout: 100e3 }); await p.screenshot({ path: out }); await o.close(); process.exit(0);
