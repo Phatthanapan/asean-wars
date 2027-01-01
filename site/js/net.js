@@ -61,7 +61,7 @@ class Link {
 export class Room {
   constructor({ code, host, pid, ver, on, brokers = BROKERS, rtc = true, max = 3 }) { Object.assign(this, { code, host, pid, ver, on, brokers, rtc, max }); this.sid = rnd(6); this.old = new Set(); this.links = []; this.nets = []; this.ready = this.init(); this.ready.catch(e => { console.error(e); this.err = 1; on.state?.(); }); }
   async init() {
-    const k = await crypto.subtle.importKey('raw', te.encode('asean-wars:' + this.code), 'PBKDF2', false, ['deriveBits', 'deriveKey']), P = s => ({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode(s), iterations: 150000 });
+    const k = await crypto.subtle.importKey('raw', te.encode('asean-wars:' + this.code) /* ชื่อเดิม ห้ามเปลี่ยน ไม่งั้นต่อกับเครื่องที่เปิดเวอร์ชันเก่าไม่ได้ */, 'PBKDF2', false, ['deriveBits', 'deriveKey']), P = s => ({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode(s), iterations: 150000 });
     this.key = await crypto.subtle.deriveKey(P('aw-key'), k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); const t = 'aw1/' + [...new Uint8Array(await crypto.subtle.deriveBits(P('aw-room'), k, 128))].map(v => v.toString(16).padStart(2, '0')).join(''); if (this.dead) return;
     this.tx = t + (this.host ? '/h' : '/g'); const rx = t + (this.host ? '/g' : '/h'); this.nets = this.brokers.map(u => new Mqtt(u, rx, (d, n) => this.raw(d, n), () => { this.hi(); this.on.state?.(); }));
     this.iv = setInterval(() => this.tick(), 200); this.wake = () => { if (document.hidden) return; for (const n of this.nets) n.kick(); this.hi(); }; addEventListener('online', this.wake); document.addEventListener('visibilitychange', this.wake);
