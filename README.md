@@ -18,6 +18,7 @@
 - `site/` ตัวเกม เป็นเว็บแบบ static ไม่ต้อง build
 - `tools/` สคริปต์สร้างโมเดล เท็กซ์เจอร์ และข้อมูลแผนที่
 - `test/` สคริปต์ทดสอบ
+- `site/assets/SOUND-CREDITS.md` ที่มาและสัญญาอนุญาตของเสียงทุกไฟล์ (ชุดเสียงรบและบรรยากาศเป็น CC BY-SA 3.0)
 
 ลองในเครื่อง: `python3 -m http.server -d site` แล้วเปิด http://localhost:8000
 
@@ -35,6 +36,10 @@
 - ทดสอบ: `node test/tactics.mjs`, `node test/tacui.mjs`, `node test/mpsim.mjs`, `node test/net.mjs`, `node test/mp.mjs`, `node test/mp4.mjs` (สามจอกับบอท), `node test/mpworld.mjs` (ต้องมี `three`, `aedes`, `ws`)
 - แก้กติกาแล้ว ให้เทียบ `node --preserve-symlinks test/same.mjs` ก่อนและหลัง ศึก 1 ต่อ 1 ต้องได้เลขเดิม และลองหลายฝ่ายด้วย `node --preserve-symlinks test/teams.mjs quad 0011 hard 300 7`
 
+## เสียง
+
+`js/audio.js` คุมเสียงรบและบรรยากาศ `js/music.js` เล่นดนตรีของแต่ละอาณาจักร ไฟล์เสียงสร้างด้วย `tools/audio.py` ทดสอบด้วย `node test/sound.mjs` โค้ดเสียงห้ามแก้ค่าใน `S` หรือเรียก `S.rnd()` เพราะศึกหลายเครื่องต้องตรงกัน
+
 ## แหล่งข้อมูล
 
-Natural Earth, AWS Terrain Tiles, NASA Blue Marble, GeoNames และ three.js (MIT) แหล่งอ้างอิงทางประวัติศาสตร์อยู่ในเกมที่ปุ่ม "เรื่องจริงกับเรื่องแต่ง"
+Natural Earth, AWS Terrain Tiles, NASA Blue Marble, GeoNames 0 A.D. กับ VCSL (เสียง) และ three.js (MIT) แหล่งอ้างอิงทางประวัติศาสตร์อยู่ในเกมที่ปุ่ม "เรื่องจริงกับเรื่องแต่ง"
