@@ -1,13 +1,15 @@
 // อาคารของโชซอน โมกุล มาตารัม และโปรตุเกสมะละกา ใช้ชุดเครื่องมือปั้นเดียวกับ buildings.js
 import * as THREE from 'three';
+import { STY3, more3 } from './bld3.js';
 const Q4 = Math.PI / 2, DK = [.045, .035, .03], GD = [.82, .54, .17], WH = [1, .98, .93];
 export const STY2 = { // หลังคา, ขอบ, ผนัง (rk = แบบหลังคา, wb = สีกำแพงเมือง)
   joseon: { rf: 'joseon', lift: .17, roof: [.17, .19, .21], edge: [.24, .40, .34], roof2: [.20, .21, .22], tiers: 2, steep: .9, wall: 'plaster', wc: [.72, .24, .16], trim: [.18, .38, .32], rid: [.62, .62, .58], wm: 'plaster', wb: [.66, .67, .65], stupa: 'joseon' },
   mughal: { rf: 'mughal', rk: 'flat', lift: 0, roof: [.60, .26, .17], edge: [.95, .90, .82], roof2: [.60, .28, .19], tiers: 1, steep: 1, wall: 'plaster', wc: [.66, .27, .18], trim: [.95, .9, .8], rid: [.9, .86, .78], wb: [.98, .52, .38], stupa: 'mughal' },
   mataram: { rf: 'mataram', rk: 'joglo', lift: .03, roof: [.33, .17, .10], edge: [.34, .20, .11], roof2: [.35, .19, .12], tiers: 2, steep: 1, wall: 'wood', wc: [.72, .46, .30], trim: [.30, .18, .10], rid: [.46, .30, .20], wb: [1, .70, .56], stupa: 'aceh' },
   portu: { rf: 'portu', rk: 'hip', lift: 0, roof: [.58, .25, .13], edge: [.52, .24, .13], roof2: [.56, .26, .15], tiers: 1, steep: .8, wall: 'plaster', wc: [1, .97, .9], trim: [.72, .66, .56], rid: [.60, .30, .18], wm: 'plaster', wb: [.76, .69, .55], stupa: 'church' },
+  ...STY3,
 };
-export function more({ stairs, cols, doors }) {
+export function more({ stairs, cols, doors, pyat }) {
   const quad = (b, f) => { for (let i = 0; i < 4; i++) { const m = b.mark(); f(i); b.move(m, 0, 0, 0, i * Q4); } };
   // ช่องโค้งปลายแหลม (k=1) หรือโค้งกลม (k=0)
   const arch = (b, x, y, z, w, h, c = DK, k = 1, ry = 0, m = 'flat') => { const s = new THREE.Shape(), r = w / 2, t = h - r * (k ? 1.15 : 1); s.moveTo(-r, 0); s.lineTo(-r, t); if (k) { s.bezierCurveTo(-r, t + r * .62, -r * .42, t + r * .84, 0, h); s.bezierCurveTo(r * .42, t + r * .84, r, t + r * .62, r, t); } else s.absarc(0, t, r, Math.PI, 0, true); s.lineTo(r, 0); const g = new THREE.ShapeGeometry(s, 8); if (ry) g.rotateY(ry); g.translate(x, y, z); return b.put(m, g, c, 0); };
@@ -64,5 +66,6 @@ export function more({ stairs, cols, doors }) {
   const stupa = { // เจดีย์หินห้าชั้นแบบเกาหลี
     joseon(b) { const G = [.74, .74, .71]; b.box('plaster', 0, .35, 0, 6.2, .7, 6.2, G); b.box('plaster', 0, 1.2, 0, 4.4, 1.1, 4.4, G); b.box('plaster', 0, 1.85, 0, 4.9, .24, 4.9, G); let W = 3.1, y = 1.97; for (let i = 0; i < 5; i++) { const h = i ? .95 - i * .06 : 2.0; b.box('plaster', 0, y + h / 2, 0, W, h, W, G); for (const s of [-1, 1]) for (const q of [-1, 1]) b.box('plaster', s * W * .46, y + h / 2, q * W * .46, W * .12, h, W * .12, [.98, .98, .94]); for (let k = 0; k < 3; k++) b.box('plaster', 0, y + h + .06 + k * .11, 0, W * (1.12 + k * .14), .12, W * (1.12 + k * .14), G); b.hip('plaster', 0, y + h + .38, 0, W * 1.62, W * 1.62, .8, G, G, { lift: .10, rid: G, pyr: 1, top: .62 }); y += h + .86; W *= .84; } b.box('plaster', 0, y + .1, 0, .9, .4, .9, G); b.lathe('gold', 0, y + .3, 0, [[.5, 0], [.55, .15], [.2, .35], [.34, .6], [.12, .8], [.26, 1.05], [.07, 1.3], [0, 2.1]], [.44, .36, .2], 12); stairs(b, 0, 3.1, 1.6, .7, 2, 'plaster'); },
   };
-  return { palace, house, wat, stupa, roof };
+  const M3 = more3({ stairs, cols, doors, quad, arch, archF, dome, para, P4, pyat });
+  return { palace: { ...palace, ...M3.palace }, house: (b, S) => STY3[S.rf] ? M3.house(b, S) : house(b, S), wat: { ...wat, ...M3.wat }, stupa, roof: { ...roof, ...M3.roof } };
 }

@@ -13,13 +13,13 @@ class Man:
     def jong(s, ky=None, mat='jong', bag=.040, hem=.015, grow=.16, lod=(1500, 460, 170)):
         wy = s.wy; ky = s.J['shR'][1]+.05 if ky is None else ky; cr = s.J['hips'][1]-.115; off = lambda P: np.minimum(.010+bag*sm(wy, wy-.14, P[:, 1])-(bag+.010-hem)*sm(ky+.10, ky-.01, P[:, 1]), np.where(P[:, 1] < cr, .004+np.abs(P[:, 0])*.42, 1))   # ขาแยกเป็นสองข้าง
         v, f = shell(s.B, (-.36, ky-.05, -.28), (.36, wy+.05, .28), off, lambda p: (p[:, 1] < wy) & (p[:, 1] > ky)); pin = np.maximum(sm(wy-.035, wy-.01, v[:, 1]), .5*sm(ky+.03, ky, v[:, 1]))
-        g = sew(s.B, s.ob, v, f, pin, frontback(v, f), grow=grow, frames=32); s.jg = g; s.ky = ky
+        g = sew(s.B, s.ob, v, f, pin, frontback(v, f), grow=.05 if mat == 'slops' else grow, frames=32, self_col=mat != 'slops'); s.jg = g; s.ky = ky
         s.put('jong', g, mat, smooth=14, imp=.95, lod=lod, hem=ky)
     def shirt(s, sleeve=.72, hy=None, mat='shirt', neck=.088, grow=.09, off=(.010, .016), lod=(1700, 520, 200), opening=0, **k):
         hy = s.J['hips'][1]-.07 if hy is None else hy; J = s.J; sy = J['uaL'][1]
         def o(P): return off[0]+off[1]*sm(sy+.08, sy-.09, P[:, 1])+.010*sm(.1, .8, s.arm(P))*(P[:, 1] > sy-.29)+.052*sm(s.wy+.03, s.wy-.12, P[:, 1])*(np.abs(P[:, 0]) < .27)
         def keep(p): r = np.hypot(p[:, 0]*.9, p[:, 2]-.010); A = s.isarm(p); cut = np.where(A > .5, s.arm(p) < sleeve, p[:, 1] > hy); return cut & ~((p[:, 1] > sy+.045) & (r < neck)) & (p[:, 1] < sy+.13) & ~((p[:, 2] > 0) & (np.abs(p[:, 0]) < opening*sm(hy-.1, sy+.1, p[:, 1])))
-        v, f = shell(s.B, (-.52, hy-.05, -.28), (.52, sy+.16, .28), o, keep); pin = sm(sy+.02, sy+.06, v[:, 1])*.9; g = sew(s.B, s.ob, v, f, pin, frontback(v, f), grow=grow, frames=32, over=(s.jg[0], s.jg[1]))
+        v, f = shell(s.B, (-max(.52, .33*sleeve), hy-.05, -.28), (max(.52, .33*sleeve), sy+.16, .28 if sleeve < 1.2 else .34), o, keep); pin = sm(sy+.02, sy+.06, v[:, 1])*.9; g = sew(s.B, s.ob, v, f, pin, frontback(v, f), grow=grow, frames=32, over=(s.jg[0], s.jg[1]))
         # รัดเอวด้วยผ้าคาด
         sd = s.B.sd(g[0]); d = np.clip(sd-.019, 0, None)*np.exp(-((g[0][:, 1]-s.wy-.005)/.042)**2); g = (g[0]-s.B.N[s.B.t.query(g[0])[1]]*d[:, None], g[1], g[2])
         s.sg = g; s.put('shirt', g, mat, smooth=6, lod=lod, hem=hy, **k)

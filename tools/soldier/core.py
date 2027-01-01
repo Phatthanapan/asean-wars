@@ -56,12 +56,12 @@ def target(v, name, w):
         for l in f:
             p = l.split()
             if len(p) == 4 and p[0] != '#': v[int(p[0])] += w*np.array([float(x) for x in p[1:]])
-def body(muscle=.7, weight=.42, age=.15, ideal=.6, H=1.70, face={}, grip=(1, 1)):
+def body(muscle=.7, weight=.42, age=.15, ideal=.6, H=1.70, face={}, grip=(1, 1), race={'asian': 1}):
     """คืนร่างกาย ท่ากางแขน A-pose แกน y ขึ้น หันหน้า +z หน่วยเมตร"""
     b0, vt, F, W, rig, FW = _load(); v = b0.copy(); M = {'max': np.clip(muscle*2-1, 0, 1), 'min': np.clip(1-muscle*2, 0, 1)}; M['average'] = 1-M['max']-M['min']
     G = {'max': np.clip(weight*2-1, 0, 1), 'min': np.clip(1-weight*2, 0, 1)}; G['average'] = 1-G['max']-G['min']
     for ag, aw in (('young', 1-age), ('old', age)):
-        target(v, f'macrodetails/asian-male-{ag}', aw)
+        for r_, rw in race.items(): target(v, f'macrodetails/{r_}-male-{ag}', aw*rw)
         for m, mw in M.items():
             for g, gw in G.items():
                 target(v, f'macrodetails/universal-male-{ag}-{m}muscle-{g}weight', aw*mw*gw)

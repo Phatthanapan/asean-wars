@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as W from './world.js';
 import { loadModels, UnitBatch, setUnitShared, setUnitDetail, CLIP, FR } from './units3d.js';
+import { FAC2 } from './data2.js';
 import { ARMY, sname, crew, loadCrew, CrewBatch, loadSoldiers, setSoldierCam, soldier, SoldierBatch } from './soldier3d.js';
 import { makeKit, FOOT, HGT, footOf } from './buildings.js';
 import { Walls } from './walls.js';
@@ -53,6 +54,7 @@ function size() { const w = vp.w, h = vp.h; R.setPixelRatio(Math.min(devicePixel
 const SPEC0 = f => ({ sword: [['sword', FAC[f].head[0]], 'human:melee'], spear: [['spear', FAC[f].head[1]], 'human:spear'], bow: [['bow', FAC[f].head[0]], 'human:bow'], gun: [['gun', FAC[f].head[1]], 'human:gun'], elite: f === 'ayut' ? [['jap', 'h_jingasa'], 'human:melee'] : f === 'lanxang' ? [['xbow', 'h_lao'], 'human:gun'] : [['port', 'h_morion'], 'human:gun'], horse: [['horse'], 'horse'], elephant: [['elephant'], 'elephant'], general: [['general'], 'elephant'], cannon: [['cannon'], 'cannon'], elegun: [['elegun'], 'elegun'], warboat: [['warboat'], 'boat:6'], gunboat: [['gunboat'], 'boat:4'], cart: [['oxcart'], 'oxcart'] });
 const mkBatch = (parts, ...a) => crew(parts[0]) ? new CrewBatch(parts[0], ...a.slice(1)) : soldier(parts[0]) ? new SoldierBatch(parts[0], ...a.slice(1)) : new UnitBatch(parts, ...a);
 const SPEC1 = f => { // อาณาจักรใหม่ใช้ชุดโมเดลของตัวเอง
+  if (f in FAC2) { const o = SPEC0(f), h = FAC[f].ride; if (h) o.general = [['horse'], 'horse']; o.warboat[0] = ['wb_' + f]; o.gunboat[0] = ['gb_' + f]; if (f === 'songhai') o.elephant = [['songhai_bulls'], 'horse']; for (const u in o) { const n = sname(f, u); if (soldier(n) || crew(n)) o[u][0] = [n]; } return o; }
   if (!FAC[f].pk) { const o = SPEC0(f); for (const u in o) { const n = sname(f, u); if (soldier(n) || crew(n)) o[u][0] = [n]; } return o; } const [a, b] = FAC[f].head, h = FAC[f].ride, o = SPEC0(f); o.sword[0] = [f + '_sword', a]; o.spear[0] = [f + '_spear', b]; o.bow[0] = [f + '_bow', b]; o.gun[0] = [f + '_gun', b]; o.elite = [[f + '_elite', f === 'aceh' ? 'h_bork' : a], { lanna: 'human:melee', japan: 'human:melee', ming: 'human:spear' }[f] || 'human:gun']; o.horse[0] = ['horse_b', 'hr_' + f]; o.cannon[0] = ['ca_' + f]; if (f !== 'lanna') { o.warboat[0] = ['wb_' + f]; o.gunboat[0] = ['gb_' + f]; }
   if (h) o.general = [['horse_b', 'gh_' + f], 'horse']; else { o.general[0] = ['ele_b', 'ge_' + f]; o.elephant[0] = ['ele_b', 'er_' + f]; o.elegun[0] = ['eleg_b', 'eg_' + f]; }
   if (f === 'ming') { o.elephant = [['ming_wagon'], 'cannon']; o.elegun = [['ming_rocket'], 'cannon']; } if (f === 'japan') { o.elephant = [['japan_turtle'], 'turtle']; o.elegun = [['japan_oz', a], 'human:gun']; }
@@ -63,7 +65,9 @@ const SPEC1 = f => { // อาณาจักรใหม่ใช้ชุด�
 };
 const SPEC = f => { const o = SPEC1(f); if (ARMY.has(f) && FAC[f].pk) for (const u in o) { const n = sname(f, u); if (soldier(n) || crew(n) && o[u][1] === u.replace('general', 'elephant')) o[u][0] = [n]; } return o; }; // ทหารแบบละเอียดแทนของเดิม ยกเว้นหน่วยที่ไม่ใช่ช้างจริง เช่น เกวียนของหมิง
 const OVR = { ming: { elephant: [1.25, 2.4, 1.32], elegun: [1.3, 2.4, 1.32], general: [1.48, 6.5, 1.05] }, japan: { elephant: [1.12, 2.4, 1.0], elegun: [1.5, 3.1, 1.32], general: [1.48, 6.5, 1.05] },
-  joseon: { elephant: [1.42, 6.5, 1.05], elegun: [1.3, 2.4, 1.32], general: [1.48, 6.5, 1.05] }, mughal: { elegun: [1.3, 5.5, 1.05], elite: [1.38, 6.5, 1.05] }, mataram: { elegun: [1.25, 2.4, 1.32] }, portu: { elephant: [1.56, 3.1, 1.07], elegun: [1.25, 2.4, 1.32], general: [1.48, 6.5, 1.05] } }; // ขนาด ช่วงก้าว เวลาท่าโจมตี
+  joseon: { elephant: [1.42, 6.5, 1.05], elegun: [1.3, 2.4, 1.32], general: [1.48, 6.5, 1.05] }, mughal: { elegun: [1.3, 5.5, 1.05], elite: [1.38, 6.5, 1.05] }, mataram: { elegun: [1.25, 2.4, 1.32] }, portu: { elephant: [1.56, 3.1, 1.07], elegun: [1.25, 2.4, 1.32], general: [1.48, 6.5, 1.05] },
+  makas: { elephant: [1.56, 3.1, 1.07], elegun: [1.25, 2.4, 1.32], general: [1.48, 6.5, 1.05] }, vijaya: { elegun: [1.18, 3.0, .95] }, otto: { elephant: [1.38, 6.5, 1.05], elegun: [1.25, 2.4, 1.32], general: [1.48, 6.5, 1.05] }, spain: { elephant: [1.36, 6.5, 1.05], elegun: [1.25, 2.4, 1.32], general: [1.48, 6.5, 1.05] },
+  songhai: { elite: [1.36, 6.5, 1.05], elephant: [1.3, 6.0, 1.05], elegun: [1.3, 5.5, .95], general: [1.48, 6.5, 1.05] }, mamluk: { elephant: [1.38, 6.5, 1.05], elegun: [1.5, 3.1, 1.32], general: [1.48, 6.5, 1.05] } }; // ขนาด ช่วงก้าว เวลาท่าโจมตี
 const sclOf = (f, t) => OVR[f]?.[t]?.[0] || SCL[t] || 1.5, armOf = e => S.su[e.team][e.type].arm, rides = t => FAC[S.teams[t].fac].ride;
 const SKILL = new Proxy(SKILL0, { get: (o, k) => k === 'ram' && S?.teams && rides(me) ? { ...o.ram, name: 'ทลายค่าย', desc: 'แม่ทัพกับหน่วยหนักรอบตัวพังกำแพงและอาคารแรงขึ้น 2.5 เท่าชั่วคราว' } : o[k] });
 const mv = (i, t) => rides(t) ? [{ n: 'พุ่งชน', d: 'ชนะหลบ' }, { n: 'ฟันของ้าว', d: 'ชนะพุ่งชน' }, MOVES[2]][i] : MOVES[i], duelN = () => S.duel.p.some(rides) ? 'ประลองแม่ทัพ' : 'ทำยุทธหัตถี';
@@ -71,7 +75,8 @@ const SCL = { horse: 1.3, elephant: 1.18, general: 1.24, elegun: 1.18, warboat: 
 const atkDur = (f, t) => OVR[f]?.[t]?.[2] || (t === 'elite' ? (stat(f, 'elite').proj ? 1.32 : 1.07) : ADUR[t] || 1.07);
 function setBatches(facs, caps) { walls.reset(facs, tint); for (const k in batches) scene.remove(batches[k].mesh), batches[k].g.dispose(), batches[k].mesh.material.dispose(); batches = {}; facs.forEach((f, i) => { const s = SPEC(f); for (const t in s) if (!caps || caps[i + t]) batches[i + t] = mkBatch(s[t][0], s[t][1], caps?.[i + t] || ({ general: 4, elephant: 24, elegun: 24, warboat: 48, gunboat: 24, cannon: 34, cart: 20, horse: 60 })[t] || 130, scene); }); }
 const tint = f => new THREE.Color(FAC[f].color);
-const ICZ = { ming: { elephant: [2.6, 2.2], elegun: [2.2, 1.8] }, japan: { elephant: [2.6, 2.2], elegun: [1.95, .9] }, joseon: { elephant: [2.4, 1.7], elegun: [2.0, 1.8] }, mughal: { elegun: [2.8, 2.0], elite: [2.4, 1.7] }, mataram: { elegun: [1.7, 1.6] }, portu: { elephant: [2.2, 1.1], elegun: [1.7, 1.6] } }; // กรอบภาพไอคอน
+const ICZ = { ming: { elephant: [2.6, 2.2], elegun: [2.2, 1.8] }, japan: { elephant: [2.6, 2.2], elegun: [1.95, .9] }, joseon: { elephant: [2.4, 1.7], elegun: [2.0, 1.8] }, mughal: { elegun: [2.8, 2.0], elite: [2.4, 1.7] }, mataram: { elegun: [1.7, 1.6] }, portu: { elephant: [2.2, 1.1], elegun: [1.7, 1.6] },
+  makas: { elephant: [2.1, 1.0], elegun: [1.9, 1.3] }, otto: { elephant: [2.5, 1.7], elegun: [1.9, 1.5], cannon: [2.0, 2.2] }, spain: { elephant: [2.4, 1.7], elegun: [1.9, 1.5] }, songhai: { elite: [2.5, 1.7], elephant: [2.1, 1.9], elegun: [3.1, 1.9] }, mamluk: { elephant: [2.5, 1.7], elegun: [1.95, .9] } }; // กรอบภาพไอคอน
 const icd = {}; let icq = Promise.resolve();
 const LV = { low: 0, mid: 1, high: 2 }[qn] ?? 1, dressed = f => icq = icq.catch(() => 0).then(async () => { if (icd[f]) return; if (FAC[f].pk) { await loadModels('m_common'); await loadModels(FAC[f].pk); } if (ARMY.has(f)) await loadSoldiers(f, LV); makeIcons([f]); icd[f] = 1; }); // โหลดชุดของอาณาจักรครั้งแรกที่ใช้
 function makeIcons(F, hqOnly) { // ถ่ายภาพโมเดลจริงมาทำไอคอนปุ่ม

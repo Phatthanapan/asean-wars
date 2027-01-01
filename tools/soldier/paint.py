@@ -77,7 +77,7 @@ def color(mat, P, N, ao, uv0, p, man):
         k = man.get('skin', 'young_asian_male')
         if k not in SK: SK[k] = np.asarray(Image.open(f'{SKINS}/skin_{k}.jpg').convert('RGB'), float)/255
         T = SK[k]; s = T.shape[0]; q = np.stack([(1-uv0[:, 1])*s-.5, uv0[:, 0]*s-.5], 1); i = np.clip(np.floor(q).astype(int), 0, s-2); t = np.clip(q-i, 0, 1); c = sum(T[i[:, 0]+d, i[:, 1]+e]*((t[:, 0] if d else 1-t[:, 0])*(t[:, 1] if e else 1-t[:, 1]))[:, None] for d in (0, 1) for e in (0, 1))
-        m = c.mean(0); c = np.clip(m+(c-m)*1.18, 0, 1)*(C(.78, .655, .565) if 'caucasian' not in k else C(.86, .74, .66)); c = c*(.90+.14*n2+.08*(n3-.5))[:, None]; c = mix(c, c*C(1.07, .90, .86), .5*sm(.5, .8, n1)); c = c*(.74+.26*sm(.25, .9, ao))[:, None]*man.get('dark', 1); foot = sm(.34, .03, y); c = mix(c, C(.33, .25, .18)*(.7+.5*n2)[:, None], foot*.55*sm(.3, .6, n2)); r = .58+.10*n2+.15*foot
+        m = c.mean(0); c = np.clip(m+(c-m)*1.18, 0, 1)*C(*(man.get('tone') or ((.78, .655, .565) if 'caucasian' not in k else (.86, .74, .66)))); c = c*(.90+.14*n2+.08*(n3-.5))[:, None]; c = mix(c, c*C(1.07, .90, .86), .5*sm(.5, .8, n1)); c = c*(.74+.26*sm(.25, .9, ao))[:, None]*man.get('dark', 1); foot = sm(.34, .03, y); c = mix(c, C(.33, .25, .18)*(.7+.5*n2)[:, None], foot*.55*sm(.3, .6, n2)); r = .58+.10*n2+.15*foot
         ln = 0*x; br = 0*x   # คิ้วและขอบตา (สูตรเดียวกับวีรบุรุษ)
         for e, R in man.get('eyes', []):
             s = np.sign(e[0]); dx, dy = (x-e[0])*s, y-e[1]; d = np.sqrt((P-e)**2@np.ones(3)); f = z > e[2]-.01; by = .0235+.0065*np.sin(np.clip((dx+.020)/.046, 0, 1)*2.3)-.004*sm(.016, .030, dx); w = .0058*sm(.009, .0155, np.abs(x))*sm(-.026, -.016, dx)*(1-.75*sm(.008, .032, dx))+.0004; br = np.maximum(br, sm(w, w*.35, np.abs(dy-by))*f*(np.abs(dx) < .034)); up = dy > -.001+.05*np.abs(dx); ln = np.maximum(ln, sm(R*1.22, R*1.06, d)*np.where(up, .9, .35)*f)
@@ -86,6 +86,8 @@ def color(mat, P, N, ao, uv0, p, man):
             ht = .5*(sm(.47, .49, y)*sm(1.02, 1.0, y)*(np.abs(x) < .30)); a2 = np.arctan2(z, np.abs(x)-.095); pt = np.maximum(sm(.10, .04, np.abs(((y/.062) % 1)-.5)), sm(.30, .18, np.abs(np.sin(a2*4))*.6+np.abs(np.cos(y*math.pi/.062))*.5)); k2 = ht*2*(.42+.58*pt)
             if man['tat'] == 2: k2 = np.maximum(k2, sm(.34, .24, np.abs(np.sin(y*math.pi/.055))*.5+np.abs(np.sin(x*math.pi/.050))*.5)*sm(1.14, 1.17, y)*sm(1.42, 1.38, y)*(np.abs(x) < .46)*.85)
             c = mix(c, C(.075, .095, .12)*np.ones_like(c), k2*.80)
+        if 'african' in k: L = c.max(1); c = c*np.minimum(1, 1.45*np.median(L)/np.maximum(L, 1e-4))[:, None]   # ฝ่ามือไม่ให้สว่างโดด
+        if man.get('hose'): l_ = sm(.085, .10, y)*sm(.62, .60, y)*(np.abs(x) < .32); c = mix(c, cloth(man['hose']), l_); r = np.where(l_ > .5, .85, r)   # ถุงน่อง
         if man.get('arm'): # อาสาญี่ปุ่น: สนับแข้ง รองเท้าสาน ปลอกแขน
             leg = sm(.105, .112, y)*sm(.47, .46, y)*(np.abs(x) < .32); sp = cloth((.13, .15, .21)); tie = np.abs(((y-.15)/.075) % 1-.5) < .07; sp = mix(sp, C(.40, .33, .22)*np.ones_like(sp), tie*.8); c = mix(c, sp, leg); ft = sm(.108, .10, y)*(np.abs(x) < .35); st = C(.44, .36, .23)*(.6+.6*n3)[:, None]; c = mix(c, st, ft*(np.abs(np.sin((z+y*.8)*math.pi/.034)) > .55)); W = sm(.34, .35, np.abs(x))*sm(1.25, 1.2, y)*sm(.497, .487, np.abs(x)); kt = cloth((.12, .14, .20)); pl = np.abs(np.sin(np.abs(x)*math.pi/.022)) > .5; c = mix(c, mix(kt, C(.17, .16, .16)*np.ones_like(kt), pl*.9), W); r = np.where((leg+W) > .5, .8, r)
         return c, r

@@ -1,6 +1,7 @@
 // ทหารแบบละเอียด: ร่างกายจริง ผ้ามีรอยยับ เท็กซ์เจอร์ต่อแบบ และโมเดล 3 ระดับตามระยะกล้อง สร้างด้วย tools/soldier
 import * as THREE from 'three';
 import { CLOUD } from './world.js';
+import { FAC } from './data.js';
 import { FR, SAFE, shared, UnitBatch, loadModels, poseOf } from './units3d.js';
 const SOL = {}, PK = {}, TX = {}; let Q = 2, CAM = null;
 export const setSoldierCam = c => CAM = c, soldier = n => SOL[n];
@@ -9,9 +10,9 @@ const pic = (f, srgb) => TX[f] ??= new THREE.TextureLoader().loadAsync(`assets/$
 // lv: 0 ประหยัด 1 กลาง 2 สูง โหลดไม่ได้ก็ยังเล่นได้ เกมใช้โมเดลเดิมแทน
 export function loadSoldiers(pk, lv = 1) {
   Q = lv; return PK[pk] ??= (async () => {
-    const [[M, B], hi] = await Promise.all([grab('s_' + pk), lv > 1 ? grab('s_' + pk + '_hi').catch(() => null) : null]), s = lv ? '' : 's', N = Object.keys(M);
+    const [[M, B], hi] = await Promise.all([grab('s_' + pk), lv > 1 ? grab('s_' + pk + '_hi').catch(() => null) : null]), s = lv ? '' : 's', N = Object.keys(M).filter(n => !M[n].of);
     const T = await Promise.all(N.map(n => Promise.all([pic(`${n}_c${s}`, 1), pic(`${n}_n${lv > 1 ? '' : 's'}`)])));
-    N.forEach((n, i) => { const m = M[n], L = m.lods.map(o => o && geo(o, B)); if (hi) L[0] = geo(hi[0][n], hi[1]); SOL[n] = { m, B, nb: m.nb, tex: m.sets ? null : bones(m, B), L, c: T[i][0], n: T[i][1] }; }); return true;
+    N.forEach((n, i) => { const m = M[n], L = m.lods.map(o => o && geo(o, B)); if (hi) L[0] = geo(hi[0][n], hi[1]); SOL[n] = { m, B, nb: m.nb, tex: m.sets ? null : bones(m, B), L, c: T[i][0], n: T[i][1] }; }); for (const n in M) if (M[n].of) { const s = SOL[M[n].of]; SOL[n] = { m: M[n], B, nb: M[n].nb, tex: null, L: s.L, c: s.c, n: s.n }; } return true;
   })().catch(e => { console.warn('soldiers', pk, e); delete PK[pk]; return false; });
 }
 function geo(o, B) {
@@ -73,22 +74,34 @@ export class SoldierBatch {
 }
 
 // อาณาจักรที่มีทหารแบบละเอียด ไฟล์ s_<อาณาจักร>.json โหลดเมื่อเลือกใช้ ชื่อทหาร <อาณาจักร>_sword _spear _bow _gun _elite (อยุธยาใช้ ay_)
-export const ARMY = new Set(['hongsa', 'lovek', 'lanxang', 'lanna', 'viet', 'aceh', 'ming', 'japan', 'joseon', 'mughal', 'mataram', 'portu']), sname = (f, u) => (f === 'ayut' ? 'ay' : f) + '_' + u;
+export const ARMY = new Set(['hongsa', 'lovek', 'lanxang', 'lanna', 'viet', 'aceh', 'ming', 'japan', 'joseon', 'mughal', 'mataram', 'portu', 'arakan', 'makas', 'vijaya', 'otto', 'spain', 'songhai', 'mamluk']), sname = (f, u) => (f === 'ayut' ? 'ay' : f) + '_' + u;
 // คนบนหลังช้าง [คน, ท่านั่ง, กระดูกช้าง, ตำแหน่งสะโพก, ขนาด]  _ewar กับ _elord เป็นของแต่ละอาณาจักร ควาญกับพลสัญญาณใช้ร่วมกัน
 const AR = f => f === 'mughal' ? ['ea_mughal'] : [], SIG = ['ay_ecrew', 'feather', 'body', [0, 2.98, -.30], 1.1], MAHOUT = ['ay_emahout', 'rump', 'body', [0, 2.90, -1.24], 1.1], CREW = {
   elephant: f => [['ele_b', ...AR(f)], 'elephant', [[sname(f, 'ewar'), 'neck', 'rider', [0, 2.93, .80], 1.14], SIG, MAHOUT]],
   general: f => [['ele_b', 'gp_ay', ...AR(f)], 'elephant', [[sname(f, 'elord'), 'neck', 'rider', [0, 2.93, .80], 1.2], [...SIG.slice(0, 3), [0, 2.98, -.45], 1.1], MAHOUT]],
   elegun: () => [['eleg_b'], 'elegun', [['ay_emahout', 'neck', 'rider', [0, 2.93, .82], 1.1], ['ay_ecrew', 'gun', 'gnr', [-.17, 2.98, -.58], 1.1]]],
 };
+// คนขี่ม้าและพลปืนใหญ่ของอาณาจักรที่มีชุดคนขี่ <อาณาจักร>_rhorse _rheavy _rlord และพลปืน _ccrew
+const HS = [0, 1.44, -.04], onh = (f, n, ...x) => [['horse_b', ...x], 'horse', [[`${f}_${n}`, 'h', 'rider', HS, 1.1]]], gun2 = (f, part, x = .88, z = -.75) => [[part], 'cannon', [[f + '_ccrew', 'match', null, [-x, .95, z], 1.2], [f + '_ccrew', 'cover', null, [x, .95, z - .3], 1.2]]];
+const onele = (f, n, k, ...x) => { const c = CREW[n](f); return [[...(k ? c[0] : ['ele_b']), ...x], c[1], c[2]]; }, RIDE = f => ({ horse: () => onh(f, 'rhorse'), cannon: () => gun2(f, 'cb_' + f) });
+const CREWF = {
+  arakan: { ...RIDE('arakan'), general: f => onele(f, 'general', 0, 'gp_arakan') }, makas: { ...RIDE('makas'), general: f => onh(f, 'rlord', 'hg_makas'), elegun: f => gun2(f, 'makas_lgun', .62, -.95) },
+  vijaya: { ...RIDE('vijaya'), elephant: f => onele(f, 'elephant', 0, 'eb_vijaya'), general: f => onele(f, 'general', 0, 'gp_vijaya', 'eb_vijaya'),
+    elegun: f => [['ele_b', 'hd_vijaya'], 'elephant', [['ay_emahout', 'neck', 'rider', [0, 2.93, .82], 1.1], [f + '_rbow', 'h', 'body', [-.24, 3.06, -.10], 1.05], [f + '_rbow', 'h', 'body', [.26, 3.06, -.45], 1.05], [f + '_rbow', 'h', 'body', [-.20, 3.06, -.85], 1.05]]] },
+  otto: { ...RIDE('otto'), elephant: f => onh(f, 'rheavy', 'hb_otto'), general: f => onh(f, 'rlord', 'hg_otto'), cannon: f => gun2(f, 'cb_otto', 1.15, -.95), elegun: f => gun2(f, 'otto_lgun', .78) },
+  spain: { ...RIDE('spain'), elephant: f => onh(f, 'rheavy'), general: f => onh(f, 'rlord', 'hg_spain'), elegun: f => gun2(f, 'spain_lgun', .78) },
+  songhai: { ...RIDE('songhai'), elite: f => onh(f, 'relite', 'hb_songhai'), general: f => onh(f, 'rlord', 'hg_songhai'), elegun: f => [['songhai_camel'], 'horse', [[f + '_rcamel', 'h', 'rider', [0, 2.17, -.16], 1.1]]] },
+  mamluk: { ...RIDE('mamluk'), elephant: f => onh(f, 'rheavy', 'hb_mamluk'), general: f => onh(f, 'rlord', 'hg_mamluk') },
+}, crewOf = (f, u) => { const F = CREWF[f]; return F ? F[u] || (FAC[f].ride ? null : CREW[u]) : CREW[u]; };
 let crewOk = false; const cut = n => { const i = n.lastIndexOf('_'), f = n.slice(0, i); return [f === 'ay' ? 'ayut' : f, n.slice(i + 1)]; };
-export const crew = n => { if (!crewOk || SOL[n]) return false; const [f, u] = cut(n); return (f === 'ayut' || ARMY.has(f)) && !!CREW[u] && CREW[u](f)[2].every(m => SOL[m[0]]); };
+export const crew = n => { if (!crewOk || SOL[n]) return false; const [f, u] = cut(n); const C = (f === 'ayut' || ARMY.has(f)) && crewOf(f, u); return !!C && C(f)[2].every(m => SOL[m[0]]); };
 export const loadCrew = lv => Promise.all([loadModels('m_common'), loadModels('m_ayr'), loadSoldiers('ayr', lv)]).then(r => crewOk = r[2], e => { console.warn('crew', e); return false; });
 export class CrewBatch {
   constructor(name, cap, scene, shadow = true) {
-    const [f, u] = cut(name), [parts, kind, men] = CREW[u](f), P = poseOf(parts[0], kind), g = this.mesh = new THREE.Group(); scene.add(g); this.b = [new UnitBatch(parts, kind, cap, g, shadow), ...men.map(([n, set, bone, at, k]) => {
-      const o = SOL[n], h = o.m.hip, j = P.i(bone), L = new THREE.Matrix4().makeScale(k, k, k).setPosition(at[0] - h[0] * k, at[1] - h[1] * k, at[2] - h[2] * k), M = new THREE.Matrix4(), d = P.d;
+    const [f, u] = cut(name), [parts, kind, men] = crewOf(f, u)(f), P = poseOf(parts[0], kind), g = this.mesh = new THREE.Group(); scene.add(g); this.b = [new UnitBatch(parts, kind, cap, g, shadow), ...men.map(([n, set, bone, at, k]) => {
+      const o = SOL[n], h = o.m.hip, j = bone && P.i(bone), L = new THREE.Matrix4().makeScale(k, k, k).setPosition(at[0] - h[0] * k, bone ? at[1] - h[1] * k : 0, at[2] - h[2] * k), M = new THREE.Matrix4(), d = P.d;
       const seat = r => { const o = (r * P.nb + j) * 12; return M.set(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], d[o + 6], d[o + 7], d[o + 8], d[o + 9], d[o + 10], d[o + 11], 0, 0, 0, 1).multiply(L); };
-      return new SoldierBatch(n, cap, g, shadow, bones(o.m, o.B, o.m.sets[set], seat));
+      return new SoldierBatch(n, cap, g, shadow, bones(o.m, o.B, o.m.sets[set], bone ? seat : () => L)); // ไม่มีกระดูก = ยืนบนพื้นเอง
     })]; g.material = { dispose: () => this.b.forEach(b => b.mesh.material.dispose()) }; this.g = { dispose: () => this.b.forEach(b => b.g.dispose()) };
   }
   begin() { for (const b of this.b) b.begin(); }
