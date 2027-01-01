@@ -14,7 +14,7 @@ def main(src, dst, pk):
     def put(b, a):
         while len(b) % 4: b.append(0)
         o = len(b); b.extend(a.tobytes()); return o
-    for n, k in RIDE.items() if pk == 'ayr' else [(f'{pk}_{u}', KINDS.get(f'{pk}_{u}', k)) for u, k in KIND.items()]+([(f'{pk}_{u}', dict(neck=('war', 'neck'))) for u in ('ewar', 'elord')] if pk != 'ay' else []):
+    for n, k in RIDE.items() if pk == 'ayr' else [(f'{pk}_{u}', KINDS.get(f'{pk}_{u}', k)) for u, k in KIND.items()]+([(f'{pk}_{u}', dict(neck=('war', 'neck'))) for u in ('ewar', 'elord')] if pk != 'ay' else [])+[(n, k) for n, k in KINDS.items() if n.rsplit('_', 1)[0] == pk and n.rsplit('_', 1)[1] not in KIND]:
         p = f'{src}/{n}.pkl'
         if not os.path.exists(p): print('ไม่มี', n); continue
         d = pickle.load(open(p, 'rb')); ride = isinstance(k, dict); A = np.concatenate([anim.bake_ride(d['J'], x) for x in k.values()]) if ride else anim.bake(d['J'], k, d['string']); q = A.copy(); q[..., :4] *= 32767; q[..., 4:7] *= 8192; q[..., 7] *= 8192; ML[n] = dict(nb=len(BN), anim=put(lo, np.clip(np.round(q), -32767, 32767).astype(np.int16)), clips=len(A), lods=[None, None, None]); MH_[n] = {}

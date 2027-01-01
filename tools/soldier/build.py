@@ -12,6 +12,11 @@ def covered(v, f, outer, back=.015, far=.07):
     '''จุดไหนมีผ้าชั้นนอกทับอยู่ ดูโดยยิงเส้นออกตามแนวผิว (ใบหน้าและคอไม่มีผ้าทับ จึงไม่ถูกซ่อน)'''
     from mathutils.bvhtree import BVHTree; N = nrm(v, f); c = np.zeros(len(v), bool)
     for g in outer: t = BVHTree.FromPolygons(g['v'].tolist(), g['f'].tolist()); c |= np.array([t.ray_cast(a, b, back+far)[0] is not None for a, b in zip((v-N*back).tolist(), N.tolist())])
+    for g in outer:   # ซอกรักแร้: แนวผิวชี้ออกช่องแขน เส้นยิงจึงพลาดผ้า ใช้ระยะถึงกลางผืนผ้าแทน
+        if g.get('name') != 'shirt': continue
+        e = np.sort(np.concatenate([g['f'][:, [0, 1]], g['f'][:, [1, 2]], g['f'][:, [2, 0]]]), 1); q, k = np.unique(e, axis=0, return_counts=True); rim = np.unique(q[k == 1])
+        if len(rim) < 3: continue
+        d, j = cKDTree(g['v']).query(v); dr = cKDTree(g['v'][rim]).query(v)[0]; c |= (d < .05) & (dr > d+.028)
     return c, N
 def spread(x, f, n, op):
     e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); e = np.r_[e, e[:, ::-1]]
@@ -19,17 +24,24 @@ def spread(x, f, n, op):
     return x
 def tuck(v, f, outer, d):
     '''ดันชั้นในที่ถูกทับให้จมลง ไม่ให้ทะลุผ้าชั้นนอกตอนขยับ'''
-    c, N = covered(v, f, outer); return v-N*(d*spread(c.astype(float), f, 1, 'minimum'))[:, None], c
+    c, N = covered(v, f, outer); k = spread(c.astype(float), f, 1, 'minimum'); return v-N*(d*k+d*2.0*spread(k, f, 1, 'minimum'))[:, None], c
 def build(n, out):
     t = time.time(); bl.reset(); c_ = f'{out}/{n}.man'   # REUSE=1 ข้ามการจำลองผ้า ใช้ตอนแก้สีอย่างเดียว
     if os.environ.get('REUSE') and os.path.exists(c_): m = pickle.load(open(c_, 'rb'))
     else:
-        q = men.MEN[n](); m = types.SimpleNamespace(b=q.b, parts=q.parts, armoured=getattr(q, 'armoured', 0), skin=getattr(q, 'skin', 'young_asian_male'), string=getattr(q, 'string', None)); pickle.dump(m, open(c_, 'wb'))
-    b = m.b; bv, bf, W = b['v'], b['f'], b['W']; man = dict(arm=getattr(m, 'armoured', 0), skin=getattr(m, 'skin', 'young_asian_male'))
-    P_ = {p['name']: p for p in m.parts}; sh, jo, do = (P_.get(k) for k in ('shirt', 'jong', 'dou'))
+        q = men.MEN[n](); m = types.SimpleNamespace(b=q.b, parts=q.parts, armoured=getattr(q, 'armoured', 0), skin=getattr(q, 'skin', 'young_asian_male'), string=getattr(q, 'string', None), tat=getattr(q, 'tat', 0), dark=getattr(q, 'dark', 1)); pickle.dump(m, open(c_, 'wb'))
+    b = m.b; bv, bf, W = b['v'], b['f'], b['W']; man = dict(eyes=[(np.array(c, float), float(r)) for c, r in b['eyes'].values()], dark=getattr(m, 'dark', 1), tat=getattr(m, 'tat', 0), arm=getattr(m, 'armoured', 0), skin=getattr(m, 'skin', 'young_asian_male'))
+    P_ = {p['name']: p for p in m.parts}; sh, jo, do, sk = (P_.get(k) for k in ('shirt', 'jong', 'dou', 'skirt'))
     if sh and do: sh['v'] = tuck(sh['v'], sh['f'], [do], .006)[0]
-    if sh: jo['v'] = tuck(jo['v'], jo['f'], [sh], .010)[0]
-    bv, c = tuck(bv, bf, [p for p in (sh, jo) if p], .010); h = spread(c.astype(float), bf, 2, 'minimum') > .5; cu = b['uv'].mean(1); mouth = ((cu[:, 0] > .75) & (cu[:, 1] < .145)) | ((cu[:, 0] < .16) & (cu[:, 1] > .54) & (cu[:, 1] < .64)); k = ~h[bf].all(1) & ~mouth; u = np.unique(bf[k]); mp = np.full(len(bv), -1); mp[u] = np.arange(len(u)); hd = W[u][:, BI['head']]; hn = W[u][:, [BI['haR'], BI['haL']]].sum(1)
+    if sh and sk: sh['v'] = tuck(sh['v'], sh['f'], [sk], .008)[0]
+    for g in (sh, sk):   # ผ้านุ่งใต้เสื้อคลุม: ส่วนที่ลึกเกินชายลงไปไม่มีวันเห็น ตัดทิ้งไม่ให้ทะลุตอนเดิน
+        if not g: continue
+        jo['v'], c = tuck(jo['v'], jo['f'], [g], .010)
+        if g.get('hem'): k = ~((c & (jo['v'][:, 1] > g['hem']+.055))[jo['f']].all(1)); jo['f'], jo['uv'] = jo['f'][k], jo['uv'][k]
+    HD = [p for p in m.parts if p['name'] in ('hat', 'turban', 'hatgold', 'hatband', 'helm', 'crown')]; AR = [p for p in m.parts if p['name'].startswith('ring')]
+    if HD and 'hair' in P_: P_['hair']['v'] = tuck(P_['hair']['v'], P_['hair']['f'], HD, .008)[0]
+    if HD+AR: bv = tuck(bv, bf, HD+AR, .007)[0]
+    bv, c = tuck(bv, bf, [p for p in (sh, jo, sk, *(P_.get('boot'+k) for k in 'RL')) if p], .010); h = spread(c.astype(float), bf, 2, 'minimum') > .5; cu = b['uv'].mean(1); mouth = ((cu[:, 0] > .75) & (cu[:, 1] < .145)) | ((cu[:, 0] < .16) & (cu[:, 1] > .54) & (cu[:, 1] < .64)); k = ~h[bf].all(1) & ~mouth; u = np.unique(bf[k]); mp = np.full(len(bv), -1); mp[u] = np.arange(len(u)); hd = W[u][:, BI['head']]; hn = W[u][:, [BI['haR'], BI['haL']]].sum(1)
     parts = [dict(name='body', v=bv[u], f=mp[bf[k]], uv=b['uv'][k], W=W[u], mat='skin', imp=1., lod=(2700, 820, 300), keep=np.clip(hd*(bv[u][:, 2] > .04)+.2*hn, 0, 1))]+m.parts
     for o in list(bl.bpy.data.objects): bl.bpy.data.objects.remove(o)
     # คลี่ทุกชิ้นลงแผ่นเดียว ให้เนื้อที่ตามขนาดจริงคูณความสำคัญ
@@ -63,7 +75,7 @@ def build(n, out):
             if not p['lod'][lv]: continue
             d = bl.decimate(p['v'], p['f'], p['uv'], p['lod'][lv], p.get('keep')); n_ = nrm(*d[:2])
             if p['mat'] not in ('steel',): j = cKDTree(p['v']).query(d[0])[1]; n_ = unit(nrm(p['v'], p['f'])[j]*.5+n_*.5) if lv else n_
-            WW = transfer(p['v'], p['W'], d[0]); mt = paint.ATT.get(p['mat'], (0, 0, 0)); fl = d[1]; uu = d[2]
+            WW = transfer(p['v'], p['W'], d[0]); mt = p.get('att') or paint.ATT.get(p['mat'], (0, 0, 0)); fl = d[1]; uu = d[2]
             if p.get('two') : fl = np.concatenate([fl, fl[:, ::-1]]); uu = np.concatenate([uu, uu[:, ::-1]])
             # แตกจุดตามตะเข็บ UV
             c = np.concatenate([fl.ravel()[:, None], np.round(uu.reshape(-1, 2)*65535)], 1).astype(np.int64)
