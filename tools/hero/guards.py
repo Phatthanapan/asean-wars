@@ -32,6 +32,9 @@ def g_gold():
 def g_yama():
     """ซามูไรติดตาม เกราะลงรักร้อยเชือกแดง หมวกไม่มีจันทร์เสี้ยว"""
     m = Hero(muscle=.72, weight=.48, age=.24, ideal=.6, H=1.68, face={'head/head-square': .2}); m.pal = dict(tunic='navy', hjong='black', lace='red', collar='red', legs=(.020, .022, .034)); m.jong(mat='hjong', bag=.028, hem=.018); m.shirt(sleeve=1.62, mat='tunic', neck=.082); m.parts[-1]['cuff'] = np.linalg.norm(m.J['faL']-m.J['uaL'])*1.62; m.sash(tail=False); m.armour(mat='lace'); m.parts[[p['name'] for p in m.parts].index('dou')]['row'] = .050; m.collar(R1=.140); m.kusazuri(); m.sode(); m.ring('fa', 'ha', .72, .060, 'fa', lift=.007, mat='black'); m.ring('sh', 'ft', .50, .100, 'sh', lift=.010, mat='black'); m.ring('sh', 'ft', .22, .012, 'sh', lift=.012); m.hair(); m.eyes(); m.kabuto(); m.parts = [p for p in m.parts if p['name'] not in ('crest',)]; katana(m); m.swap(tsuba='gold', hilt='tsuka'); scabbard(m, L=.72, r=.0165, c=(.215, .965, .07), d=(.06, -.30, -.95)); m.swap(saya='redlac'); return m
-GUARD = dict(g_nare=g_nare, g_suri=g_suri, g_bayi=g_bayi, g_gold=g_gold, g_yama=g_yama)
-KIND = dict(g_nare='sword', g_suri='spear', g_bayi='katana', g_gold='spear', g_yama='katana')   # ท่าทางจาก tools/soldier/anim.py
+def g_kayut():
+    """มหาดเล็กรักษาพระองค์ เสื้องาช้าง เกราะทอง หมวกทองยอดแหลม ดาบและโล่แดงทอง"""
+    m = Hero(muscle=.78, weight=.46, age=.18, ideal=.8, H=1.73, face={'head/head-square': .2}); m.pal = dict(tunic='ivory', hjong='red', scale='gold', collar='red'); base(m, R1=.165); m.hair(); m.eyes(); helm(m, mat='gilt', spike=.16, nape='scale', tier=1); daab(m); shield(m); m.swap(rim='gold', boss='gold'); scabbard(m, L=.62, mat='redlac'); return m
+GUARD = dict(g_nare=g_nare, g_suri=g_suri, g_bayi=g_bayi, g_gold=g_gold, g_yama=g_yama, g_kayut=g_kayut)
+KIND = dict(g_nare='sword', g_suri='spear', g_bayi='katana', g_gold='spear', g_yama='katana', g_kayut='sword')   # ท่าทางจาก tools/soldier/anim.py
 heroes.HERO.update(GUARD)

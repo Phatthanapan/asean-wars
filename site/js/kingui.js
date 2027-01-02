@@ -1,11 +1,11 @@
 // หน้าราชสำนักของโหมดพิชิตแผนที่โลก: ตั้งพระนามกษัตริย์ เลือกว่าจะนำทัพเองไหม และดูยศแม่ทัพทุกคน กติกาอยู่ใน king.js หน้าตาอยู่ใน king.css
-import { FAC, RANK, XP } from './data.js'; import * as Camp from './camp.js'; import { cleanName, kingOf, kingFull, kingLv, kingRest, NAMEMAX } from './king.js';
+import { FAC, RANK, XP } from './data.js'; import * as Camp from './camp.js'; import { cleanName, kingOf, kingFull, kingLv, kingRest, NAMEMAX } from './king.js'; import { kingLook } from './hero3d.js';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, btn = (c, t, f) => { const b = el('button', c, t); b.onclick = f; return b; };
 export function kingUI({ icons, dressed, sfx, save }) { // save(st) เก็บเซฟ
   const M = el('div', 'modal'); M.id = 'king'; M.hidden = true; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true'); M.setAttribute('aria-label', 'ราชสำนัก'); document.body.append(M);
   return { open(st, { first, done } = {}) {
     const K = kingOf(st), f = st.facs[0], own = Camp.count(st), lv = kingLv(own), rest = kingRest(st), S = el('div', 'sheet'), im = el('img', 'kgp'), F = el('form', 'kgf'), I = el('input'), P = el('p', 'kgs'), nm = el('h3'); let go = K.go !== 0;
-    im.alt = ''; const face = () => { const s = icons[f + 'general'] || icons[f + 'hq']; if (s) im.src = s; }; face(); if (!icons[f + 'general']) dressed(f).then(face).catch(() => 0);
+    const kl = kingLook(f); im.alt = ''; if (kl) { im.src = `assets/hp_${kl}.webp`; im.classList.add('pt'); } else { const face = () => { const s = icons[f + 'general'] || icons[f + 'hq']; if (s) im.src = s; }; face(); if (!icons[f + 'general']) dressed(f).then(face).catch(() => 0); }
     I.type = 'text'; I.id = 'kgn'; I.value = K.n || ''; I.placeholder = 'พิมพ์ชื่อที่ต้องการ'; I.autocomplete = 'off'; I.spellcheck = false; I.maxLength = 80; I.enterKeyHint = 'done'; const lb = el('label', '', 'พระนามกษัตริย์'); lb.htmlFor = 'kgn'; const hint = el('small', '', `ไทยหรืออังกฤษก็ได้ ไม่เกิน ${NAMEMAX} ตัวอักษร เปลี่ยนทีหลังได้`);
     const show = () => { nm.textContent = kingFull({ ...st, king: { ...K, n: cleanName(I.value) } }); }; I.oninput = show; show();
     const end = ok => { if (ok) { K.n = cleanName(I.value); K.go = go ? 1 : 0; } save(st); M.hidden = true; M.replaceChildren(); done?.(); };
