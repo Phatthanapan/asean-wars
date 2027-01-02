@@ -9,6 +9,8 @@ export const LOOK = {
   kayut: { at: [0, 2.83, .74], k: 1.18, men: [AIDE, REAR] },
   yama: { at: [0, 1.50, -.02], k: 1.0 },
 };
+for (const f of 'hongsa lovek lanxang lanna viet aceh mughal mataram arakan vijaya'.split(' ')) LOOK['k' + f] = { at: [0, 2.83, .74], k: 1.18, men: [AIDE, REAR] };
+for (const f of 'ming japan joseon portu makas otto spain songhai mamluk'.split(' ')) LOOK['k' + f] = { at: [0, 1.50, -.02], k: 1.06 };
 // กษัตริย์ของโหมดพิชิตโลกที่มีโมเดลเฉพาะ ชื่อคือ k + อาณาจักร อาณาจักรที่ยังไม่มีใช้ช้างหรือม้าเดิมกับฉัตรจาก royal.js
 export const kingLook = f => LOOK['k' + f] ? 'k' + f : null;
 export const heroReady = h => !!soldier('h_' + h);

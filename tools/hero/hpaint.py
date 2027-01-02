@@ -23,6 +23,34 @@ def border(u, t, W=.085):
 def kanok(u, v, s=.05):
     """ลายกระหนกก้านขดแบบซ้ำ ใช้กับไม้แกะและทองสลัก"""
     x, y = wrap(u, s*2), v; sg = np.where(np.round(u/(s*2)) % 2 == 0, 1, -1); y = y*sg; r = np.hypot(x, y)+1e-6; th = np.arctan2(y, x); k = s*.145; sp = np.abs((r/k-th/(2*math.pi)*1.) % 1-.5)*k-k*.19; sp = np.where(r < s*.60, sp, 9); pet = np.abs((th*7/(2*math.pi)+r/s*1.3) % 1-.5)*(r*.9)-np.clip(s*.98-r, 0, 1)*.36; pet = np.where(r > s*.56, pet, 9); return np.minimum(sp, pet)
+def rosette(u, v, w, h):
+    """ดอกใหญ่เว้นห่าง สลับแถว"""
+    q = lambda x, y: np.minimum(flower(x, y, w*.30), np.maximum(np.abs(np.hypot(x, y)-w*.31)-.0013, -9)); return np.minimum(q(wrap(u, w), wrap(v, h)), q(wrap(u+w/2, w), wrap(v+h/2, h)))
+def pat(p, u, v, w, h):
+    """ลายผืนเสื้อ: พุ่มข้าวบิณฑ์ ดอกห่าง ช่องมะนาวใหญ่แบบตุรกี เมฆขด ทางเฉียงแบบชวา หรือเรียบ"""
+    k = p.get('pat')
+    if k == 'rose': return rosette(u, v, w*1.25, h*1.15)
+    if k == 'ogee': return np.minimum(diaper(u, v, w*1.75, h*1.9), flower(wrap(u, w*1.75), wrap(v, h*1.9), w*.20))
+    if k == 'cloud': a, b = wrap(u+(np.round(v/h) % 2)*w*.6, w*1.2), wrap(v, h); return np.minimum.reduce([np.abs(np.hypot(a-w*o, (b-h*q)*1.2)-w*r)-.0014 for o, q, r in ((0, 0, .17), (.20, -.06, .11), (-.20, -.06, .11))]+[np.maximum(np.abs(b+h*.16)-.0014, np.abs(a)-w*.38)])
+    if k == 'parang': a, b = (u+v)*.7071, (u-v)*.7071; return np.minimum(np.abs(wrap(a, w*.62))-.0022, flower(wrap(a+w*.31, w*.62), wrap(b, w*.5), w*.17))
+    if k == 'plain': return 9.+0*u
+    return diaper(u, v, w, h)
+def medal(p, P):
+    """วงกลมลายมังกรกลางอก กลางหลัง และสองไหล่ แบบราชสำนักเอเชียตะวันออก"""
+    if not p.get('medal'): return 9.
+    x, y, z = P.T; J = p['J']; o = 9.+0*x; R = p['medal']
+    for cx, cy, a, b, k in ((0, p['my'], x, y, np.ones(len(x), bool)), (J['uaL'][0]+.035, J['uaL'][1]-.02, z, y, x > .13), (-J['uaL'][0]-.035, J['uaL'][1]-.02, -z, y, x < -.13)):
+        r_ = R if cx == 0 else R*.72; u, v = a if cx else a-cx, b-cy; r = np.hypot(u, v); th = np.arctan2(v, u); body = np.abs(r-r_*(.50+.14*np.sin(th*2.5+.6)))-r_*(.085+.02*np.cos(th*9)); claw = np.maximum(np.abs(wrap(th, math.pi/3.5))*r-.004, np.abs(r-r_*.72)-r_*.10); d = np.minimum.reduce([np.abs(r-r_)-.004, np.abs(r-r_*.90)-.0018, body, claw, flower(u, v, r_*.20)]); o = np.where(k & (r < r_*1.03), d, o)
+    return o
+def emblem(k, a, b, wheel):
+    """ตรากลางธง: กางเขน จันทร์เสี้ยวกับดาว ดวงอาทิตย์ ดอกไม้ หรือวงล้อเดิม"""
+    r = np.hypot(a, b); ring = np.abs(r-.205)-.006
+    if k == 'cross': q = lambda x, y: np.maximum(np.abs(x)-(.020+.16*np.abs(y)**1.15), np.abs(y)-.150); return np.minimum.reduce([ring, q(a, b), q(b, a)])
+    if k == 'moon': c = np.maximum(np.hypot(a+.015, b)-.145, -(np.hypot(a-.040, b)-.118)); t = np.arctan2(b, a-.065); s = np.hypot(a-.065, b)-.032*(1+.55*np.cos(t*5)); return np.minimum.reduce([ring, c, s])
+    if k == 'sun': return np.minimum(r-.125, ring)
+    if k == 'flower': t = np.arctan2(b, a); return np.minimum.reduce([ring, np.maximum(r-.155*np.abs(np.cos(t*2.5))**.45, .040-r), r-.030])
+    if k == 'cloud': return np.minimum.reduce([ring, np.abs(r-.165)-.004, np.abs(np.hypot(a-.045, b-.020)-.060)-.010, np.abs(np.hypot(a+.050, b+.015)-.055)-.010, np.hypot(a, b)-.022])
+    return wheel
 def um(p):
     """แปลง uv ต้นฉบับของชิ้นเป็นเมตร"""
     if 'us' not in p:
@@ -35,19 +63,21 @@ def limb(p, P):
 def motif(p, P, uv):
     """ระยะลาย (เมตร ติดลบ = ทอง) ของวัสดุลายต่างๆ"""
     m = p['mat']; x, y, z = P.T; u, v = (uv*um(p)).T
-    if m == 'tunic': arm, au, at, L, bu, bv = limb(p, P); cu = p['cuff']-at; o = np.where(arm, diaper(au*1.0, at, .066, .098), diaper(bu, bv, .068, .100)); bd = np.where(arm, border(au, cu, .070), border(bu, bv-p['hem'], .085)); k = np.where(arm, cu, bv-p['hem']); w = np.where(arm, .070, .085)*1.32; return np.where(k < w, bd, o)
+    if m == 'tunic': arm, au, at, L, bu, bv = limb(p, P); cu = p['cuff']-at; o = np.where(arm, pat(p, au*1.0, at, .066, .098), pat(p, bu, bv, .068, .100)); o = np.minimum(o, medal(p, P)); bd = np.where(arm, border(au, cu, .070), border(bu, bv-p['hem'], .085)); k = np.where(arm, cu, bv-p['hem']); w = np.where(arm, .070, .085)*1.32; return np.where(k < w, bd, o)
+    if m == 'cape':
+        w, h = p['w'], p['h']; e = np.minimum(np.minimum(u+w, w-u), h-v); return np.where(e < .115, border(np.where(h-v < np.minimum(u+w, w-u), u, v), e, .085), rosette(u, v, .15, .19))
     if m == 'hjong': a = np.arctan2(x-np.sign(x)*.10, z)*.10; k = y-p['hem']; f = sm(.075, .045, np.abs(x))*sm(p['hem']+.16, p['hem']+.20, y)*1.; return 9.*(f > .5)+np.where(k < .11, border(a, k, .083), diaper(a, y, .072, .105))
     if m == 'saddle':
         Z, hL = p['hemf']; h = np.interp(u, Z, hL); e = h-np.abs(v); z0, z1 = p['lim']; e2 = np.minimum(u-z0, z1-u); E = np.minimum(e, e2); al = np.where(e < e2, u, v); W = .17; return np.where(E < W*1.34, border(al, E, W), np.where(E < W*1.44, band(E, W*1.37, W*1.42), diaper(u+.5, v, .19, .27)))
     if m == 'cloth2': Z, hL = p['hemf']; e = np.interp(u, Z, hL)-np.abs(v); z0, z1 = p['lim']; e2 = np.minimum(u-z0, z1-u); E = np.minimum(e, e2); W = .075; return np.where(E < W*1.34, border(np.where(e < e2, u, v), E, W), diaper(u+.5, v, .095, .135))
     if m == 'headcloth':
         S, w = p['wf']; ww = np.interp(v, S, w); e = (ww-np.abs(u))*.86; e = np.minimum(e, np.minimum(v, S[-1]-v+.02)); W = .060; c = np.hypot(u, v-p.get('cy', .56)); ro = np.minimum.reduce([np.abs(c-.118)-.004, np.abs(c-.150)-.0025, lotus(np.arctan2(u, v-p.get('cy', .56))*.118, c-.122, .0371, .030)]); return np.where(e < W*1.35, border(v, e, W), np.where(c < .158, ro, diaper(u, v, .082, .115)))
-    if m == 'flag': w, h = p['w'], p['h']; e = np.minimum(np.minimum(v, h-v), u+.03); c = np.hypot(u-w*.30, v-h*.5); th = np.arctan2(v-h*.5, u-w*.30); ch = np.minimum.reduce([np.abs(c-.20)-.010, np.abs(c-.165)-.004, np.maximum(c-.155, np.abs(wrap(th, math.pi/6))*c-.012), c-.045, np.where(c > .2, lotus(th*.21, c-.21, .0550*2, .055), 9)]); return np.where(e < .085, border(u if 0 else np.where(np.minimum(v, h-v) < u, u, v), e, .062), ch)
+    if m == 'flag': w, h = p['w'], p['h']; e = np.minimum(np.minimum(v, h-v), u+.03); c = np.hypot(u-w*.30, v-h*.5); th = np.arctan2(v-h*.5, u-w*.30); ch = np.minimum.reduce([np.abs(c-.20)-.010, np.abs(c-.165)-.004, np.maximum(c-.155, np.abs(wrap(th, math.pi/6))*c-.012), c-.045, np.where(c > .2, lotus(th*.21, c-.21, .0550*2, .055), 9)]); ch = emblem(p.get('em'), u-w*(.5 if w < .6 else .30), v-h*.5, ch); return np.where(e < .085, border(u if 0 else np.where(np.minimum(v, h-v) < u, u, v), e, .062), ch)
     if m == 'gilt': t = v; return np.where(t < .03, band(t, .006, .020), np.minimum(kanok(u, t-.095, .052), band(t, .172, .180)))
     if m in ('goldflower',): c = p.get('R', .05); return np.full(len(P), 9.)
     return np.full(len(P), 9.)
-PAL = dict(red=(.42, .030, .035), maroon=(.25, .018, .030), green=(.030, .20, .115), blue=(.040, .085, .27), purple=(.25, .050, .25), white=(.82, .76, .66), black=(.045, .040, .045), navy=(.030, .050, .12), pink=(.70, .28, .36), gold=(.62, .40, .11), teal=(.03, .24, .25), ivory=(.74, .66, .52), sky=(.10, .26, .42), umber=(.20, .085, .030), honey=(.58, .34, .075), pearl=(.46, .42, .37), dgreen=(.018, .105, .062), cream=(.86, .80, .68), silk=(.90, .865, .79))
-LAI = ('cloth2', 'tunic', 'hjong', 'saddle', 'headcloth', 'flag', 'gilt')
+PAL = dict(red=(.42, .030, .035), maroon=(.25, .018, .030), green=(.030, .20, .115), blue=(.040, .085, .27), purple=(.25, .050, .25), white=(.82, .76, .66), black=(.045, .040, .045), navy=(.030, .050, .12), pink=(.70, .28, .36), gold=(.62, .40, .11), teal=(.03, .24, .25), ivory=(.74, .66, .52), sky=(.10, .26, .42), umber=(.20, .085, .030), honey=(.58, .34, .075), pearl=(.46, .42, .37), dgreen=(.018, .105, .062), cream=(.86, .80, .68), silk=(.90, .865, .79), imperial=(.80, .54, .085), rose=(.46, .060, .15))
+LAI = ('cape', 'cloth2', 'tunic', 'hjong', 'saddle', 'headcloth', 'flag', 'gilt')
 def height(p, P, uv):
     """ความสูงผิวที่พึ่งลาย (เมตร)"""
     m = p['mat']; x, y, z = P.T; u, v = (uv*um(p)).T
@@ -88,7 +118,7 @@ def color(p, P, N, ao, uv, man):
         b = C(*T.get('hide', (.345, .310, .285)))*O; b = b*(.90+.14*n2+.14*(n1-.4)+.06*(n3-.5))[:, None]; c1 = crack(P+.03*np.stack([noise(P, 9, 21, 2), noise(P, 9, 22, 2), noise(P, 9, 23, 2)], 1), .062, 1); b = b*(.91+.09*sm(0, .25, c1))[:, None]; dust = sm(1.1, .1, y)*.35+.25*sm(.3, .9, N[:, 1])*sm(.35, .7, n1); b = mix(b, C(.47, .37, .26)*O*(.75+.4*n2)[:, None], dust*T.get('dust', 1.))
         pk = C(.66, .44, .36)*O; fr = sm(1.75, 2.15, z)*sm(.9, 1.9, y)*.55 if m == 'hide' else np.clip(sm(.40, .62, np.abs(x)*.6+(2.5-y)*.45), 0, 1)*.8; sp = .35+.65*sm(.40, .68, noise(P, 30, 31, 4)); b = mix(b, pk*(.85+.2*n2)[:, None], np.clip(fr, 0, 1)*sp*.62*T.get('fleck', .45)); return b*(.45+.55*cav)[:, None], .70+.12*n2
     if m == 'skin' and 'eyes' in p:
-        c, r = paint.color('skin', P, N, ao, uv, p, man); c = c*C(*man.get('tone', (1.0, .94, .90))); ln = 0*x; br = 0*x
+        c, r = paint.color('skin', P, N, ao, uv, p, {k: q for k, q in man.items() if k != 'tone'}); c = c*C(*man.get('tone', (1.0, .94, .90))); ln = 0*x; br = 0*x
         for e, R in p['eyes']:
             s = np.sign(e[0]); dx, dy = (x-e[0])*s, y-e[1]; d = np.sqrt((P-e)**2@np.ones(3)); f = z > e[2]-.01
             by = .0235+.0065*np.sin(np.clip((dx+.020)/.046, 0, 1)*2.3)-.004*sm(.016, .030, dx); w = .0052*man['pal'].get('browk', 1.)*sm(.009, .0155, np.abs(x))*sm(-.026, -.016, dx)*(1-.75*sm(.008, .032, dx))+.0004; hair = .78+.22*np.sin((dx*2+dy*1.2)*2600); br = np.maximum(br, sm(w, w*.35, np.abs(dy-by))*hair*f*(np.abs(dx) < .034)*sm(.007, .012, np.abs(x)))
@@ -105,6 +135,18 @@ def color(p, P, N, ao, uv, man):
         return c, r
     if m == 'heye':
         e, R = p['c'], p['r']; d = np.hypot(x-e[0], y-e[1]+.0004)/R; a = np.arctan2(y-e[1], x-e[0]); c = mix(C(.80, .76, .71)*O, C(.62, .50, .46)*O, .5*sm(.75, 1., d)); ir = mix(C(.20, .11, .055)*O, C(.10, .05, .025)*O, sm(.34, .46, d))*(.8+.35*np.abs(np.sin(a*19)))[:, None]; c = mix(c, ir, sm(.50, .465, d)); c = mix(c, C(.010, .008, .008)*O, sm(.235, .20, d)); gl = sm(.10, .05, np.hypot((x-e[0])/R+.13, (y-e[1])/R-.16)); return mix(c, C(.9, .9, .88)*O, gl)*(.72+.28*sm(.002, -.004, y-e[1]-R*.45))[:, None], np.full(len(P), .20)
+    if m == 'wrap':   # ผ้าโพก เนื้อบาง มีริ้วทอง
+        c = C(*PAL[T.get('wrap', 'silk')])*O*(.84+.26*n2+.10*(n3-.5))[:, None]; g = aa(np.abs(wrap(v, p.get('gw', .030)))-.0016, .0014)*T.get('wrapg', .8); return mix(c, gold(), g)*(.74+.26*sm(.05, .75, ao))[:, None], .84-.2*g
+    if m in ('etch', 'etchb'):   # เหล็กขัด หรือเหล็กรมดำ กัดลายทองเป็นแถบ
+        a = np.arctan2(x, z)*.155 if p['name'] in ('dou', 'tasset') else wrap(z+.02, .085); d = np.full(len(P), 9.); w = .016
+        for c_ in ((0, -.085, .085, -.17, .17) if p['name'] in ('dou', 'tasset') else (0,)): q = a-c_; d = np.minimum.reduce([d, np.maximum(kanok(y, q, .024), np.abs(q)-w), np.abs(np.abs(q)-w-.003)-.0014])
+        if p['name'] == 'dou': k = np.hypot(x, y-p['v'][:, 1].max()+.16); d = np.where((k < .062) & (z > 0), np.minimum(np.abs(k-.056)-.0018, flower(x, y-p['v'][:, 1].max()+.16, .045)), d)
+        b = (C(.060, .058, .066) if m == 'etchb' else C(.66, .665, .68))*O*(.88+.12*n3+.10*(n2-.5))[:, None]; return mix(b, gold(), aa(d, .0016))*dk, .28+.14*n2
+    if m == 'velvet': return C(*PAL[T.get('velvet', 'red')])*O*(.72+.5*n2)[:, None]*dk, .9+0*x
+    if m == 'ermine': w = .030; i = np.round(v/(w*1.3)); a_, b_ = wrap(u+(i % 2)*w/2, w), wrap(v, w*1.3); t_ = aa(np.maximum(np.abs(a_)-.0028, np.abs(b_)-.008), .002); return mix(C(.90, .87, .80)*O*(.82+.3*n3)[:, None], C(.03, .025, .025)*O, t_)*dk, np.full(len(P), .9)
+    if m == 'pearls': return C(.90, .86, .78)*O*(.9+.1*n2)[:, None]*dk, .22+.06*n2
+    if m in ('ruby', 'jade'): return (C(.50, .012, .030) if m == 'ruby' else C(.02, .30, .17))*O*(.8+.5*n2)[:, None], .12+.05*n2
+    if m == 'plume2': k = C(*T.get('plume2', (.90, .87, .80))); g = noise(np.stack([x*240, y*12, z*240], 1), 1, 6, 3); return k*O*(.78+.34*g)[:, None]*(.62+.38*cav)[:, None], np.full(len(P), .85)
     if m == 'hsteel': c = C(.70, .705, .71)*O*(.92+.12*n3)[:, None]; e = sm(.006, .022, N[:, 1]*.0+np.abs(N[:, 0])*.02); return mix(c, C(.86, .87, .88)*O, e), .26+.1*n2
     if m == 'eleye': d = np.hypot(y-p['c'][1], z-p['c'][2]); c = mix(C(.18, .09, .04)*O, C(.012, .010, .010)*O, sm(.012, .010, d)); return mix(c, C(.05, .035, .03)*O, sm(.019, .023, d)), np.full(len(P), .18)
     if m == 'nail': return C(.56, .48, .38)*O*(.75+.4*n2)[:, None]*dk, .5+.1*n2
@@ -131,4 +173,4 @@ def color(p, P, N, ao, uv, man):
         o = p['o']; r = np.hypot(x-o[0], z-o[2]); c = C(*T.get('hat', (.040, .032, .034)))*O*(.8+.5*n2)[:, None]; a = np.arctan2(x-o[0], z-o[2]); t = y-o[1]; g = np.where(r > .125, np.minimum(np.abs(r-.196)-.0016, lotus(a*.19, .205-r, .0332, .030)), np.minimum(np.abs(wrap(a, math.pi/4))*r-.0022, np.abs(t-.095)-.0025)); return mix(c, gold(), aa(g, .0013))*dk, .30+.2*n2
     if m == 'shoe': c = C(.36, .035, .03)*O*(.8+.5*n2)[:, None]; a = np.arctan2(x-np.sign(x)*.11, z); g = np.minimum(np.abs(y-p['top']+.010)-.004, flower(wrap(z, .045), wrap(y, .045), .015)); return mix(c, gold(), aa(g, .0012))*dk, .5+.1*n2
     return None
-paint.ATT.update(tunic=(.12, 0, 0), hjong=(.12, 0, 0), saddle=(.14, 0, 0), cloth2=(.14, 0, 0), headcloth=(.14, 0, 0), flag=(.06, 1, 0), gilt=(.62, 0, 0), gold=(.88, 0, 0), goldflower=(.85, 0, 0), scale=(.50, 0, 0), collar=(.55, 0, 0), hide=(0, 0, 0), strap=(.2, 0, 0), hat=(.25, 0, 0), shaft=(.35, 0, 0), hsteel=(.92, 0, 0), lace=(.10, 0, 0), black=(.25, 0, 0), redcord=(0, 0, 0), fringe=(.1, 0, 0), coat=(0, 0, 0), hoof=(0, 0, 0), mane=(0, 0, 0), parasol=(.10, 0, 0), eleye=(0, 0, 0))
+paint.ATT.update(cape=(.10, 0, 0), wrap=(.06, 0, 0), velvet=(0, 0, 0), etch=(.88, 0, 0), etchb=(.80, 0, 0), ermine=(0, 0, 0), pearls=(.15, 0, 0), ruby=(.35, 0, 0), jade=(.35, 0, 0), plume2=(0, 0, 0), tunic=(.12, 0, 0), hjong=(.12, 0, 0), saddle=(.14, 0, 0), cloth2=(.14, 0, 0), headcloth=(.14, 0, 0), flag=(.06, 1, 0), gilt=(.62, 0, 0), gold=(.88, 0, 0), goldflower=(.85, 0, 0), scale=(.50, 0, 0), collar=(.55, 0, 0), hide=(0, 0, 0), strap=(.2, 0, 0), hat=(.25, 0, 0), shaft=(.35, 0, 0), hsteel=(.92, 0, 0), lace=(.10, 0, 0), black=(.25, 0, 0), redcord=(0, 0, 0), fringe=(.1, 0, 0), coat=(0, 0, 0), hoof=(0, 0, 0), mane=(0, 0, 0), parasol=(.10, 0, 0), eleye=(0, 0, 0))
