@@ -24,6 +24,7 @@
 - `test/` สคริปต์ทดสอบ
 - `tools/splash/` ภาพหน้าโหลดและไอคอน
 - `tools/soldier/` ตัวสร้างทหารแบบละเอียด ที่มาอยู่ใน `site/assets/MODEL-CREDITS.md`
+- `tools/hero/` ตัวสร้างวีรบุรุษ ช้าง และม้าแบบละเอียด วิธีใช้อยู่ใน `tools/hero/README.md`
 - `site/assets/SOUND-CREDITS.md` ที่มาและสัญญาอนุญาตของเสียงทุกไฟล์ (ชุดเสียงรบและบรรยากาศเป็น CC BY-SA 3.0)
 
 ลองในเครื่อง: `python3 -m http.server -d site` แล้วเปิด http://localhost:8000
