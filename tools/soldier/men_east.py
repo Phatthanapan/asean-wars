@@ -1,6 +1,6 @@
 """ล้านนา ไดเวียด อาเจะฮ์ หมิง ญี่ปุ่น โชซอน โมกุล มาตารัม โปรตุเกส
 หลักฐานชุดของทหารเลวหลายแห่งมีน้อย รูปทรงหลักตามโมเดลเดิมของเกม สีและลวดลายแต่งขึ้นให้แยกฝ่ายออก"""
-from kit_east import *
+from kit_east import *; from kit7 import macew
 from men_sea import HI
 W_ = (.84, .80, .77); CO = (.74, .70, .62); BK = (.11, .10, .11); 
 MEN, KINDS = {}, {}
@@ -167,3 +167,21 @@ def _(): m = portu(hat=phat); musket(m); bandolier(m); return m
 def _(): m = portu(True, mus=.74); pauldrons(m, 'steelhat', att=None); skirt(m, (.5, .5, .5), 'steelhat', hy=.72, flare=.06, att=(.9, 0, 0)); rapier(m); disk(m, R=.32, mat='steelhat', rim='brass', boss='brass'); return m
 @mk('portu_elephant', 'katana')
 def _(): m = portu(True, mus=.84, wt=.54); montante(m); return m
+# ---------- คนขี่ม้าที่มีชุดของตัวเอง: แม่ทัพ ทหารม้าหนัก ----------
+@mk('ming_rlord')
+def _(): m = base(mus=.66, wt=.54, age=.42); m.jong(ky=.34, mat='hakama', bag=.040, hem=.008); robe(m, W_, hy=.52, flare=.085, trim=(.80, .58, .22), lattice=1); m.sash(tail=False); pauldrons(m, 'brass', att=None); boots(m, top=.34, mat='lacquer'); m.hair(); flap(m); helm(m, 'brass', spike=.09, plume=True); m.eyes(); sabre(m, L=.76, w=.024, curve=.07); scabbard(m, L=.70, mat='lacquer'); return m
+@mk('japan_rlord')
+def _(): m = japan('horn', mus=.72, wt=.52, age=.40); sode(m); katana(m); scabbard(m, L=.72, r=.0165, c=(.215, .965, .07), d=(.06, -.30, -.95)); return m
+@mk('joseon_rheavy')
+def _(): m = joseon(True, mus=.74, age=.3); pike(m, 2.9, 1.05); return m
+@mk('joseon_rlord')
+def _(): m = base(mus=.66, wt=.54, age=.42); m.jong(ky=.34, mat='linen', bag=.045, hem=.008); robe(m, W_, hy=.54, flare=.085, trim=(.80, .58, .22), lattice=1); m.sash(tail=False); pauldrons(m, 'brass', att=None); boots(m, top=.30, mat='lacquer'); m.hair(); flap(m); helm(m, 'lacq', spike=.14, plume=True); m.eyes(); sabre(m, L=.72, w=.021, curve=.06); scabbard(m, L=.66, mat='lacquer'); return m
+@mk('mughal_relite')
+def _(): m = mughal((.42, .42, .43), (.5, 0, 0), mail=True, mus=.76, wt=.50, age=.32); macew(m); disk(m, R=.25, c=(.10, .08, .07), knobs=4); return m
+@mk('portu_rlord')
+def _(): m = portu(True, mus=.70, wt=.54); pauldrons(m, 'steelhat', att=None); crossband(m, 'team', w=.045, both=False); rapier(m); return m
+H_ = lambda n, who, src=None, seat='horse': (n, src or n, {'h': ('h', who, seat)})
+def riders(f, gun='gun'): return [H_(f'{f}_rhorse', 'lance', f'{f}_spear'), (f'{f}_ccrew', f'{f}_{gun}', dict(match=('crew', 'match'), cover=('crew', 'cover')))]   # ทหารม้าใช้ตัวพลหอก พลปืนใหญ่ใช้ตัวพลปืน เพิ่มแค่ท่า
+RIDERS = {f: riders(f) for f in ('ay', 'hongsa', 'lovek', 'lanxang', 'lanna', 'viet', 'aceh', 'ming', 'japan', 'joseon', 'mughal', 'mataram', 'portu')}
+for _f in ('ming', 'japan', 'joseon', 'portu'): RIDERS[_f].append(H_(_f+'_rlord', 'saber'))
+RIDERS['joseon'].append(H_('joseon_rheavy', 'lance')); RIDERS['mughal'] += [H_('mughal_relite', 'saber'), H_('mughal_rcamel', 'zamb', 'mughal_gun', 'camel')]
