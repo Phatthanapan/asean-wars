@@ -6,7 +6,7 @@ export const AIDN = AID.army.reduce((a, q) => a + q[1], 0);
 const cell = (x, z) => Math.floor((z + H) / CELL) * N + Math.floor((x + H) / CELL);
 export const Aid = {
   aidIx() { return this.teams.findIndex(T => T.aid); },
-  aidWhy(team, f) { const L = this.opt.camp?.aid; if (!Array.isArray(L) || !L.includes(f) || this.sc || this.opt.mp) return 'ไม่มีพันธมิตรที่เรียกได้'; if (this.aidIx() >= 0) return 'เรียกพันธมิตรได้ศึกละหนึ่งอาณาจักร'; if (this.teams.some(T => T.fac === f)) return 'เรียกอาณาจักรนี้ไม่ได้'; if (this.t < AID.from) return `ม้าเร็วยังไม่พร้อม รออีก ${Math.ceil(AID.from - this.t)} วินาที`; return null; },
+  aidWhy(team, f) { const L = this.opt.camp?.aid; if (!Array.isArray(L) || !L.includes(f) || this.sc || this.opt.mp) return 'ไม่มีพันธมิตรที่เรียกได้'; if (this.peace) return 'สงบศึกแล้ว เรียกได้อีกครั้งในศึกหน้า'; if (this.aidIx() >= 0) return 'เรียกพันธมิตรได้ศึกละหนึ่งอาณาจักร'; if (this.teams.some(T => T.fac === f)) return 'เรียกอาณาจักรนี้ไม่ได้'; if (this.t < AID.from) return `ม้าเร็วยังไม่พร้อม รออีก ${Math.ceil(AID.from - this.t)} วินาที`; return null; },
   aidCall(team, f) {
     const r = this.aidWhy(team, f); if (r) return r; const O = this.teams[team], b = this.base[team]; this.opt.facs = [...this.opt.facs, f]; this.side = [...this.side, this.side[team]]; this.base.push({ ...b });
     this.teams.push({ fac: f, rice: 0, pop: 0, cap: 0, inc: 0, vis: O.vis, exp: O.exp, kills: 0, lost: 0, made: 0, gath: 0, gen: { lv: Math.min(3, O.gen.lv), xp: 0, cd: {} }, gid: 0, up: { ...O.up }, aid: { of: team, m: 'hit', at: this.t + AID.wait } }); this._su = this._sb = null; this.ff.clear(); this.ev.push({ e: 'aid', s: 'call', team: this.teams.length - 1 }); return null;

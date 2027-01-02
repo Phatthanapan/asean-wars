@@ -72,6 +72,10 @@
 
 กติกาอยู่ใน `js/lords.js` ช่อง 0 คือแม่ทัพหลัก 1 และ 2 คือแม่ทัพรอง 3 คือกษัตริย์ (เฉพาะโหมดพิชิตแผนที่โลก) หน่วยในสนามเก็บช่องไว้ใน `e.gs` คำสั่ง `cast` กับ `chal` ส่งช่องมาใน `g` ชื่อ อำนาจ และการพักของกษัตริย์อยู่ใน `js/king.js` ชื่อที่ผู้เล่นพิมพ์ต้องผ่าน `cleanName` ก่อนเก็บ และแสดงแบบหนีโค้ดเสมอ หน้าราชสำนักอยู่ใน `js/kingui.js` กับ `king.css` คำสั่ง `king` ให้กษัตริย์เข้าวังหรือออกศึกกลางสนาม (`out` 1 คือออก) ฉัตรอยู่ใน `js/royal.js` ทดสอบด้วย `node --preserve-symlinks test/king.mjs` `node test/kingpal.mjs pc` (เข้าวังและออกศึก) และ `node test/kingui.mjs pc` (หรือ `ipad`, `land`, `port` ตามด้วยอาณาจักร และ `new` สำหรับเริ่มโหมดใหม่)
 
+## พิชิตโลกแบบต่อเนื่อง
+
+กติกาอยู่ใน `js/realm.js` (เมธอดขึ้นต้นด้วย `rl`) หน้าจออยู่ใน `js/realmui.js` กับ `realm.css` ชนะแล้ว `conquer()` ใน `js/main.js` เรียก `rlWin()` ให้สนามเข้าสู่ช่วงสงบ (`S.peace`) แทนหน้าสรุป ผังเมืองเก็บใน `town` ของเซฟ เป็นพิกัดวัดจากวังแบบเดียวกับ `js/city.js` `save()` แนบ `pk` คือสิ่งที่จะตามไปสนามหน้า ทหารที่ข้าศึกมีรอตั้งที่ `GARR` ใน `js/camp.js` ทัพที่เรียกจากเมืองที่ยึดได้กลางศึกใช้ `levy()` ใน `js/camp.js` (เมืองไหน กี่เมือง) กับ `rlCall()` ใน `js/realm.js` หน้าตาเมืองที่ยึดได้มาจาก `style()` ใน `js/camp.js` และ `e.sy` ของอาคาร ทดสอบด้วย `node --preserve-symlinks test/realm.mjs`, `node test/realmui.mjs pc` (หรือ `ipad`, `land`, `port`) และวัดความยากด้วย `CHAIN=1 node --preserve-symlinks test/novice.mjs normal camp5 8 casual`
+
 ## เสียง
 
 `js/audio.js` คุมเสียงรบและบรรยากาศ `js/music.js` เล่นดนตรีของแต่ละอาณาจักร ไฟล์เสียงสร้างด้วย `tools/audio.py` ทดสอบด้วย `node test/sound.mjs`, `node test/soundgame.mjs` และ `node test/soundios.mjs` โค้ดเสียงห้ามแก้ค่าใน `S` หรือเรียก `S.rnd()` เพราะศึกหลายเครื่องต้องตรงกัน
