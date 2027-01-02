@@ -6,6 +6,10 @@ export const MAXB = 70, MAXW = 260, MAXRICE = 4000, REACH = 96; // อาคา�
 const cell = (x, z) => Math.floor((z + H) / CELL) * N + Math.floor((x + H) / CELL), isW = t => t === 'wall' || t === 'gate', own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
 const core = k => [...CORE, ...MAP.plan[k].gr.map(g => ['granary', ...GRAN[g]]), ...TOW.map(t => ['tower', ...t])];
 const num = v => typeof v === 'number' && Number.isFinite(v), item = q => Array.isArray(q) && own(BL, q[0]) && q[0] !== 'hq' && num(q[1]) && num(q[2]) && Math.abs(q[1]) < 400 && Math.abs(q[2]) < 400;
+// เรียกทัพจากเมืองที่ยึดได้ระหว่างศึก: เรียกได้ตั้งแต่วินาที from เว้น gap วินาทีต่อเมือง ทหารที่มาเป็นของเรา สั่งได้เอง และตามไปศึกหน้าด้วย
+export const LEVY = { from: 120, gap: 75, base: [['spear', 4], ['bow', 3]] };
+const levPop = q => LEVY.base.reduce((a, [t, n]) => a + n * UN[t].pop, 0) + q[2] * UN[q[1]].pop;
+export const cleanLevy = L => { const M = Array.isArray(L?.c) ? L.c.filter(q => Array.isArray(q) && typeof q[0] === 'string' && own(UN, q[1]) && Number.isInteger(q[2]) && q[2] > 0 && q[2] < 9 && num(q[3]) && q[3] > 0 && q[3] < 99).slice(0, 6).map(q => [q[0].slice(0, 60), ...q.slice(1, 4)]) : []; return M.length && Number.isInteger(L.max) && L.max > 0 && L.max < 4 ? { c: M, max: L.max } : null; }; // c = [เมือง, ทหารประจำถิ่น, กี่นาย, เดินทางกี่วินาที]
 export function cleanTown(t) { // ผังจากเซฟที่นำเข้า เก็บเฉพาะช่องที่รู้จัก
   if (!t || typeof t !== 'object' || !Array.isArray(t.b)) return null; const L = t.b.filter(item).map(q => [q[0], q[1], q[2], ...(q[3] ? [1] : [])]), up = {}; for (const k in UPG) up[k] = Number.isInteger(t.up?.[k]) ? Math.max(0, Math.min(UPMAX, t.up[k])) : 0;
   return { m: typeof t.m === 'string' ? t.m.slice(0, 90) : '', b: [...L.filter(q => !isW(q[0])).slice(0, MAXB), ...L.filter(q => isW(q[0])).slice(0, MAXW)], cut: (Array.isArray(t.cut) ? t.cut : []).filter(item).slice(0, 40).map(q => q.slice(0, 3)), up };
@@ -17,10 +21,15 @@ export const Realm = {
   // ยึดเมืองได้แล้ว: ศึกจบแต่สนามยังอยู่ ทหารข้าศึกวางอาวุธ อาคารและกำแพงที่เหลือเป็นของเรา
   rlWin() {
     this.over = null; this.peace = 1; this.duel = null; this.vol = []; this.tail = []; this.shots = [];
+    const t0 = this.side.findIndex((_, i) => this.foe(i, 0)); let hq = 0;
     for (const e of [...this.ents.values()]) { e.du = 0; if (!this.foe(e.team, 0)) { e.tg = 0; continue; }
-      if (e.k === 'u') { this.ents.delete(e.id); this.ev.push({ e: 'rm', id: e.id }); continue; } if (e.type === 'hq' || e.prog < 1 || e.hp <= 0) { if (e.hp > 0) { e.hp = 0; e.sold = 1; } continue; }
-      this.unstamp(e); const k = e.hp / e.mhp, s = this.sb[0][e.type]; e.team = 0; e.cap = 1; e.mhp = s.hp; e.hp = s.hp * k; e.q = []; e.qp = 0; e.rs = null; e.rally = null; e.rep = false; delete e.op; this.stamp(e); this.ev.push({ e: 'own', id: e.id }); }
+      if (e.k === 'u') { this.ents.delete(e.id); this.ev.push({ e: 'rm', id: e.id }); continue; } if (e.prog < 1 || e.hp <= 0) { if (e.hp > 0) { e.hp = 0; e.sold = 1; } continue; }
+      this.unstamp(e); const k = e.hp / e.mhp, s = this.sb[0][e.type]; e.team = 0; e.cap = 1; e.sy ||= this.teams[t0].fac; e.mhp = s.hp; e.hp = s.hp * k; e.q = []; e.qp = 0; e.rs = null; e.rally = null; e.rep = false; delete e.op; this.stamp(e); this.ev.push({ e: 'own', id: e.id }); if (e.type === 'hq') hq = 1; }
+    if (this.rl && !hq) { const b = this.base[t0], h = this.addB('hq', 0, b.x, b.z, 0, 0); h.cap = 1; h.prog = .05; } // วังที่แตกถูกบูรณะขึ้นใหม่ตามแบบของเมืองนั้น
     this.teams.forEach((T, i) => { if (this.foe(i, 0)) { T.out = 1; T.outAt = this.t; T.gid = 0; T.pop = T.cap = 0; } }); for (const c of this.cities) if (c.own >= 0 && this.foe(c.own, 0)) c.own = -1; this.teams[0].alarm = null; const X = this.teams[0].exp; this.base.forEach((b, i) => { if (this.foe(i, 0)) for (let c = 0; c < N * N; c++) if (Math.abs((c % N + .5) * CELL - H - b.x) < 84 && Math.abs((Math.floor(c / N) + .5) * CELL - H - b.z) < 84) X[c] = 1; }); this.ver++; this.ff.clear(); this.count(); this.vision();
+  },
+  rlStyle(team, x, z) { // แบบอาคารของเมืองที่จุดนี้ null = แบบของอาณาจักรเจ้าของ
+    if (!this.rl || team !== 0) return null; const A = this.base[0], i = this.side.findIndex((_, k) => this.foe(k, 0)), F = this.base[i]; if (this.peace && F && Math.hypot(F.x - x, F.z - z) < Math.hypot(A.x - x, A.z - z)) return this.teams[i].fac; return this.opt.camp?.sty || null;
   },
   rlDead(e) { if (this.rl && e.k === 'b' && e.team === 0 && !e.sold && !e.cap && e.type !== 'hq') this.teams[0].dead?.push([e.type, e.x, e.z, ...(e.rot ? [1] : [])]); }, // ที่ข้าศึกพังไว้ ชาวเมืองซ่อมให้ก่อนศึกหน้า ส่วนที่เรารื้อเองหายไปเลย
   rlPack() { // สิ่งที่ตามไปสนามหน้า
@@ -28,7 +37,7 @@ export const Realm = {
     const put = (t, x, z, r) => { const b = this.peace && F && Math.hypot(F.x - x, F.z - z) < Math.hypot(A.x - x, A.z - z) ? F : A, q = [t, (x - b.x) * b.sx, (z - b.z) * b.sz, ...(r ? [1] : [])]; if (b === A) seen.push(q); // ที่สร้างรอบเมืองซึ่งยึดได้ วัดจากวังของเมืองนั้น เพราะศึกหน้าเราออกจากเมืองนั้น
       if ((b === A ? C0 : C1).some(c => near(c, q)) || (isW(t) && Math.abs(Math.max(Math.abs(q[1]), Math.abs(q[2])) - HALF) < 1 && (t === 'wall' || Math.min(Math.abs(q[1]), Math.abs(q[2])) < 1)) || L.some(p => near(p, q))) return; L.push(q); };
     for (const e of this.ents.values()) if (e.k === 'b' && e.team === 0 && !e.cap && e.hp > 0 && e.type !== 'hq') put(e.type, e.x, e.z, e.rot); for (const d of T.dead || []) put(...d); for (const q of T.pend || []) if (!L.some(p => near(p, q))) L.push(q);
-    const u = { ...T.wait }; let rice = T.rice; for (const e of this.ents.values()) { if (e.team !== 0 || e.hp <= 0) continue; if (e.k === 'u') { if (!e.sam && !e.npc && e.type !== 'general') u[e.type] = (u[e.type] || 0) + 1; } else { for (const t of e.q) rice += this.su[0][t].cost; if (e.rs) rice += e.rs.c; } }
+    const u = { ...T.wait }; let rice = T.rice; for (const l of T.lev || []) { const q = !l[2] && this.rlLevy().find(q => q[0] === l[0]); if (q) for (const [t, n] of [[q[1], q[2]], ...LEVY.base]) u[t] = (u[t] || 0) + n; } /* ทัพที่เรียกไว้แต่ยังเดินไม่ถึงก็ตามไปด้วย */ for (const e of this.ents.values()) { if (e.team !== 0 || e.hp <= 0) continue; if (e.k === 'u') { if (!e.sam && !e.npc && e.type !== 'general') u[e.type] = (u[e.type] || 0) + 1; } else { for (const t of e.q) rice += this.su[0][t].cost; if (e.rs) rice += e.rs.c; } }
     return { ...cleanTown({ m: this.map, b: L, cut: T.dead ? C0.filter(c => !seen.some(q => near(c, q))) : [], up: T.up }), army: { u, rice: Math.round(Math.min(MAXRICE, rice)) } };
   },
   rlStart(c) { const t = cleanTown(c.town), a = cleanArmy(c.army); if (t) this.rlBuild(t); if (a) this.rlArmy(a); },
@@ -44,6 +53,18 @@ export const Realm = {
     if (made.length && open().some((v, i) => o0[i] && !v)) for (const [q, e] of made) { if (!this.ents.has(e.id)) continue; this.ents.delete(e.id); this.unstamp(e); pend.push(q); }
     for (const q of late) { const k = Math.min(1, REACH / Math.max(Math.abs(q[1]), Math.abs(q[2]), 1)), [x, z] = at([0, q[1] * k, q[2] * k]).map(Math.round); let hit = null; if (q[0] === 'dock') { this.lax = 1; for (let r = 0; r < 80 && !hit; r += 12) for (let a = 0; a < (r ? 10 : 1) && !hit; a++) { const p = this.snap('dock', 0, x + Math.cos(a * .6283) * r, z + Math.sin(a * .6283) * r); if (!this.canPlace('dock', 0, ...p)) hit = p; } this.lax = 0; if (hit && !fit('dock', ...hit)) hit = null; }
       else for (let r = 3; r < 78 && !hit; r += 3) for (let a = 0, n = 8 + r / 3; a < n && !hit; a++) { const X = Math.round(x + Math.cos(a / n * 6.2832) * r), Z = Math.round(z + Math.sin(a / n * 6.2832) * r); if (fit(q[0], X, Z)) hit = [X, Z]; } hit ? add(q[0], ...hit) : pend.push(q); }
+  },
+  rlLevy() { const L = this.rl && this.opt.camp?.lev; return L ? L.c : []; }, // เมืองที่ส่งทัพมาช่วยศึกนี้ได้
+  rlLeft() { return this.rlLevy().length ? Math.max(0, Math.min(this.opt.camp.lev.max, this.rlLevy().length) - (this.teams[0].lev?.length || 0)) : 0; },
+  rlReady() { const L = this.teams[0].lev; return L?.length ? L.at(-1)[1] + LEVY.gap : LEVY.from; }, // เรียกครั้งถัดไปได้เมื่อไร
+  rlCallWhy(team, n) {
+    const q = this.rlLevy().find(q => q[0] === n); if (team !== 0 || !q) return 'เรียกทัพจากเมืองนี้ไม่ได้'; if (this.peace) return 'สงบศึกแล้ว เรียกได้อีกครั้งในศึกหน้า'; if (this.teams[0].lev?.some(l => l[0] === n)) return `${n}ส่งทัพมาแล้วในศึกนี้`; if (!this.rlLeft()) return 'เรียกทัพครบแล้วในศึกนี้'; const w = this.rlReady() - this.t; if (w > 0) return `ม้าเร็วยังไม่พร้อม รออีก ${Math.ceil(w)} วินาที`;
+    return this.teams[0].pop + levPop(q) > this.popmax ? `ไพร่พลใกล้เต็ม ${this.popmax} แล้ว ทัพหนุนต้องการอีก ${levPop(q)}` : null;
+  },
+  rlCall(team, n) { const r = this.rlCallWhy(team, n); if (r) return r; const q = this.rlLevy().find(q => q[0] === n); (this.teams[0].lev ??= []).push([n, this.t, 0]); this.ev.push({ e: 'lev', s: 'call', n, w: q[3] }); return null; },
+  rlCallStep() { // ทุกวินาที ทัพที่ถึงเวลาเดินเข้ามาจากขอบสนามที่ใกล้เมืองเรา แล้วเดินต่อมาหน้าเมืองเอง
+    for (const l of this.teams[0].lev || []) { if (l[2]) continue; const q = this.rlLevy().find(q => q[0] === l[0]); if (!q) { l[2] = 1; continue; } if (this.t < l[1] + q[3]) continue; l[2] = 1; const [x, z] = this.aidGate(0), d = Math.hypot(x, z) || 1, fx = -x / d, fz = -z / d, ids = []; let k = 0;
+      for (const [t, n] of [[q[1], q[2]], ...LEVY.base]) for (let j = 0; j < n; j++, k++) { const a = (k % 5 - 2) * 3, r = Math.floor(k / 5) * 3.4, e = this.addU(t, 0, x - fz * a + fx * r, z + fx * a + fz * r); e.yaw = Math.atan2(fx, fz); ids.push(e.id); } this.teams[0].made += k; this.count(); const b = this.base[0], p = this.free(b.x + b.sx * 20, b.z, 0, 0); this.order(0, ids, { t: 'amove', x: p[0], z: p[1] }); this.ev.push({ e: 'lev', s: 'in', n: l[0], k, x, z, ids }); }
   },
   rlArmy(a) { // ทัพที่เดินมาด้วยแทนทหารตั้งต้น เรือที่มาสนามไม่มีน้ำ และคนที่เกินเพดานไพร่พล รอใน T.wait แล้วตามไปสนามหน้า
     const T = this.teams[0], b = this.base[0]; if (armyPop(a) >= 9) for (const e of [...this.ents.values()]) if (e.team === 0 && (e.type === 'sword' || e.type === 'bow') && !e.sam) this.ents.delete(e.id); let p = 0, k = 0; for (const e of this.ents.values()) if (e.team === 0 && e.k === 'u' && !e.sam) p += UN[e.type].pop; T.rice = Math.max(T.rice, a.rice);

@@ -1,4 +1,4 @@
-// กษัตริย์ของผู้เล่นในโหมดพิชิตโลก เก็บใน st.king = { n: พระนามที่ผู้เล่นตั้ง, go: 0 ไม่ออกศึก, rest: พักถึงศึกที่ } ไฟล์นี้ไม่ยุ่งกับหน้าจอ หน้าตั้งชื่ออยู่ใน kingui.js
+// กษัตริย์ของผู้เล่นในโหมดพิชิตโลก เก็บใน st.king = { n: พระนามที่ผู้เล่นตั้ง, go: 0 เริ่มศึกในวัง (เรียกออกศึกกลางสนามได้), rest: พักถึงศึกที่ } ไฟล์นี้ไม่ยุ่งกับหน้าจอ หน้าตั้งชื่ออยู่ใน kingui.js
 import { FAC } from './data.js';
 export const NAMEMAX = 20, KREST = 2; // ความยาวพระนามนับเป็นตัวอักษรที่ตาเห็น และพักกี่ศึกเมื่อบาดเจ็บ
 const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null, glyphs = s => seg ? [...seg.segment(s)].map(x => x.segment) : [...s];
@@ -11,6 +11,7 @@ export const kingFull = st => { const n = st?.king?.n; return !n ? kingName(st) 
 export const kingLv = n => Math.min(5, 2 + Math.floor(n / 8)); // ยิ่งครองเมืองมาก ยิ่งทรงอำนาจ
 export const kingRest = st => Math.max(0, (st.king?.rest || 0) - st.n);
 export const kingGoes = st => !!st.king && st.king.go !== 0 && !kingRest(st);
+export const kingHome = st => !!st.king && st.king.go === 0 && !kingRest(st); // เริ่มศึกในวัง
 export function kingAfter(st, sim, R) { // เรียกหลังจบศึก: ถ้ากษัตริย์ลงสนามแล้วล้ม ทรงบาดเจ็บ ไม่สิ้นพระชนม์
-  const K = sim.teams[0].king; if (!K || !st.king) return; if (!sim.gen(0, 3)) { st.king.rest = st.n + KREST; R.push(`${kingFull(st)}บาดเจ็บ ต้องพักรักษาพระองค์ ${KREST} ศึก`); }
+  const K = sim.teams[0].king; if (!K || !st.king) return; if (!K.home && !sim.gen(0, 3)) { st.king.rest = st.n + KREST; R.push(`${kingFull(st)}บาดเจ็บ ต้องพักรักษาพระองค์ ${KREST} ศึก`); }
 }

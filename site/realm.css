@@ -10,3 +10,5 @@ body:not(.peace) #rlb{display:none!important}.peace #rlb{display:block;width:100
 @media(max-height:460px){#rlc{top:calc(50px + env(safe-area-inset-top));padding:8px 14px 10px;gap:4px;width:min(440px,calc(100vw - 330px))}#rlc h2{font-size:22px}#rlc p{font-size:14px}#rlc .row button{min-height:42px}.peace #rlb{min-height:42px;font-size:15px}.rli{min-height:46px;padding:3px 12px}.rll{gap:5px}}
 /* มือถือ ปุ่มอยู่ในแถบบน */
 .mob.peace #dom #rlb{min-height:42px;height:42px;width:100%;font-size:15px;padding:0 10px;background:var(--gold);color:#2a0f08}
+/* รายการเมืองที่เรียกทัพได้ แถวเตี้ยพอให้เห็นครบบนมือถือ */
+#askb .lev{white-space:pre-line;font-size:16px;min-height:46px;padding:5px 14px;line-height:1.3}
