@@ -77,6 +77,10 @@
 
 กติกาอยู่ใน `js/realm.js` (เมธอดขึ้นต้นด้วย `rl`) หน้าจออยู่ใน `js/realmui.js` กับ `realm.css` ชนะแล้ว `conquer()` ใน `js/main.js` เรียก `rlWin()` ให้สนามเข้าสู่ช่วงสงบ (`S.peace`) แทนหน้าสรุป ผังเมืองเก็บใน `town` ของเซฟ เป็นพิกัดวัดจากวังแบบเดียวกับ `js/city.js` `save()` แนบ `pk` คือสิ่งที่จะตามไปสนามหน้า ทหารที่ข้าศึกมีรอตั้งที่ `GARR` ใน `js/camp.js` ทัพที่เรียกจากเมืองที่ยึดได้กลางศึกใช้ `levy()` ใน `js/camp.js` (เมืองไหน กี่เมือง) กับ `rlCall()` ใน `js/realm.js` หน้าตาเมืองที่ยึดได้มาจาก `style()` ใน `js/camp.js` และ `e.sy` ของอาคาร ทดสอบด้วย `node --preserve-symlinks test/realm.mjs`, `node test/realmui.mjs pc` (หรือ `ipad`, `land`, `port`) และวัดความยากด้วย `CHAIN=1 node --preserve-symlinks test/novice.mjs normal camp5 8 casual`
 
+## ศึกเมืองหลวงและเมืองสวามิภักดิ์
+
+กติกาในสนามอยู่ใน `js/capital.js` (กำแพงวัง `palace` จำนวนทหารรักษาวังต่อระดับ `GUARD` กษัตริย์ข้าศึก `capStep`) ใช้เมื่อ `camp.cap` มีค่า ซึ่ง `setup()` ใน `js/camp.js` ใส่ให้เมื่อเป้าหมายเป็นเมืองหลวง อาคารวังชั้นในติด `e.pal` และสร้างใหม่เองเมื่อเราตั้งทัพที่เมืองหลวงที่ยึดได้ (`camp.pal`) จึงไม่เก็บในผังเมือง เมืองที่ยอมตามหาจาก `realmOf()` เก็บเป็น `own = 2` ส่วน `vas` จำเมืองหลวงที่ทำไปแล้ว ความยากใช้ `might()` แทนจำนวนเมือง ทดสอบด้วย `node --preserve-symlinks test/capital.mjs` `node test/capui.mjs pc` (หรือ `ipad`, `land`, `port` ตามด้วยเมืองหลวง) และวัดความยากด้วย `CAPS=1 node --preserve-symlinks test/novice.mjs easy camp3 16 new` เทียบกับ `CAPS=old`
+
 ## เสียง
 
 `js/audio.js` คุมเสียงรบและบรรยากาศ `js/music.js` เล่นดนตรีของแต่ละอาณาจักร ไฟล์เสียงสร้างด้วย `tools/audio.py` ทดสอบด้วย `node test/sound.mjs`, `node test/soundgame.mjs` และ `node test/soundios.mjs` โค้ดเสียงห้ามแก้ค่าใน `S` หรือเรียก `S.rnd()` เพราะศึกหลายเครื่องต้องตรงกัน
