@@ -77,6 +77,10 @@
 
 กติกาอยู่ใน `js/realm.js` (เมธอดขึ้นต้นด้วย `rl`) หน้าจออยู่ใน `js/realmui.js` กับ `realm.css` ชนะแล้ว `conquer()` ใน `js/main.js` เรียก `rlWin()` ให้สนามเข้าสู่ช่วงสงบ (`S.peace`) แทนหน้าสรุป ผังเมืองเก็บใน `town` ของเซฟ เป็นพิกัดวัดจากวังแบบเดียวกับ `js/city.js` `save()` แนบ `pk` คือสิ่งที่จะตามไปสนามหน้า ทหารที่ข้าศึกมีรอตั้งที่ `GARR` ใน `js/camp.js` ทัพที่เรียกจากเมืองที่ยึดได้กลางศึกใช้ `levy()` ใน `js/camp.js` (เมืองไหน กี่เมือง) กับ `rlCall()` ใน `js/realm.js` หน้าตาเมืองที่ยึดได้มาจาก `style()` ใน `js/camp.js` และ `e.sy` ของอาคาร ทดสอบด้วย `node --preserve-symlinks test/realm.mjs`, `node test/realmui.mjs pc` (หรือ `ipad`, `land`, `port`) และวัดความยากด้วย `CHAIN=1 node --preserve-symlinks test/novice.mjs normal camp5 8 casual`
 
+## อาณาจักรอื่นรบกันเองและเหตุการณ์ระหว่างศึก
+
+`js/rival.js` เดินสงครามของอาณาจักรอื่นหนึ่งก้าวหลังทุกศึก (`step`) เก็บใน `rw` ของเซฟ ถามว่าใครครองเมืองตอนนี้ด้วย `Camp.ruler(st, n)` ส่วน `Camp.lord(me, n)` คือเจ้าของเดิม ใช้กับหน้าตาเมืองเท่านั้น เมืองที่หลุดจากเราให้เรียก `Rival.lose` ด้วย `js/event.js` คือเหตุการณ์ทั้งหมดในตาราง `EV` ผลที่รอใช้ศึกหน้าเก็บใน `evt.mod` และใส่ลงศึกโดย `spoils()` หน้าข่าวอยู่ใน `js/eventui.js` กับ `event.css` ทดสอบด้วย `node --preserve-symlinks test/rival.mjs` (เล่าข่าวด้วย `V=3`), `node test/rivalui.mjs pc battle low` (หรือ `ipad`, `land`, `port`) และวัดผลของเหตุการณ์ต่อความยากด้วย `EVT=-250,.15 CHAIN=1 node --preserve-symlinks test/novice.mjs easy camp5 4 new`
+
 ## เสียง
 
 `js/audio.js` คุมเสียงรบและบรรยากาศ `js/music.js` เล่นดนตรีของแต่ละอาณาจักร ไฟล์เสียงสร้างด้วย `tools/audio.py` ทดสอบด้วย `node test/sound.mjs`, `node test/soundgame.mjs` และ `node test/soundios.mjs` โค้ดเสียงห้ามแก้ค่าใน `S` หรือเรียก `S.rnd()` เพราะศึกหลายเครื่องต้องตรงกัน

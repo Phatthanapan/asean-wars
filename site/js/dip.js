@@ -1,6 +1,6 @@
 // การทูตของโหมดพิชิตแผนที่โลก: ส่งทูต รับทูต พันธมิตร และตัดความสัมพันธ์ (กติกาล้วน ไม่ยุ่งกับหน้าจอ) ทัพพันธมิตรในสนามรบอยู่ใน aid.js
 // เก็บใน st.dip = { al: พันธมิตร {n เริ่มศึกที่, rest พักถึงศึกที่}, cd: ยังไม่รับทูตถึงศึกที่, in: ทูตที่รอคำตอบ, sent: ส่งทูตล่าสุดศึกที่, debt: ค่าของกำนัล, brk: ศึกที่เราตัดไมตรี }
-import { city, frame } from './geo.js'; import { FAC, CAP, lordOf } from './data.js'; import { lord } from './camp.js';
+import { city, frame } from './geo.js'; import { FAC, CAP, lordOf } from './data.js'; import { ruler, gone } from './rival.js';
 export const MAXAL = 3, GIFT = 150, TRADE = 120, REST = 2; // พันธมิตรพร้อมกันได้กี่อาณาจักร ค่าของกำนัล เสบียงต่อพันธมิตร ทัพพักกี่ศึกหลังมาช่วย
 const KEEP = 4, WAIT = 3, COLD = 5, MEM = 10, STAY = 2; // บอทไม่ตัดไมตรีก่อนกี่ศึก รอส่งทูตใหม่ เย็นชาหลังโดนตัด จำการตัดไมตรีนานเท่าไร ทูตรอคำตอบกี่ศึก
 // ความสัมพันธ์ในประวัติศาสตร์ มีผลแค่โอกาสตอบรับ แหล่งอ้างอิงอยู่ใน HIST ของ data.js
@@ -9,10 +9,10 @@ export const tie = (a, b) => PAIR[[a, b].sort().join(' ')] || 0;
 export const dip = st => { const d = st.dip ??= {}; d.al ??= {}; d.cd ??= {}; d.brk ??= []; return d; };
 export const allies = st => Object.keys(st.dip?.al || {});
 export const isAlly = (st, f) => !!st.dip?.al?.[f];
-export const allyOf = (st, n) => { if (!allies(st).length || st.own[n]) return null; const f = lord(st.facs[0], n); return isAlly(st, f) ? f : null; }; // เมืองนี้เป็นของพันธมิตรคนไหน
-export const fallen = (st, f) => !!st.own[CAP[f]]; // เสียเมืองหลวงให้เราแล้ว
+export const allyOf = (st, n) => { if (!allies(st).length || st.own[n]) return null; const f = ruler(st, n); return isAlly(st, f) ? f : null; }; // เมืองนี้เป็นของพันธมิตรคนไหน
+export const fallen = (st, f) => gone(st, f); // เสียเมืองหลวงให้เราหรือให้อาณาจักรอื่นแล้ว
 export const realms = st => { const h = city(st.home), D = f => { const r = h && city(CAP[f]) ? frame(h, city(CAP[f])) : null; return r?.km || 0; }; return Object.keys(FAC).filter(f => f !== st.facs[0] && !fallen(st, f)).map(f => [f, D(f)]).sort((a, b) => a[1] - b[1]).map(x => x[0]); }; // ใกล้ก่อน
-const recent = st => (st.dip?.brk || []).filter(n => st.n - n < MEM).length, threat = (st, f) => [st.atk?.from, st.siege?.from].some(n => n && lord(st.facs[0], n) === f);
+const recent = st => (st.dip?.brk || []).filter(n => st.n - n < MEM).length, threat = (st, f) => [st.atk?.from, st.siege?.from].some(n => n && ruler(st, n) === f);
 export function why(st, f) { // เหตุผลที่มีผลต่อคำตอบ [ข้อความ, คะแนน]
   const me = st.facs[0], R = [], t = tie(me, f), own = Object.keys(st.own).filter(n => n !== st.home), took = own.filter(n => lordOf(n) === f).length, b = recent(st); if (t) R.push([t > 0 ? 'เคยเป็นมิตรกันในประวัติศาสตร์' : 'เป็นคู่ศึกกันในประวัติศาสตร์', t * 20]);
   if (own.length) R.push([`เราครอง ${own.length + 1} เมือง เขาเกรงใจ`, Math.min(20, own.length)]); if (took) R.push([`เรายึดเมืองของเขาไป ${took} เมือง`, -Math.min(48, took * 12)]);
@@ -20,10 +20,10 @@ export function why(st, f) { // เหตุผลที่มีผลต่อ
 }
 export const chance = (st, f, gift) => Math.max(5, Math.min(95, why(st, f).reduce((a, r) => a + r[1], 45) + (gift ? 20 : 0) + (st.diff === 'easy' ? 15 : 0)));
 export function bar(st, f) { // เหตุที่ยังส่งทูตไม่ได้ หรือ null
-  const d = dip(st); if (fallen(st, f)) return 'อาณาจักรนี้เสียเมืองหลวงให้เราแล้ว'; if (isAlly(st, f)) return 'เป็นพันธมิตรกันอยู่แล้ว'; if (allies(st).length >= MAXAL) return `มีพันธมิตรครบ ${MAXAL} อาณาจักรแล้ว`; if ((d.cd[f] || 0) > st.n) return `ยังไม่รับทูต รออีก ${d.cd[f] - st.n} ศึก`; if (d.sent === st.n) return 'ส่งทูตได้ศึกละครั้ง รบอีกหนึ่งศึกแล้วส่งใหม่ได้'; return null;
+  const d = dip(st); if (fallen(st, f)) return 'อาณาจักรนี้เสียเมืองหลวงแล้ว'; if (isAlly(st, f)) return 'เป็นพันธมิตรกันอยู่แล้ว'; if (allies(st).length >= MAXAL) return `มีพันธมิตรครบ ${MAXAL} อาณาจักรแล้ว`; if ((d.cd[f] || 0) > st.n) return `ยังไม่รับทูต รออีก ${d.cd[f] - st.n} ศึก`; if (d.sent === st.n) return 'ส่งทูตได้ศึกละครั้ง รบอีกหนึ่งศึกแล้วส่งใหม่ได้'; return null;
 }
 function join(st, f) { // เป็นพันธมิตรกัน ทัพของเขาที่กำลังยกมาจึงถอย
-  const d = dip(st), R = []; d.al[f] = { n: st.n, rest: 0 }; delete d.cd[f]; if (d.in?.f === f) d.in = null; const me = st.facs[0]; if (st.atk && lord(me, st.atk.from) === f) { R.push(`ทัพจาก${st.atk.from}ที่จะมาตี${st.atk.city}ถอยกลับไปแล้ว`); if (st.atk.city === st.home) st.sn = st.n; st.atk = null; } if (st.siege && lord(me, st.siege.from) === f) { R.push(`ทัพหลวงที่${st.siege.from}สลายไปแล้ว`); st.siege = null; st.sn = st.n; } return R;
+  const d = dip(st), R = []; d.al[f] = { n: st.n, rest: 0 }; delete d.cd[f]; if (d.in?.f === f) d.in = null; if (st.atk && ruler(st, st.atk.from) === f) { R.push(`ทัพจาก${st.atk.from}ที่จะมาตี${st.atk.city}ถอยกลับไปแล้ว`); if (st.atk.city === st.home) st.sn = st.n; st.atk = null; } if (st.siege && ruler(st, st.siege.from) === f) { R.push(`ทัพหลวงที่${st.siege.from}สลายไปแล้ว`); st.siege = null; st.sn = st.n; } return R;
 }
 export function send(st, f, gift, rnd = Math.random) { // ส่งทูต คืน { err } หรือ { ok, text }
   const e = bar(st, f); if (e) return { err: e }; const d = dip(st), p = chance(st, f, gift), N = FAC[f].name; d.sent = st.n; if (gift) d.debt = GIFT; if (rnd() * 100 < p) return { ok: 1, text: [`${N}ตอบรับเป็นพันธมิตร`, ...join(st, f)] }; d.cd[f] = st.n + WAIT; return { ok: 0, text: [`${N}ปฏิเสธไมตรี ส่งทูตไปใหม่ได้หลังรบอีก ${WAIT} ศึก`] };

@@ -24,12 +24,12 @@ export const Realm = {
     const t0 = this.side.findIndex((_, i) => this.foe(i, 0)); let hq = 0;
     for (const e of [...this.ents.values()]) { e.du = 0; if (!this.foe(e.team, 0)) { e.tg = 0; continue; }
       if (e.k === 'u') { this.ents.delete(e.id); this.ev.push({ e: 'rm', id: e.id }); continue; } if (e.prog < 1 || e.hp <= 0) { if (e.hp > 0) { e.hp = 0; e.sold = 1; } continue; }
-      this.unstamp(e); const k = e.hp / e.mhp, s = this.sb[0][e.type]; e.team = 0; e.cap = 1; e.sy ||= this.teams[t0].fac; e.mhp = s.hp; e.hp = s.hp * k; e.q = []; e.qp = 0; e.rs = null; e.rally = null; e.rep = false; delete e.op; this.stamp(e); this.ev.push({ e: 'own', id: e.id }); if (e.type === 'hq') hq = 1; }
+      this.unstamp(e); const k = e.hp / e.mhp, s = this.sb[0][e.type]; e.team = 0; e.cap = 1; e.sy ||= this.opt.camp?.fst || this.teams[t0].fac; e.mhp = s.hp; e.hp = s.hp * k; e.q = []; e.qp = 0; e.rs = null; e.rally = null; e.rep = false; delete e.op; this.stamp(e); this.ev.push({ e: 'own', id: e.id }); if (e.type === 'hq') hq = 1; }
     if (this.rl && !hq) { const b = this.base[t0], h = this.addB('hq', 0, b.x, b.z, 0, 0); h.cap = 1; h.prog = .05; } // วังที่แตกถูกบูรณะขึ้นใหม่ตามแบบของเมืองนั้น
     this.teams.forEach((T, i) => { if (this.foe(i, 0)) { T.out = 1; T.outAt = this.t; T.gid = 0; T.pop = T.cap = 0; } }); for (const c of this.cities) if (c.own >= 0 && this.foe(c.own, 0)) c.own = -1; this.teams[0].alarm = null; const X = this.teams[0].exp; this.base.forEach((b, i) => { if (this.foe(i, 0)) for (let c = 0; c < N * N; c++) if (Math.abs((c % N + .5) * CELL - H - b.x) < 84 && Math.abs((Math.floor(c / N) + .5) * CELL - H - b.z) < 84) X[c] = 1; }); this.ver++; this.ff.clear(); this.count(); this.vision();
   },
   rlStyle(team, x, z) { // แบบอาคารของเมืองที่จุดนี้ null = แบบของอาณาจักรเจ้าของ
-    if (!this.rl || team !== 0) return null; const A = this.base[0], i = this.side.findIndex((_, k) => this.foe(k, 0)), F = this.base[i]; if (this.peace && F && Math.hypot(F.x - x, F.z - z) < Math.hypot(A.x - x, A.z - z)) return this.teams[i].fac; return this.opt.camp?.sty || null;
+    if (this.rl && this.foe(team, 0)) return this.opt.camp?.fst || null; if (!this.rl || team !== 0) return null; const A = this.base[0], i = this.side.findIndex((_, k) => this.foe(k, 0)), F = this.base[i]; if (this.peace && F && Math.hypot(F.x - x, F.z - z) < Math.hypot(A.x - x, A.z - z)) return this.opt.camp?.fst || this.teams[i].fac; return this.opt.camp?.sty || null;
   },
   rlDead(e) { if (this.rl && e.k === 'b' && e.team === 0 && !e.sold && !e.cap && e.type !== 'hq') this.teams[0].dead?.push([e.type, e.x, e.z, ...(e.rot ? [1] : [])]); }, // ที่ข้าศึกพังไว้ ชาวเมืองซ่อมให้ก่อนศึกหน้า ส่วนที่เรารื้อเองหายไปเลย
   rlPack() { // สิ่งที่ตามไปสนามหน้า
