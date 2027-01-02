@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { CLOUD } from './world.js';
 import { FAC } from './data.js';
-import { FR, SAFE, shared, UnitBatch, loadModels, poseOf } from './units3d.js';
+import { FR, SAFE, shared, UnitBatch, loadModels, metaOf, poseOf } from './units3d.js';
 const SOL = {}, PK = {}, TX = {}; let Q = 2, CAM = null;
 export const setSoldierCam = c => CAM = c, soldier = n => SOL[n];
 const grab = async f => { const r = await fetch(`assets/${f}.json`); if (!r.ok) throw new Error(f + ' ' + r.status); const M = await r.json(), b = atob(M._b), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); delete M._b; return [M, u.buffer]; };
@@ -66,7 +66,7 @@ export class SoldierBatch {
   }
   begin() { for (const l of this.L) if (l) l.n = 0; }
   push(x, y, z, yaw, clip, frame, scale, tint, flash = 0, id = 0) {
-    let k = 0; if (this.cap > 1 && CAM) { const p = CAM.position, d = Math.hypot(p.x - x, p.y - y, p.z - z) * CAM.fov / 32; k = d < CUT[Q][0] ? 0 : d < CUT[Q][1] ? 1 : 2; }
+    let k = 0; if (this.cap > 1 && CAM) { const p = CAM.position, d = Math.hypot(p.x - x, p.y - y, p.z - z) * CAM.fov / 32; const e = d * (this.far || 1); k = e < CUT[Q][0] && !this.zs ? 0 : e < CUT[Q][1] ? 1 : 2; }
     while (k < 2 && !this.L[k]) k++; const l = this.L[k]; if (l.n >= this.cap) return; const i = l.n++ * 4, h = hash(id), [p, a, t] = l.a; if (!clip && h > .55 && !this.ride) clip = 4; // ท่ายืนสองแบบ
     p.array[i] = x; p.array[i + 1] = y; p.array[i + 2] = z; p.array[i + 3] = yaw; a.array[i] = clip; a.array[i + 1] = frame; a.array[i + 2] = this.ride ? scale : scale * (.965 + .07 * hash(id + .5)); a.array[i + 3] = h; t.array[i] = tint.r; t.array[i + 1] = tint.g; t.array[i + 2] = tint.b; t.array[i + 3] = flash;
   }
@@ -84,6 +84,12 @@ const AR = f => f === 'mughal' ? ['ea_mughal'] : [], SIG = ['ay_ecrew', 'feather
 // คนขี่ม้าและพลปืนใหญ่ของอาณาจักรที่มีชุดคนขี่ <อาณาจักร>_rhorse _rheavy _rlord และพลปืน _ccrew
 const HS = [0, 1.44, -.04], onh = (f, n, ...x) => [['horse_b', ...x], 'horse', [[sname(f, n), 'h', 'rider', HS, 1.1]]], gun2 = (f, part, x = .88, z = -.75) => [[part], 'cannon', [[sname(f, 'ccrew'), 'match', null, [-x, .95, z], 1.2], [sname(f, 'ccrew'), 'cover', null, [x, .95, z - .3], 1.2]]];
 const onele = (f, n, k, ...x) => { const c = CREW[n](f); return [[...(k ? c[0] : ['ele_b']), ...x], c[1], c[2]]; }, RIDE = f => ({ horse: () => onh(f, 'rhorse'), cannon: () => gun2(f, 'cb_' + f) });
+// คนในเรือและคนขับเกวียน ตำแหน่งอยู่ใน crew ของโมเดลเรือ (tools/models5.py) ท่าอยู่ใน tools/soldier/boat.py
+const SHIP = { warboat: ['wb_', 'boat:6'], gunboat: ['gb_', 'boat:4'], cart: ['', 'oxcart'] }, BK = 1.12, ship = (f, u) => { // ฝีพายทั้งแถวใช้ชุดเดียว วางซ้ำตามความยาวเรือ
+  const own = FAC[f].pk && f !== 'lanna' && u !== 'cart', part = own ? SHIP[u][0] + f : u === 'cart' ? 'oxcart' : u, c = metaOf(part)?.crew; if (!c) return null; const g = n => sname(f, n), gn = f === 'arakan' && u === 'gunboat' ? 'arakan_bfer' : g('bgun'), rows = {}, men = [];
+  for (const [who, x, y, z, bone, mx] of c) if (who === 'row') { const s = mx ? 'rowL' : 'rowR'; (rows[s] ??= [g('brow'), s, 'hull', [x, y + .96, 0], BK, 0, []])[6].push(z); } else men.push(who === 'drive' ? [g('bgun'), 'drive', bone, [x, y, z], BK] : who === 'steer' ? [g('bgun'), 'steer', bone, [x, y, z], BK, 1] : who === 'cap' ? [g('bcap'), 'cap', bone, [x, y, z], BK, 1] : who === 'gnr' ? [gn, mx ? 'cover' : 'match', 'hull', [x, y, z], BK, 1] : [gn, 'mus', bone, [x, y, z], BK, 1]);
+  return () => [[part], SHIP[u][1], [...men, ...Object.values(rows)]];
+};
 const CREWF = {
   ...Object.fromEntries(['ayut', 'hongsa', 'lovek', 'lanxang'].map(f => [f, { horse: () => onh(f, 'rhorse'), cannon: () => gun2(f, 'cb_sea') }])), lanna: RIDE('lanna'), viet: RIDE('viet'), aceh: RIDE('aceh'),
   ming: { ...RIDE('ming'), general: f => onh(f, 'rlord', 'hg_ming'), elephant: f => gun2(f, 'cw_ming', .55, -1.55), elegun: f => gun2(f, 'cr_ming', .95, -.95) }, japan: { ...RIDE('japan'), general: f => onh(f, 'rlord', 'hg_japan') },
@@ -97,19 +103,22 @@ const CREWF = {
   spain: { ...RIDE('spain'), elephant: f => onh(f, 'rheavy'), general: f => onh(f, 'rlord', 'hg_spain'), elegun: f => gun2(f, 'spain_lgun', .78) },
   songhai: { ...RIDE('songhai'), elite: f => onh(f, 'relite', 'hb_songhai'), general: f => onh(f, 'rlord', 'hg_songhai'), elegun: f => [['songhai_camel'], 'horse', [[f + '_rcamel', 'h', 'rider', [0, 2.17, -.16], 1.1]]] },
   mamluk: { ...RIDE('mamluk'), elephant: f => onh(f, 'rheavy', 'hb_mamluk'), general: f => onh(f, 'rlord', 'hg_mamluk') },
-}, crewOf = (f, u) => { const F = CREWF[f]; return F ? F[u] || (FAC[f].ride ? null : CREW[u]) : CREW[u]; };
+}, crewOf = (f, u) => { if (SHIP[u]) return ship(f, u); const F = CREWF[f]; return F ? F[u] || (FAC[f].ride ? null : CREW[u]) : CREW[u]; };
 let crewOk = false; const cut = n => { const i = n.lastIndexOf('_'), f = n.slice(0, i); return [f === 'ay' ? 'ayut' : f, n.slice(i + 1)]; };
 export const crew = n => { if (!crewOk || SOL[n]) return false; const [f, u] = cut(n); const C = (f === 'ayut' || ARMY.has(f)) && crewOf(f, u); return !!C && C(f)[2].every(m => SOL[m[0]]); };
 export const loadCrew = lv => Promise.all([loadModels('m_common'), loadModels('m_ayr'), loadSoldiers('ayr', lv)]).then(r => crewOk = r[2], e => { console.warn('crew', e); return false; });
 export class CrewBatch {
   constructor(name, cap, scene, shadow = true) {
-    const [f, u] = cut(name), [parts, kind, men] = crewOf(f, u)(f), P = poseOf(parts[0], kind), g = this.mesh = new THREE.Group(); scene.add(g); this.b = [new UnitBatch(parts, kind, cap, g, shadow), ...men.map(([n, set, bone, at, k]) => {
-      const o = SOL[n], h = o.m.hip, j = bone && P.i(bone), L = new THREE.Matrix4().makeScale(k, k, k).setPosition(at[0] - h[0] * k, bone ? at[1] - h[1] * k : 0, at[2] - h[2] * k), M = new THREE.Matrix4(), d = P.d;
+    const [f, u] = cut(name), [parts, kind, men] = crewOf(f, u)(f), P = poseOf(parts[0], kind), g = this.mesh = new THREE.Group(); scene.add(g); this.cart = kind === 'oxcart'; this.b = [new UnitBatch(parts, kind, cap, g, shadow), ...men.map(([n, set, bone, at, k, feet, zs]) => {
+      const o = SOL[n], h = o.m.hip, j = bone && P.i(bone), L = new THREE.Matrix4().makeScale(k, k, k).setPosition(at[0] - h[0] * k, !bone ? 0 : feet ? at[1] : at[1] - h[1] * k, at[2] - h[2] * k), M = new THREE.Matrix4(), d = P.d;
       const seat = r => { const o = (r * P.nb + j) * 12; return M.set(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], d[o + 6], d[o + 7], d[o + 8], d[o + 9], d[o + 10], d[o + 11], 0, 0, 0, 1).multiply(L); };
-      return new SoldierBatch(n, cap, g, shadow, bones(o.m, o.B, o.m.sets[set], bone ? seat : () => L)); // ไม่มีกระดูก = ยืนบนพื้นเอง
+      const b = new SoldierBatch(n, cap * (zs?.length || 1), g, shadow, bones(o.m, o.B, o.m.sets[set], bone ? seat : () => L)); if (SHIP[u]) b.far = zs ? 3 : 2; if (zs) b.zs = zs; return b; // ไม่มีกระดูก = ยืนบนพื้นเอง
     })]; g.material = { dispose: () => this.b.forEach(b => b.mesh.material.dispose()) }; this.g = { dispose: () => this.b.forEach(b => b.g.dispose()) };
   }
   begin() { for (const b of this.b) b.begin(); }
-  push(x, y, z, yaw, clip, frame, scale, tint, flash, id = 0) { this.b.forEach((b, i) => b.push(x, y, z, yaw, clip, frame, scale, tint, flash, i ? id * 3.1 + i * 7.7 : id)); }
+  push(x, y, z, yaw, clip, frame, scale, tint, flash, id = 0) {
+    const c = this.cart ? (clip === 4 ? 0 : clip === 2 ? 1 : clip) : clip; // เกวียนบรรทุกข้าวใช้ท่าโจมตีเป็นท่าเดิน
+    this.b.forEach((b, i) => { const q = i ? id * 3.1 + i * 7.7 : id; if (!b.zs) return b.push(x, y, z, yaw, i ? c : clip, frame, scale, tint, flash, q); const s = Math.sin(yaw) * scale, k = Math.cos(yaw) * scale; b.zs.forEach((dz, j) => b.push(x + s * dz, y, z + k * dz, yaw, c, c < 2 ? (frame + j * .12 * FR / 6.2832) % FR : frame, scale, tint, flash, q + j * 5.3)); }); // พายไล่จังหวะกันตามลำเรือ
+  }
   end() { for (const b of this.b) b.end(); }
 }
