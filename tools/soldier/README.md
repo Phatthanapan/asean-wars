@@ -20,3 +20,7 @@
 - ส่งออก: `python export.py /tmp/sol ../../site/assets hongsa` แล้วใส่ชื่ออาณาจักรใน `ARMY` ของ `site/js/soldier3d.js`
 - เทียบภาพ: `OLD=1 node test/armies.mjs old hongsa` กับ `node test/armies.mjs new hongsa`
 - ถ้าผ้าจำลองพัง `garment.py` จะหยุดพร้อมข้อความ ให้เปลี่ยนรูปร่างคน (`mus`, `wt`) เล็กน้อยแล้วปั้นใหม่
+
+คนขี่ม้าและพลปืนใหญ่ของ 13 อาณาจักรเดิมอยู่ใน `RIDERS` ท้าย `men_east.py` ส่วนใหญ่ใช้ตัวพลหอกและพลปืน เพิ่มแค่ท่าจาก `anim7.py`
+- ปืนใหญ่ รถศึก และเกราะม้าแบบไม่มีคนเติมด้วย `python tools/models5.py` ต้องรันซ้ำถ้าสร้าง `m_<อาณาจักร>.json` ใหม่
+- ดูภาพ: `node test/riders.mjs new ming,japan` ใส่ `SIDE=1` ถ้าจะดูด้านข้างใกล้ๆ

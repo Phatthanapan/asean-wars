@@ -82,9 +82,14 @@ const AR = f => f === 'mughal' ? ['ea_mughal'] : [], SIG = ['ay_ecrew', 'feather
   elegun: () => [['eleg_b'], 'elegun', [['ay_emahout', 'neck', 'rider', [0, 2.93, .82], 1.1], ['ay_ecrew', 'gun', 'gnr', [-.17, 2.98, -.58], 1.1]]],
 };
 // คนขี่ม้าและพลปืนใหญ่ของอาณาจักรที่มีชุดคนขี่ <อาณาจักร>_rhorse _rheavy _rlord และพลปืน _ccrew
-const HS = [0, 1.44, -.04], onh = (f, n, ...x) => [['horse_b', ...x], 'horse', [[`${f}_${n}`, 'h', 'rider', HS, 1.1]]], gun2 = (f, part, x = .88, z = -.75) => [[part], 'cannon', [[f + '_ccrew', 'match', null, [-x, .95, z], 1.2], [f + '_ccrew', 'cover', null, [x, .95, z - .3], 1.2]]];
+const HS = [0, 1.44, -.04], onh = (f, n, ...x) => [['horse_b', ...x], 'horse', [[sname(f, n), 'h', 'rider', HS, 1.1]]], gun2 = (f, part, x = .88, z = -.75) => [[part], 'cannon', [[sname(f, 'ccrew'), 'match', null, [-x, .95, z], 1.2], [sname(f, 'ccrew'), 'cover', null, [x, .95, z - .3], 1.2]]];
 const onele = (f, n, k, ...x) => { const c = CREW[n](f); return [[...(k ? c[0] : ['ele_b']), ...x], c[1], c[2]]; }, RIDE = f => ({ horse: () => onh(f, 'rhorse'), cannon: () => gun2(f, 'cb_' + f) });
 const CREWF = {
+  ...Object.fromEntries(['ayut', 'hongsa', 'lovek', 'lanxang'].map(f => [f, { horse: () => onh(f, 'rhorse'), cannon: () => gun2(f, 'cb_sea') }])), lanna: RIDE('lanna'), viet: RIDE('viet'), aceh: RIDE('aceh'),
+  ming: { ...RIDE('ming'), general: f => onh(f, 'rlord', 'hg_ming'), elephant: f => gun2(f, 'cw_ming', .55, -1.55), elegun: f => gun2(f, 'cr_ming', .95, -.95) }, japan: { ...RIDE('japan'), general: f => onh(f, 'rlord', 'hg_japan') },
+  joseon: { ...RIDE('joseon'), elephant: f => onh(f, 'rheavy', 'hb_joseon'), general: f => onh(f, 'rlord', 'hg_joseon'), elegun: f => gun2(f, 'cr_joseon', .95, -.95) },
+  mughal: { ...RIDE('mughal'), elite: f => onh(f, 'relite', 'hb_mughal'), elegun: f => [['cm_mughal'], 'horse', [[f + '_rcamel', 'h', 'rider', [0, 2.16, -.46], 1.1]]] },
+  mataram: { ...RIDE('mataram'), elegun: f => gun2(f, 'cl_mataram', .78) }, portu: { ...RIDE('portu'), general: f => onh(f, 'rlord', 'hg_portu'), elegun: f => gun2(f, 'cl_portu', .78) },
   arakan: { ...RIDE('arakan'), general: f => onele(f, 'general', 0, 'gp_arakan') }, makas: { ...RIDE('makas'), general: f => onh(f, 'rlord', 'hg_makas'), elegun: f => gun2(f, 'makas_lgun', .62, -.95) },
   vijaya: { ...RIDE('vijaya'), elephant: f => onele(f, 'elephant', 0, 'eb_vijaya'), general: f => onele(f, 'general', 0, 'gp_vijaya', 'eb_vijaya'),
     elegun: f => [['ele_b', 'hd_vijaya'], 'elephant', [['ay_emahout', 'neck', 'rider', [0, 2.93, .82], 1.1], [f + '_rbow', 'h', 'body', [-.24, 3.06, -.10], 1.05], [f + '_rbow', 'h', 'body', [.26, 3.06, -.45], 1.05], [f + '_rbow', 'h', 'body', [-.20, 3.06, -.85], 1.05]]] },
