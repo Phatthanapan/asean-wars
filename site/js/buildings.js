@@ -192,6 +192,7 @@ export function makeKit(T) {
   };
   const teamMats = {};
   return {
+    has: (t, f, c) => !!cache[t + f + c.getHexString()], drop(t, f, c) { const k = t + f + c.getHexString(); for (const m in cache[k]) cache[k][m].dispose(); delete cache[k]; }, // คืนหน่วยความจำของแบบที่สร้างมาแค่ถ่ายไอคอน
     MAT, royal: f => !!GR[f], geos(type, fac, tint) { this.build(type, fac, tint); return cache[type + fac + tint.getHexString()]; }, build(type, fac, tint) {
       const key = type + fac + tint.getHexString(); if (!cache[key]) { const b = new B(); seed.v = 77 + type.length * 13; b.S = S0 = STY[fac]; make[type](b, STY[fac], [tint.r * .8, tint.g * .8, tint.b * .8], fac); cache[key] = b.done(); }
       const g = new THREE.Group(); for (const k in cache[key]) { const m = new THREE.Mesh(cache[key][k], MAT[k]); m.castShadow = m.receiveShadow = true; g.add(m); } return g;
