@@ -6,9 +6,9 @@ import numpy as np, bl, paint, hpaint; from core import *; from PIL import Image
 _s = iu.spec_from_file_location('sbuild', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'soldier', 'build.py')); SB = iu.module_from_spec(_s); _s.loader.exec_module(SB)
 SZ = int(os.environ.get('SZ', 2048)); T0 = time.time(); log = lambda *a: print(*a, round(time.time()-T0, 1), flush=True)
 def person(n, out):
-    import heroes, guards; bl.reset(); c_ = f'{out}/{n}.man'
+    import heroes, guards, kings; bl.reset(); c_ = f'{out}/{n}.man'
     if os.environ.get('REUSE') and os.path.exists(c_): d = pickle.load(open(c_, 'rb'))
-    else: m = heroes.HERO[n](); d = dict(b=m.b, parts=m.parts, pal=m.pal, skin=getattr(m, 'skin', 'young_asian_male')); pickle.dump(d, open(c_, 'wb'))
+    else: m = heroes.HERO[n](); d = dict(b=m.b, parts=m.parts, pal=m.pal, skin=getattr(m, 'skin', 'young_asian_male'), tone=getattr(m, 'tone', None)); pickle.dump(d, open(c_, 'wb'))
     if hasattr(heroes, 'PAL_'): d['pal'] = heroes.PAL_.get(n, d['pal'])
     b = d['b']; bv, bf, W = b['v'], b['f'], b['W']; P_ = {p['name']: p for p in d['parts']}; sh, jo = P_.get('shirt'), P_.get('jong'); do = [P_[k] for k in ('dou', 'collar') if k in P_]
     if sh and do: sh['v'] = SB.tuck(sh['v'], sh['f'], do, .006)[0]
@@ -17,11 +17,12 @@ def person(n, out):
     parts = [dict(name='body', v=bv[u], f=mp[bf[k]], uv=b['uv'][k], W=W[u], mat='skin', imp=1.15, lod=(4200, 1100, 340), keep=np.clip(hd*(bv[u][:, 2] > .04)+.3*hn, 0, 1))]+d['parts']
     parts[0]['eyes'] = [(np.array(c), r) for c, r in b['eyes'].values()]; ey = np.mean([c for c, _ in b['eyes'].values()], 0); q = bv[(np.abs(bv[:, 0]) < .006) & (bv[:, 1] < ey[1]-.045) & (bv[:, 1] > ey[1]-.085)]; i = q[:, 2].argmax(); parts[0]['lip'] = q[i]; q = bv[(np.abs(bv[:, 0]) < .006) & (bv[:, 1] < ey[1]-.055) & (bv[:, 1] > ey[1]-.085)]; parts[0]['lips'] = q[q[:, 2].argmax()]-np.array([0, .008, 0]) # lip = ใต้จมูก (หนวด) lips = กลางปาก
     for p in parts: p['ex'] = {'wpn': 4, 'off': 8, 'aux': 12}.get(BN[p['W'].sum(0).argmax()], 0)
-    assemble(n, out, parts, dict(skin=d['skin'], pal=d['pal']), dict(J=b['J']), hw=lambda q: W[u][:, BI['head']][q].mean())
+    assemble(n, out, parts, dict(skin=d['skin'], pal=d['pal'], **({'tone': d['tone']} if d.get('tone') else {})), dict(J=b['J']), hw=lambda q: W[u][:, BI['head']][q].mean())
 def mount(kind, out, pal):
-    import heroes, mounts; bl.reset(); c_ = f'{out}/{kind}.man'; n = f'{kind}_{pal}'
+    import heroes, mounts, kmounts; bl.reset(); c_ = f'{out}/{kind}.man'; n = f'{kind}_{pal}'
     if os.environ.get('REUSE') and os.path.exists(c_): parts = pickle.load(open(c_, 'rb'))
     else: parts = mounts.MOUNT[kind](); pickle.dump(parts, open(c_, 'wb'))
+    for p in parts: p['em'] = mounts.PAL[pal].get('em')
     assemble(n, out, parts, dict(pal=mounts.PAL[pal]), dict(mount=kind), ao=.9)
 def assemble(n, out, parts, man, meta, hw=None, ao=.35):
     for o in list(bl.bpy.data.objects): bl.bpy.data.objects.remove(o)
@@ -45,6 +46,7 @@ def assemble(n, out, parts, man, meta, hw=None, ao=.35):
         q = pid == i
         if not q.any(): continue
         Q, e = P[q], 2e-4; nn = nh[q]
+        if p['mat'] == 'wrap': A[q] = np.maximum(A[q], .72)   # ร่องผ้าโพกไม่ให้มืดเป็นรอยดำ
         def gr(h): return np.stack([(h(Q+np.eye(3)[j]*e)-h(Q-np.eye(3)[j]*e))/(2*e) for j in range(3)], 1)
         if p['mat'] in ('hide', 'earskin'): g = gr(lambda x: hpaint.hide_h(x, p))*.9
         else:

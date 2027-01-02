@@ -3,7 +3,7 @@ import sys, os, json, base64, pickle; sys.path.insert(0, os.path.join(os.path.di
 import numpy as np, anim; from core import *; from PIL import Image
 K = .6   # ย่อพาหนะตอนเก็บ เพราะพิกัด 16 บิตเก็บได้ไม่เกิน 4 เมตร แล้วขยายคืนด้วยกระดูก
 def main(src, dst, h, mt, set_='neck'):
-    import mounts, pose, guards; lo, hi = bytearray(), bytearray(); ML, MH_ = {}, {}
+    import mounts, pose, guards, kings, kmounts; lo, hi = bytearray(), bytearray(); ML, MH_ = {}, {}
     def put(b, a):
         while len(b) % 4: b.append(0)
         o = len(b); b.extend(a.tobytes()); return o
