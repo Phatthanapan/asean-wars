@@ -5,8 +5,8 @@ def tag(m):
     return m.parts
 def base(y=4.60, h=.74): m = gear.Mount(); m.beast(); m.saddle(); m.head(); m.harness(); m.seat(); m.flags(y=y, h=h, w=.56); return m
 def ele(): m = base(); chat.chat(m, 9); return tag(m)          # เศวตฉัตรเก้าชั้น ของกษัตริย์
-def ele_s(): m = base(); chat.chat(m, 7, r0=.56, r1=.20); return tag(m)   # เจ็ดชั้น ของพระอัครมเหสี
-def ele_g(): m = base(); chat.chat(m, 9, r0=.66, r1=.18); return tag(m)   # ฉัตรทองเก้าชั้น
+def ele_s(): m = base(); chat.chat(m, 7, r0=.48, r1=.15, gap=(.100, .235)); return tag(m)   # เจ็ดชั้น ของพระอัครมเหสี
+def ele_g(): m = base(); chat.chat(m, 9, r0=.54, r1=.13); return tag(m)   # ฉัตรทองเก้าชั้น
 def ele_b():                                                   # ร่มขาวสามคันแบบพม่า ไม่ซ้อนชั้น
     m = base(y=4.30, h=.66); chat.single(m, V(0, 2.72, -1.02), V(0, 5.30, -1.20), .66, rows=2)
     for sd in (-1, 1): chat.single(m, V(sd*.26, 2.72, -.98), V(sd*.66, 4.78, -1.02), .44, H=.085, lod=(700, 220, 80), k=.8, drops=12)

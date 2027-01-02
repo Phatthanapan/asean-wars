@@ -91,7 +91,7 @@ def color(p, P, N, ao, uv, man):
         c, r = paint.color('skin', P, N, ao, uv, p, man); c = c*C(*man.get('tone', (1.0, .94, .90))); ln = 0*x; br = 0*x
         for e, R in p['eyes']:
             s = np.sign(e[0]); dx, dy = (x-e[0])*s, y-e[1]; d = np.sqrt((P-e)**2@np.ones(3)); f = z > e[2]-.01
-            by = .0235+.0065*np.sin(np.clip((dx+.020)/.046, 0, 1)*2.3)-.004*sm(.016, .030, dx); w = .0052*man['pal'].get('browk', 1.)*sm(.009, .0155, np.abs(x))*sm(-.026, -.016, dx)*(1-.75*sm(.008, .032, dx))+.0004; hair = .78+.22*np.sin((dx*2+dy*1.2)*2600); br = np.maximum(br, sm(w, w*.35, np.abs(dy-by))*hair*f*(np.abs(dx) < .034))
+            by = .0235+.0065*np.sin(np.clip((dx+.020)/.046, 0, 1)*2.3)-.004*sm(.016, .030, dx); w = .0052*man['pal'].get('browk', 1.)*sm(.009, .0155, np.abs(x))*sm(-.026, -.016, dx)*(1-.75*sm(.008, .032, dx))+.0004; hair = .78+.22*np.sin((dx*2+dy*1.2)*2600); br = np.maximum(br, sm(w, w*.35, np.abs(dy-by))*hair*f*(np.abs(dx) < .034)*sm(.007, .012, np.abs(x)))
             up = dy > -.001+.05*np.abs(dx); ln = np.maximum(ln, sm(R*1.22, R*1.06, d)*up*.9*f); ln = np.maximum(ln, sm(R*1.16, R*1.05, d)*(~up)*.35*f); ln = np.maximum(ln, .30*sm(.0016, .0004, np.abs(dy-.0135+dx*dx*9))*(np.abs(dx) < .018)*f)
         k = man.get('brow', .92); c = mix(c, C(.055, .038, .030)*O, np.clip(br*k+ln, 0, 1)); lp = p.get('lip'); lq = p.get('lips', lp); 
         if lp is not None: q = np.maximum(np.abs(x)/.025, np.abs(y-lq[1]+.10*x*x/.03)/(.0125*(1-.55*np.clip(np.abs(x)/.025, 0, 1)**2))); c = mix(c, c*C(1.02, .70, .66), .75*sm(1.05, .7, q)*(z > lq[2]-.020)*man.get('lips', .6))
@@ -117,12 +117,13 @@ def color(p, P, N, ao, uv, man):
     if m == 'coat':   # ขนม้า
         b = C(*T.get('coat', (.115, .050, .026)))*O; dp = crack(P+.02*np.stack([n2, n1, n2], 1), .085, 7); b = b*(.84+.16*n2+.22*n1+.05*(n3-.5)+.16*sm(.05, .5, dp)*(y > .9))[:, None]; b = mix(b, b*.55, .6*sm(1.30, 1.42, y)*(z < .5)+.5*sm(.98, .84, y)); leg = sm(.78, .50, y); b = mix(b, C(.020, .016, .016)*O, np.clip(leg*.92+.55*sm(.13, .30, z-1.06)*sm(1.80, 1.50, y)*(z > 1.05), 0, 1)); sk = sm(.19, .15, y)*(np.abs(z+.6) < .35)*(x > 0); b = mix(b, C(.70, .66, .60)*O*(.9+.2*n2)[:, None], sk); bl_ = sm(.030, .022, np.hypot(x*1.1, (y-1.80)*.42))*(z > 1.0); b = mix(b, C(.78, .74, .68)*O, bl_); return b*(.50+.50*cav)[:, None], .62+.14*n2
     if m == 'black': return C(.028, .025, .028)*O*(.8+.7*n2)[:, None]*dk, .24+.18*n2
+    if m == 'fringe' and p.get('gilt'): H = p['H']; g = aa(np.minimum.reduce([H-.013-v, lotus(u, H-.014-v, .0240, H*.52), np.abs(v-.010)-.003]), .0014); return mix(C(*PAL[T.get('parasol', 'cream')])*O*(.90+.12*n2)[:, None], gold(), g)*dk, .7-.25*g
     if m == 'fringe': k = p['H']/.11; g = aa(np.minimum.reduce([lotus(u, p['H']-.006*k-v, .0289*k, .045*k), np.abs(v-.016*k)-.004*k, np.abs(v-.030*k)-.0018*k]), .0016); return mix(C(*PAL[T.get('parasol', 'cream')])*O*(.84+.2*n2)[:, None], gold(), g)*dk, .7-.2*g
     if m == 'redcord': return C(.45, .035, .03)*O*(.75+.35*np.sin((u+v)*2*math.pi/.008)**2)[:, None]*dk, .8+0*x
     if m == 'hoof': return C(.10, .085, .075)*O*(.8+.5*n2)[:, None]*dk, .45+.1*n2
     if m == 'mane': g = noise(np.stack([x*200, y*16, z*200], 1), 1, 6, 3); return C(.018, .015, .016)*O*(.8+.9*g)[:, None]*(.6+.4*cav)[:, None], .50+.1*n2
     if m == 'parasol':
-        a = np.arctan2(x-p['c'][0], z-p['c'][2]); r = np.hypot(x-p['c'][0], z-p['c'][2]); R_ = p['R']; w_ = 2*math.pi/p.get('ribs', 16); q = min(1, R_/.60); d = np.minimum.reduce([np.abs(R_-.012*q-r)-.008*q, lotus(a*R_, R_-.030*q-r, R_*w_/2, .060*q), np.abs(r-R_*.60)-.0035*q, np.abs(wrap(a, w_))*r-.0024*q, flower(wrap(a+w_/2, w_)*R_*.78, r-R_*.72, .030*q)]); g = aa(d, .0020); return mix(C(*PAL[T.get('parasol', 'cream')])*O*(.90+.16*n2)[:, None], gold(), g)*dk, .70-.2*g
+        a = np.arctan2(x-p['c'][0], z-p['c'][2]); r = np.hypot(x-p['c'][0], z-p['c'][2]); R_ = p['R']; w_ = 2*math.pi/p.get('ribs', 16); q = min(1, R_/.60); d = np.minimum.reduce([np.abs(R_-.012*q-r)-.008*q, lotus(a*R_, R_-.030*q-r, R_*w_/2, .060*q), np.abs(r-R_*.60)-.0035*q, np.abs(wrap(a, w_))*r-.0024*q-.0012*p.get('gilt', 0), flower(wrap(a+w_/2, w_)*R_*.78, r-R_*.72, .030*q)]); g = aa(d, .0020); return mix(C(*PAL[T.get('parasol', 'cream')])*O*(.90+.16*n2)[:, None], gold(), g)*dk, .70-.2*g
     if m == 'redlac': return C(.30, .030, .022)*O*(.8+.5*n2)[:, None]*dk, .26+.2*n2
     if m == 'shaft': r = np.abs(wrap(z, .22)); g = aa(np.minimum(np.abs(r-.0)-.010, np.abs(r-.020)-.003), .0015); return mix(C(.26, .025, .02)*O*(.8+.5*n2)[:, None], gold(), g), .30+.15*n2
     if m == 'cushion': d = diaper(x, z, .11, .11); return mix(C(*PAL[T.get('saddle', 'red')])*O*(.9+.3*n2)[:, None], gold(), aa(d, .002))*dk, .8+0*x
