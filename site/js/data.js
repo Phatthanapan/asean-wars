@@ -74,7 +74,7 @@ export const ELITE = { // หน่วยเฉพาะแต่ละฝ่า
 };
 export const BL = {
   hq: { name: 'วังหลวง', sh: 'วัง', cost: 0, time: 1, hp: 3600, pop: 16, sight: 34, desc: 'เสียวังหลวงคือแพ้ศึก' },
-  house: { name: 'หมู่บ้านไพร่', sh: 'หมู่บ้าน', cost: 100, time: 9, hp: 620, pop: 12, sight: 18, desc: 'เพิ่มเพดานไพร่พล 12' },
+  house: { name: 'หมู่บ้านไพร่', sh: 'หมู่บ้าน', cost: 100, time: 9, hp: 620, pop: 20, sight: 18, desc: 'เพิ่มเพดานไพร่พล 20' },
   granary: { name: 'ยุ้งฉาง', sh: 'ยุ้งฉาง', cost: 350, time: 14, hp: 1000, sight: 20, desc: 'รับข้าว และแถมเกวียน 1 เล่ม' },
   barracks: { name: 'ค่ายทหาร', sh: 'ค่ายทหาร', cost: 250, time: 13, hp: 1200, sight: 22, req: 'granary', desc: 'ฝึกทหารราบ' },
   foreign: { name: 'หมู่บ้านต่างชาติ', sh: 'ต่างชาติ', cost: 420, time: 17, hp: 1200, sight: 22, req: 'barracks', desc: 'การค้าให้เสบียง +3/วินาที ปลดล็อกปืนไฟ' },
