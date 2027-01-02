@@ -144,11 +144,11 @@ def _(): m = java(None, mus=.74, age=.3); m.armcloth(); pike(m, 3.5, 1.2); retur
 @mk('mataram_bow')
 def _(): m = java('vest', age=.05); bow(m); quiver(m); return m
 @mk('mataram_gun')
-def _(): m = java(BK); musket(m); bandolier(m); return m
+def _(): m = java(BK, mus=.72, wt=.40, age=.12); musket(m); bandolier(m); return m
 @mk('mataram_elite', 'sword')
 def _(): m = java(None, 'kuluk', mus=.84, wt=.36); crossband(m, both=False); m.armcloth('brass'); sabre(m, L=.50, w=.026, curve=.02, belly=.3); disk(m, R=.20, c=(.36, .07, .05)); return m
 @mk('mataram_ewar')
-def _(): m = java('vest'); pike(m, 2.5, .9); return m
+def _(): m = java('vest', mus=.76, wt=.40, age=.3); pike(m, 2.5, .9); return m
 @mk('mataram_elord')
 def _(): m = base(mus=.62, wt=.56, age=.42); m.jong(ky=.56, mat='jonggold'); skirt(m, (.66, .55, .38), 'batik', hy=.50, flare=.075); m.sash(); collar(m); m.armcloth('brass'); kris(m); m.hair(); kuluk(m, c=(.80, .78, .73)); m.eyes(); pike(m, 2.5, .9); return m
 # ---------- โปรตุเกส ----------

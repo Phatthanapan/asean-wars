@@ -56,6 +56,7 @@ def crumpled(v, f):
 def sew(B, body_ob, v, f, pin, cls, lv=1, over=None, **k):
     r = sew1(B, body_ob, v, f, pin, cls, lv, over, **k); c = crumpled(r[0], r[1])
     if c > .022: r = sew1(B, body_ob, v, f, pin, cls, lv, over, **{**k, 'self_col': False, 'grow': k.get('grow', .08)*.5}); print('ผ้ายับเกิน ทำใหม่', c, crumpled(r[0], r[1]))
+    if np.ptp(r[0], axis=0).max() > np.ptp(v, axis=0).max()+.5 or crumpled(r[0], r[1]) > .03: raise RuntimeError('ผ้าจำลองพัง')
     return r
 def sew1(B, body_ob, v, f, pin, cls, lv=1, over=None, **k):
     o = bl.mesh('cl', v, f); bl.unwrap(o, cls); import bpy; col = [body_ob]+([bl.mesh('under', *over)] if over else []); r = bl.cloth(o, col, pin, **k)
