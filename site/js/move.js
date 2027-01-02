@@ -1,10 +1,10 @@
 // ย้ายเซฟไปเครื่องอื่น: รหัส 6 ตัวเมื่อเปิดสองเครื่องพร้อมกัน (ใช้ห้องของ net.js) หรือไฟล์กับข้อความเมื่อเปิดพร้อมกันไม่ได้
 // เซฟที่รับมาเป็นข้อมูลจากภายนอก ต้องผ่าน check() ก่อนเขียนลงเครื่องทุกครั้ง ไฟล์นี้ไม่ยุ่งกับสนามรบ
-import * as W from './world.js'; import { city } from './geo.js'; import { FAC, UN, BL } from './data.js'; import { DIFF } from './sim.js'; import { SCEN } from './scen.js';
+import * as W from './world.js'; import { city } from './geo.js'; import { FAC, UN, BL } from './data.js'; import { DIFF } from './sim.js'; import { SCEN } from './scen.js'; import { isHero } from './heroes.js';
 import * as Net from './net.js'; import { VERSION } from './version.js'; import { ios } from './screen.js';
 const HEAD = 'AWSAVE1.', MAXT = 3e6, MAXJ = 16e6, own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), isO = o => !!o && typeof o === 'object' && !Array.isArray(o), int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, num = v => typeof v === 'number' && Number.isFinite(v);
 // save = ศึกที่ค้างทั่วไป csave = ศึกพิชิตโลกที่ค้าง camp = เมืองและยศของโหมดพิชิตโลก ค่ากราฟิกกับเสียงไม่ย้าย เพราะขึ้นกับเครื่อง
-const KEYS = ['save', 'csave', 'camp', 'conq', 'hist', 'pick', 'helped', 'scdiff'];
+const KEYS = ['save', 'csave', 'camp', 'conq', 'hist', 'pick', 'helped', 'scdiff', 'hero'];
 
 /* ---------- แปลงเป็นข้อความ ---------- */
 const b64 = b => { let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(t); };
@@ -35,7 +35,7 @@ function tidy(v, c, dep = 0) { // โครงสร้างทั่วไป:
 const okMap = m => typeof m === 'string' && m.length < 90 && (own(W.MAPS, m) || (W.isWorld(m) && /^w:[^|@]+\|[^|@]+(@(2c|[34]))?$/.test(m) && W.baseId(m).slice(2).split('|').every(n => city(n))));
 const okFacs = L => Array.isArray(L) && L.length > 1 && L.length < 5 && L.every(f => own(FAC, f)) && new Set(L).size === L.length, okSides = (L, n) => L == null || (Array.isArray(L) && L.length === n && L.every(v => int(v, 0, 3)));
 function battle(s) { // ศึกที่ค้างหนึ่งศึก
-  const n = s?.facs?.length, gen = g => isO(g) && int(g.lv, 1, 9) && num(g.xp) && isO(g.cd); if (!isO(s) || s.over || !okFacs(s.facs) || !okSides(s.sides, n) || !(s.seats == null || (Array.isArray(s.seats) && s.seats.length === n && s.seats.every(v => int(v, 0, 9))))) return false;
+  const n = s?.facs?.length, gen = g => isO(g) && int(g.lv, 1, 9) && num(g.xp) && isO(g.cd) && (g.hero == null || isHero(g.hero)) && (g.hs == null || int(g.hs, 0, 1)) && (g.rn == null || num(g.rn)); if (!isO(s) || s.over || !okFacs(s.facs) || !okSides(s.sides, n) || !(s.seats == null || (Array.isArray(s.seats) && s.seats.length === n && s.seats.every(v => int(v, 0, 9))))) return false;
   if (!okMap(s.map || 'land') || !own(DIFF, s.diff || 'easy') || !(s.me == null || int(s.me, 0, n - 1)) || !num(s.t) || s.t < 0 || !int(s.tick, 0, 1e9) || !int(s.id, 1, 1e9)) return false;
   if (!Array.isArray(s.T) || s.T.length !== n || !s.T.every(t => isO(t) && num(t.rice) && gen(t.gen) && typeof t.exp === 'string' && /^[01]+$/.test(t.exp) && t.exp.length === s.T[0].exp.length && Number.isInteger(Math.sqrt(t.exp.length)))) return false;
   if (!Array.isArray(s.rice) || !s.rice.every(num) || !(s.dom == null || (Array.isArray(s.dom) && s.dom.every(num))) || !(s.cities == null || (Array.isArray(s.cities) && s.cities.every(c => Array.isArray(c) && typeof c[0] === 'string' && int(c[1], -1, n - 1))))) return false;
@@ -56,7 +56,7 @@ export function check(d) { // คืน { ช่อง: ค่า } เฉพา
   const bad = () => new Error('เซฟนี้เสียหาย จึงไม่ได้นำเข้า เซฟในเครื่องนี้ยังอยู่ครบ'), o = {}; try { tidy(d, { n: 0 }); } catch { throw bad(); }
   if (d.save) { if (!battle(d.save) || d.save.camp) throw bad(); o.save = d.save; } if (d.camp && !(o.camp = campaign(d.camp))) throw bad(); if (d.csave) { if (!battle(d.csave) || !d.csave.camp) throw bad(); o.csave = d.csave; }
   const pickBy = (v, f) => { const r = {}; if (isO(v)) for (const k in v) if (f(k, v[k])) r[k] = v[k]; return Object.keys(r).length ? r : null; };
-  const c = pickBy(d.conq, (k, v) => city(k) && own(FAC, v)), h = pickBy(d.hist, (k, v) => own(SCEN, k) && int(v, 1, 3)); if (c) o.conq = c; if (h) o.hist = h; if (d.helped) o.helped = 1; if (own(DIFF, d.scdiff)) o.scdiff = d.scdiff;
+  const c = pickBy(d.conq, (k, v) => city(k) && own(FAC, v)), h = pickBy(d.hist, (k, v) => own(SCEN, k) && int(v, 1, 3)); if (c) o.conq = c; if (h) o.hist = h; const hr = isO(d.hero) && pickBy(d.hero.got, (k, v) => isHero(k) && v === 1); if (hr) o.hero = { got: hr, pick: isHero(d.hero.pick) && hr[d.hero.pick] ? d.hero.pick : null }; if (d.helped) o.helped = 1; if (own(DIFF, d.scdiff)) o.scdiff = d.scdiff;
   const p = d.pick; if (isO(p) && okFacs(p.facs) && okSides(p.sides, p.facs.length) && okMap(p.map) && own(DIFF, p.diff)) o.pick = { facs: p.facs, sides: p.sides || undefined, map: p.map, diff: p.diff }; return o;
 }
 
@@ -65,7 +65,7 @@ export function plan(inc, cur) { // ดาวกับเมืองที่�
   const w = {}, lose = {}, diff = k => cur[k] && JSON.stringify(cur[k]) !== JSON.stringify(inc[k] ?? null);
   if (inc.camp || inc.csave) { w.camp = inc.camp || null; w.csave = inc.csave || null; for (const k of ['camp', 'csave']) if (diff(k)) lose[k] = cur[k]; } // สองช่องนี้เป็นเรื่องเดียวกัน ต้องมาคู่กันเสมอ
   if (inc.save) { w.save = inc.save; if (diff('save')) lose.save = cur.save; }
-  if (inc.hist) { w.hist = { ...cur.hist }; for (const k in inc.hist) w.hist[k] = Math.max(w.hist[k] || 0, inc.hist[k]); } if (inc.conq) w.conq = { ...cur.conq, ...inc.conq }; for (const k of ['helped', 'scdiff', 'pick']) if (inc[k] && !cur[k]) w[k] = inc[k]; return { w, lose };
+  if (inc.hist) { w.hist = { ...cur.hist }; for (const k in inc.hist) w.hist[k] = Math.max(w.hist[k] || 0, inc.hist[k]); } if (inc.hero) w.hero = { got: { ...cur.hero?.got, ...inc.hero.got }, pick: inc.hero.pick || cur.hero?.pick || null }; if (inc.conq) w.conq = { ...cur.conq, ...inc.conq }; for (const k of ['helped', 'scdiff', 'pick']) if (inc[k] && !cur[k]) w[k] = inc[k]; return { w, lose };
 }
 export function write(w, ls = localStorage) { // เขียนครบทุกช่องหรือไม่เขียนเลย
   const K = Object.keys(w), old = K.map(k => ls.getItem('aw_' + k)), put = (k, v) => v == null ? ls.removeItem('aw_' + k) : ls.setItem('aw_' + k, v);
@@ -75,7 +75,7 @@ export function write(w, ls = localStorage) { // เขียนครบทุ�
 /* ---------- หน้าจอ ---------- */
 export function moveUI({ $, el, store, ready, refresh, describe, ask }) {
   let room = null, text = '', sent = 0, t0 = 0, iv = 0, tell = null, busy = 0, gen = 0;
-  const all = () => { const d = {}; for (const k of KEYS) { const v = store.get(k); if (v) d[k] = v; } for (const k of ['save', 'csave']) if (d[k]?.over || !d[k]?.ents) delete d[k]; if (!d.camp) delete d.csave; return d; }, some = d => !!(d.save || d.camp || d.hist || d.conq);
+  const all = () => { const d = {}; for (const k of KEYS) { const v = store.get(k); if (v) d[k] = v; } for (const k of ['save', 'csave']) if (d[k]?.over || !d[k]?.ents) delete d[k]; if (!d.camp) delete d.csave; return d; }, some = d => !!(d.save || d.camp || d.hist || d.conq || d.hero);
   const note = (t, bad) => { const n = $('#mvn'); if (n.textContent !== t) n.textContent = t; n.hidden = !t; n.classList.toggle('bad', !!bad); };
   const list = (b, d) => b.replaceChildren(...describe(d).map(t => el('li', '', t)));
   const close = () => { clearInterval(iv); const r = room; room = null; if (r) setTimeout(() => r.close(), 1200); }; // รอให้ข้อความสุดท้ายไปถึงก่อน
