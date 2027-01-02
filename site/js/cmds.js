@@ -25,6 +25,7 @@ export function apply(S, team, c) { // คืนข้อความเมื�
     case 'ans': S.answer(team, c.y ? 1 : 0); return null;
     case 'pick': if ([0, 1, 2].includes(c.m)) S.choose(team, c.m); return null;
     case 'give': { const T = S.teams[team], o = Number.isInteger(c.to) && c.to !== team ? S.teams[c.to] : null, n = num(c.n) ? Math.min(Math.floor(c.n), Math.floor(T.rice)) : 0; if (!o || o.out || !S.ally(c.to, team)) return null; if (n < 1) return 'เสบียงไม่พอ'; T.rice -= n; o.rice += n; S.ev.push({ e: 'gift', team, to: c.to, n }); return null; }
+    case 'lev': return S.rl ? S.rlCall(team, String(c.n)) : 'เรียกทัพจากเมืองนี้ไม่ได้';
     case 'aid': return typeof c.f === 'string' ? S.aidCall(team, c.f) : S.aidMode(team, c.m);
     case 'gg': S.fall(team, 'gg'); return null;
   } return null;
