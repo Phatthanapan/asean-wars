@@ -1,0 +1,7 @@
+// นับสามเหลี่ยมของกองเรือ 24 ลำ: node test/boatcost.mjs [low|mid|high]
+import { open } from './shot.mjs';
+const q = process.argv[2] || 'low', o = await open(900, 420), p = o.p; await p.addInitScript(q => { localStorage.aw_q = JSON.stringify(q); localStorage.aw_helped = '1'; window.__noscale = 1; }, q);
+await p.goto(o.url); await p.waitForFunction(() => window.__g && !document.querySelector('#menu').hidden, null, { timeout: 90e3 }); await p.evaluate(() => __g.launch({ facs: ['ayut', 'viet'], diff: 'easy', map: 'water' })); await p.waitForFunction(() => __g.S?.teams?.[1].fac === 'viet', null, { timeout: 60e3 });
+const run = n => p.evaluate(async n => { const S = __g.S, { navAt } = await import('./js/sim.js'); S.vision = function () { for (const T of this.teams) T.vis.fill(1); }; S.vision(); let k = 0; for (let X = -20; X <= 20 && k < n; X += 6) for (let Z = -20; Z <= 20 && k < n; Z += 9) if (navAt(X, Z)) { S.addU(k % 3 ? 'warboat' : 'gunboat', k % 2, X, Z).o = { t: 'idle' }; k++; }
+  Object.assign(__g.view, { x: 0, z: 0, d: 50, yaw: .2, tx: null }); const I = __g.R.info, w = () => new Promise(r => requestAnimationFrame(r)); I.autoReset = false; for (let i = 0; i < 3; i++) await w(); I.reset(); for (let i = 0; i < 4; i++) await w(); return [k, Math.round(I.render.triangles / 4e3) + 'k', Math.round(I.render.calls / 4)]; }, n);
+console.log(q, 'ไม่มีเรือ', await run(0), 'มีเรือ', await run(24)); await o.close(); process.exit(0);
