@@ -32,7 +32,7 @@ function tidy(v, c, dep = 0) { // โครงสร้างทั่วไป:
   if (typeof v === 'string') { if (v.length > 300 && !(v.length <= 2e5 && /^[01]+$/.test(v))) throw 0; return; }
   if (Array.isArray(v)) { for (const x of v) tidy(x, c, dep + 1); return; } for (const k of Object.keys(v)) { if (k.length > 90 || k === '__proto__' || k === 'constructor' || k === 'prototype') throw 0; tidy(v[k], c, dep + 1); }
 }
-const okMap = m => typeof m === 'string' && m.length < 90 && (own(W.MAPS, m) || (W.isWorld(m) && /^w:[^|@]+\|[^|@]+(@[34])?$/.test(m) && W.baseId(m).slice(2).split('|').every(n => city(n))));
+const okMap = m => typeof m === 'string' && m.length < 90 && (own(W.MAPS, m) || (W.isWorld(m) && /^w:[^|@]+\|[^|@]+(@(2c|[34]))?$/.test(m) && W.baseId(m).slice(2).split('|').every(n => city(n))));
 const okFacs = L => Array.isArray(L) && L.length > 1 && L.length < 5 && L.every(f => own(FAC, f)) && new Set(L).size === L.length, okSides = (L, n) => L == null || (Array.isArray(L) && L.length === n && L.every(v => int(v, 0, 3)));
 function battle(s) { // ศึกที่ค้างหนึ่งศึก
   const n = s?.facs?.length, gen = g => isO(g) && int(g.lv, 1, 9) && num(g.xp) && isO(g.cd) && (g.hero == null || isHero(g.hero)) && (g.hs == null || int(g.hs, 0, 1)) && (g.rn == null || num(g.rn)); if (!isO(s) || s.over || !okFacs(s.facs) || !okSides(s.sides, n) || !(s.seats == null || (Array.isArray(s.seats) && s.seats.length === n && s.seats.every(v => int(v, 0, 9))))) return false;
