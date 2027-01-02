@@ -64,6 +64,10 @@
 
 กติกาอยู่ใน `js/dip.js` (โอกาสตอบรับ ทูตที่มาเอง การตัดไมตรี เก็บใน `dip` ของเซฟ) หน้าจออยู่ใน `js/dipui.js` กับ `dip.css` ทัพพันธมิตรในสนามรบอยู่ใน `js/aid.js` เป็นช่องผู้เล่นเพิ่มที่มี `T.aid` ไม่มีเมืองและไม่นับแพ้ชนะ `foes()` กับ `mates()` จึงข้ามช่องนี้ ทดสอบด้วย `node --preserve-symlinks test/dip.mjs`, `node test/dipui.mjs port map` และ `node test/dipui.mjs land battle` วัดผลต่อความยากด้วย `AID=300 node --preserve-symlinks test/novice.mjs normal camp5 16 casual`
 
+## แม่ทัพหลายคนและกษัตริย์
+
+กติกาอยู่ใน `js/lords.js` ช่อง 0 คือแม่ทัพหลัก 1 และ 2 คือแม่ทัพรอง 3 คือกษัตริย์ (เฉพาะโหมดพิชิตแผนที่โลก) หน่วยในสนามเก็บช่องไว้ใน `e.gs` คำสั่ง `cast` กับ `chal` ส่งช่องมาใน `g` ชื่อ อำนาจ และการพักของกษัตริย์อยู่ใน `js/king.js` ชื่อที่ผู้เล่นพิมพ์ต้องผ่าน `cleanName` ก่อนเก็บ และแสดงแบบหนีโค้ดเสมอ หน้าราชสำนักอยู่ใน `js/kingui.js` กับ `king.css` ฉัตรอยู่ใน `js/royal.js` ทดสอบด้วย `node --preserve-symlinks test/king.mjs` และ `node test/kingui.mjs pc` (หรือ `ipad`, `land`, `port` ตามด้วยอาณาจักร และ `new` สำหรับเริ่มโหมดใหม่)
+
 ## เสียง
 
 `js/audio.js` คุมเสียงรบและบรรยากาศ `js/music.js` เล่นดนตรีของแต่ละอาณาจักร ไฟล์เสียงสร้างด้วย `tools/audio.py` ทดสอบด้วย `node test/sound.mjs`, `node test/soundgame.mjs` และ `node test/soundios.mjs` โค้ดเสียงห้ามแก้ค่าใน `S` หรือเรียก `S.rnd()` เพราะศึกหลายเครื่องต้องตรงกัน
