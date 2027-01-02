@@ -5,10 +5,10 @@ export function apply(S, team, c) { // คืนข้อความเมื�
   if (!c || S.over || S.teams[team]?.out) return null; const ids = Array.isArray(c.ids) ? [...new Set(c.ids.filter(i => Number.isInteger(i) && !S.ents.get(i)?.npc))].slice(0, 200) : [], xy = num(c.x) && num(c.z) ? [lim(c.x), lim(c.z)] : null, mine = k => ids.map(i => S.ents.get(i)).filter(e => e && e.k === 'u' && e.team === team && (!k || (e.type === 'cart') === (k === 'cart')));
   if (S.sc) { if (c.k === 'sc') return S.scCmd(c); const r = S.scBars(c); if (r) return r; } // กติกาของด่าน ดู scen.js
   switch (c.k) {
-    case 'go': if (!xy) return null; S.order(team, ids, { t: c.slow ? 'move' : 'amove', x: xy[0], z: xy[1] }); return null;
+    case 'go': if (!xy) return null; S.order(team, ids, { t: c.slow ? 'move' : 'amove', x: xy[0], z: xy[1], lay: 1, mch: 1 }); return null;
     case 'hit': { const t = S.ents.get(c.id); if (t && S.foe(t.team, team)) S.order(team, ids, { t: 'attack', id: t.id }); return null; }
     case 'farm': { const L = mine('cart'); for (const e of L) { e.pad = null; if (c.back) e.back = 1; } S.order(team, L.map(e => e.id), Number.isInteger(c.f) && FIELDS[c.f] ? { t: 'harv', f: c.f } : { t: 'harv' }); return null; }
-    case 'patrol': { const P = Array.isArray(c.pts) ? c.pts.slice(0, 7).map(pt).filter(Boolean) : []; if (P.length > 1) S.order(team, ids, { t: 'patrol', pts: P }); return null; }
+    case 'patrol': { const P = Array.isArray(c.pts) ? c.pts.slice(0, 7).map(pt).filter(Boolean) : []; if (P.length > 1) S.order(team, ids, { t: 'patrol', pts: P, lay: 1 }); return null; }
     case 'stop': S.order(team, ids, { t: 'idle' }); for (const e of mine()) e.hx = null; return null;
     case 'rally': { const b = S.ents.get(c.id); if (xy && b?.k === 'b' && b.team === team) b.rally = { x: xy[0], z: xy[1] }; return null; }
     case 'build': return own(BL, c.t) && c.t !== 'hq' && c.t !== 'wall' && xy ? S.build(team, c.t, ...xy) : null;

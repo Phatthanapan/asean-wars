@@ -54,10 +54,10 @@ export const Tactics = {
   /* ---------- ขบวนทัพ ---------- */
   form(team, ids, f) {
     const us = [...new Set(ids)].map(i => this.ents.get(i)).filter(e => e && e.k === 'u' && e.team === team && e.type !== 'cart' && e.type !== 'scout' && !e.nav && !e.sam); for (const u of us) { u.fm = f; u.fa = 0; } if (!f || us.length < FMIN || us.some(u => u.tg || u.o.t === 'attack')) return; const id = us.map(u => u.id), m = us.find(u => (u.o.t === 'move' || u.o.t === 'amove') && u.o.gx != null);
-    if (m) return this.order(team, id, { t: m.o.t, x: m.o.gx, z: m.o.gz }); let x = 0, z = 0, a = 0, b = 0; for (const u of us) { x += u.x; z += u.z; a += Math.sin(u.yaw); b += Math.cos(u.yaw); } const l = Math.hypot(a, b); this.order(team, id, { t: 'amove', x: x / us.length, z: z / us.length, d: l < .01 ? [0, 1] : [a / l, b / l] });
+    if (m) return this.order(team, id, { t: m.o.t, x: m.o.gx, z: m.o.gz, lay: 1, mch: 1 }); let x = 0, z = 0, a = 0, b = 0; for (const u of us) { x += u.x; z += u.z; a += Math.sin(u.yaw); b += Math.cos(u.yaw); } const l = Math.hypot(a, b); this.order(team, id, { t: 'amove', x: x / us.length, z: z / us.length, lay: 1, d: l < .01 ? [0, 1] : [a / l, b / l] });
   },
   formUp(us, o, dx, dz, rk) { // จัดตำแหน่งตามขบวน คืน false เมื่อกลุ่มนี้ไม่ได้ตั้งขบวน
-    if (us.length < FMIN || us.some(u => u.nav || u.type === 'cart')) return false; const c = [0, 0, 0, 0]; for (const u of us) c[u.fm || 0]++; let f = 1; for (const k of [2, 3]) if (c[k] > c[f]) f = k; if (c[f] * 2 < us.length) return false; if (o.d) [dx, dz] = o.d;
+    if (us.length < FMIN || us.some(u => u.nav || u.type === 'cart')) return false; const c = [0, 0, 0, 0]; for (const u of us) c[u.fm || 0]++; let f = 1; for (const k of [2, 3]) if (c[k] > c[f]) f = k; if (c[f] * 2 < us.length) return false; if (o.d) [dx, dz] = o.d; if (o.lay) return this.rankUp(us, o, f, dx, dz);
     const L = us.map(u => [u, Math.max(1.9, u.r * 2.2)]).sort((a, b) => rk(a[0]) - rk(b[0]) || a[0].id - b[0].id), P = f === 3 ? ring(L, u => rk(u) < 2) : rows(L, f), fwd = Math.atan2(dx, dz); let sp = 99, fr = 0; for (const u of us) { const s = this.su[u.team][u.type]; if (u.type !== 'cannon') sp = Math.min(sp, s.spd); } for (const [, a, b] of P) fr = Math.max(fr, Math.hypot(a, b));
     for (const [u, a, b] of P) { const X = -dz * a + dx * b, Z = dx * a + dz * b, [x, z] = this.free(o.x + X, o.z + Z, 0, u.team); u.fm = f; u.tg = 0; u.hx = null; u.stk = 0; u.o = { t: o.t, x, z, gx: o.x, gz: o.z, sp, fr: fr + 5, fy: f === 3 ? Math.atan2(X, Z) : fwd }; } return true;
   },
