@@ -102,7 +102,7 @@ function bakeBones(bones, clips) {
   const tex = new THREE.DataTexture(data, nb * 3, FR * names.length, THREE.RGBAFormat, THREE.FloatType); tex.needsUpdate = true; return tex;
 }
 
-const META = {}, PK = {};
+const META = {}, PK = {}; export const metaOf = k => META[k];
 export function loadModels(f = 'models') { // โหลดทีละชุด ชุดที่โหลดแล้วไม่โหลดซ้ำ
   return PK[f] ??= (async () => { const r = await fetch(`assets/${f}.json`); if (!r.ok) throw new Error(f + ' ' + r.status); const M = await r.json(), b = atob(M._b), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); delete M._b; for (const k in M) { M[k].B = u.buffer; META[k] = M[k]; } })().catch(e => { delete PK[f]; throw e; });
 }

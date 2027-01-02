@@ -2,9 +2,9 @@
 รันซ้ำได้ ของที่เคยเติมจะถูกแทนที่ ถ้าสร้าง m_<f>.json ใหม่ด้วย models2/models3 ต้องรันไฟล์นี้ต่อ"""
 import sys,os,json,base64; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from models4 import *
-ADD=('cb_','cl_','cr_','cw_','cm_','hb_','hg_'); DIM=dict(pos=('<f4',3),nor=('i1',4),col=('u1',4),aux=('u1',4),bi=('u1',4),idx=('<u2',1))
+_T=f'_t{os.getpid()}.json'; ADD=('cb_','cl_','cr_','cw_','cm_','hb_','hg_'); DIM=dict(pos=('<f4',3),nor=('i1',4),col=('u1',4),aux=('u1',4),bi=('u1',4),idx=('<u2',1))
 def append(path):
-    K.write('_t.json'); T=json.load(open(K.O+'_t.json')); os.remove(K.O+'_t.json'); M_=json.load(open(K.O+path)); D=base64.b64decode(T.pop('_b')); B=base64.b64decode(M_.pop('_b')); old=[k for k in M_ if k.startswith(ADD)]
+    K.write(_T); T=json.load(open(K.O+_T)); os.remove(K.O+_T); M_=json.load(open(K.O+path)); D=base64.b64decode(T.pop('_b')); B=base64.b64decode(M_.pop('_b')); old=[k for k in M_ if k.startswith(ADD)]
     if old: B=B[:min(M_[k]['pos'] for k in old)]; [M_.pop(k) for k in old]
     for k,h in T.items():
         for q in DIM: h[q]+=len(B)
@@ -51,6 +51,41 @@ def mughal(): std('mughal',(.36,.08,.05)).bake('cb_mughal',1,1,1); k=take('cb_mu
 def mataram(): std('mataram',(.24,.13,.07)).bake('cb_mataram',1,1,1); lg_('mataram','ceb')
 def portu(): std('portu',(.33,.20,.11)).bake('cb_portu',1,1,1); lg_('portu','ber'); armor('hg_portu',(.46,.46,.48),met=.9,ro=.34,cloth=(.30,.24,.20),fin=pole(1.05,1.0,4.4))
 def lg_(f,st): c=Y.crew2; Y.crew2=lambda *a,**k:None; Y.lightgun(f,0,0,0,0,0,st); Y.crew2=c; K.OUT['cl_'+f]=take(f+'_lgun')
+# ---------- เรือและเกวียน: ตัดคนออก จำตำแหน่งไว้ใน crew ให้เกมวางทหารแบบละเอียดแทน ----------
+def boats_(file,mod,fn,names): # สร้างเรือเดิมซ้ำโดยไม่มีคน แล้วแทนที่ในไฟล์เดิม  fn=None คือ models.json
+    nop=lambda *a,**k:None; import models4 as W4; mods=(K,Z,Y,W4); sv={}; WHO=('_row','_mus','_steer','_gnr','_cap'); CR={}; B0=M.bake; mg=K.merge; tk=K.take; cur=[None]
+    def bake(s,name,*a):
+        if name in('_mus','_gnr','_cap'): K.OUT[name]=dict(who=name[1:]); return
+        if name in('_h','_beast','oxcart') or name in names or name in WHO: B0(s,name,*a); name in WHO and K.OUT[name].update(who=name[1:])
+    def merge_(name,bones,base,items):
+        it=[]; c=CR[name]=[]
+        for o,off,bn,k in items:
+            if 'who' in o: c.append([o['who'],*[round(float(x),3) for x in off],bones[bn][0],int(bool(k.get('mx')))]);
+            if 'v' in o: it.append((o,off,bn,k))
+        mg(name,bones,base,it)
+    P=dict(hb=nop,human=nop,head=nop,musket=nop,sword=nop,rider=nop,merge=merge_)
+    for m in mods:
+        for n,v in P.items():
+            if hasattr(m,n): sv[m,n]=getattr(m,n); setattr(m,n,v)
+    M.bake=bake
+    try: getattr(mod,fn)()
+    finally: M.bake=B0; [setattr(m,n,v) for (m,n),v in sv.items()]
+    [K.OUT.pop(k) for k in list(K.OUT) if k not in names]; assert set(K.OUT)==set(names),(fn,list(K.OUT)); K.write(_T); T=json.load(open(K.O+_T)); os.remove(K.O+_T); D=base64.b64decode(T.pop('_b')); F_=json.load(open(K.O+file)); B=base64.b64decode(F_.pop('_b')); O_=bytearray(); R_={}
+    for k,h in F_.items(): # เรียงข้อมูลใหม่ทั้งไฟล์ ชื่อเดิมลำดับเดิม
+        b=B
+        if k in T: h,b=T[k],D; h['crew']=[['drive',0,.98,-.62,'cart',0]] if k=='oxcart' else CR.get(k,CR.get(k[:3]+'aceh'))
+        for q,(t,c) in DIM.items():
+            n=(h['i'] if q=='idx' else h['n'])*c*np.dtype(t).itemsize; a=b[h[q]:h[q]+n]; h[q]=len(O_); O_+=a; O_+=bytes(-len(O_)%4)
+        R_[k]=h
+    R_['_b']=base64.b64encode(bytes(O_)).decode(); json.dump(R_,open(K.O+file,'w')); print(file,{k:(T[k]['n'],T[k]['i']//3,len(R_[k]['crew'])) for k in T},len(B)//1024,'->',len(O_)//1024,'KB'); K.OUT.clear()
+def boats(f):
+    import models4 as W4
+    if f=='sea': boats_('models.json',K,'boats',('warboat','gunboat')); boats_('models.json',K,'oxcart',('oxcart',)); return
+    mod=W4 if f in('arakan','makas','vijaya','otto','spain','songhai','mamluk') else Y if f in('joseon','mughal','mataram','portu') else Z; boats_(f'm_{f}.json',mod,f,('wb_'+f,'gb_'+f))
+BOATS=('sea','viet','aceh','ming','japan','joseon','mughal','mataram','portu','arakan','makas','vijaya','otto','spain','songhai','mamluk')
 ALL=('ayr','lanna','viet','aceh','ming','japan','joseon','mughal','mataram','portu')
-if __name__=='__main__':
-    for f in sys.argv[1:] or ALL: K.OUT.clear(); globals()[f](); append(f'm_{f}.json')
+if __name__=='__main__': # ไม่ใส่ชื่อ = ทำทุกอย่าง   boat:<f> = เฉพาะเรือ
+    for f in sys.argv[1:] or [*ALL,*('boat:'+b for b in BOATS)]:
+        K.OUT.clear()
+        if f[:5]=='boat:': boats(f[5:])
+        else: globals()[f](); append(f'm_{f}.json')

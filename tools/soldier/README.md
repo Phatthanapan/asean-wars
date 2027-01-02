@@ -24,3 +24,7 @@
 คนขี่ม้าและพลปืนใหญ่ของ 13 อาณาจักรเดิมอยู่ใน `RIDERS` ท้าย `men_east.py` ส่วนใหญ่ใช้ตัวพลหอกและพลปืน เพิ่มแค่ท่าจาก `anim7.py`
 - ปืนใหญ่ รถศึก และเกราะม้าแบบไม่มีคนเติมด้วย `python tools/models5.py` ต้องรันซ้ำถ้าสร้าง `m_<อาณาจักร>.json` ใหม่
 - ดูภาพ: `node test/riders.mjs new ming,japan` ใส่ `SIDE=1` ถ้าจะดูด้านข้างใกล้ๆ
+
+คนในเรือและคนขับเกวียน: `python boat.py ../../site/assets` เติมท่าท้าย `s_*.json` โดยไม่ต้องปั้นใหม่ ต้องรันซ้ำหลัง `export.py` ทุกครั้ง
+- เรือกับเกวียนแบบไม่มีคน: `python tools/models5.py boat:<อาณาจักร>` (`boat:sea` คือ `models.json`) ตำแหน่งคนเก็บใน `crew` ของโมเดลเรือ
+- ดูภาพ: `node test/boats.mjs b ayut,viet` ใส่ `ROW=1` ตอนพาย `FIRE=1` ตอนยิง นับความหนักด้วย `node test/boatcost.mjs low`
