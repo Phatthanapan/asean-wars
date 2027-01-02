@@ -4,11 +4,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fogify } from './world.js';
 import { STY2, more } from './bld2.js';
 import { grand } from './bld4.js';
+import { grand2 } from './bld5.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const FOOT = { foundry: [12, 10], dock: [12, 12], hq: [18, 18], house: [9, 9], granary: [11, 9], barracks: [13, 11], stable: [15, 13], foreign: [13, 11], tower: [5, 5], wat: [12, 12], wall: [4, 4], gate: [12, 4] };
 export const footOf = e => e.type === 'gate' && Math.abs(Math.sin(e.rot || 0)) > .5 ? [4, 12] : FOOT[e.type];
 export const HGT = { foundry: 7, dock: 6, hq: 17, house: 6, granary: 8, barracks: 8, stable: 7, foreign: 8, tower: 10, wat: 16, wall: 5, gate: 10 };
-export const hgtOf = (t, f) => t === 'hq' && f === 'ayut' ? 27.5 : HGT[t]; // ความสูงของภาพ ใช้กับไอคอนและตอนอาคารทรุด
+const HQH = { ayut: 27.5, hongsa: 25, lovek: 26.4, lanxang: 19.8, lanna: 23.5, arakan: 23.6, ming: 18, viet: 17, japan: 25, joseon: 17.8, aceh: 22, mataram: 18.5, makas: 20.4, mughal: 21.5, vijaya: 22, otto: 26, mamluk: 20, songhai: 20, portu: 26, spain: 24.6 };
+export const hgtOf = (t, f) => t === 'hq' && HQH[f] || HGT[t]; // ความสูงของภาพ ใช้กับไอคอนและตอนอาคารทรุด
 const STY = { // หลังคา, ขอบ, ผนัง
   ayut: { roof: [.62, .20, .08], edge: [.10, .26, .12], roof2: [.50, .22, .10], tiers: 3, steep: 1.0, wall: 'plaster', wc: [1, .97, .9], trim: [.42, .05, .03], stupa: 'chedi' },
   hongsa: { roof: [.36, .07, .05], edge: [.50, .32, .08], roof2: [.34, .15, .08], tiers: 3, steep: .85, wall: 'wood', wc: [1.25, .62, .45], trim: [.50, .30, .08], stupa: 'paya' },
@@ -137,7 +139,7 @@ export function makeKit(T) {
       for (const s of [-1, 1]) { b.box('plaster', s * 7.1, 2.9, .5, .5, 1.5, 11, S.wc); b.gable('tile', s * 7.1, 3.6, .5, 1.3, 11.4, .5, S.roof, S.edge, { raw: 1, gold: 0, trim: S.trim }); b.box('plaster', s * 4.6, 2.9, 6.9, 5.4, 1.5, .5, S.wc); b.gable('tile', s * 4.6, 3.6, 6.9, 1.3, 5.8, .5, S.roof, S.edge, { raw: 1, gold: 0, trim: S.trim, ry: Math.PI / 2 }); b.box('plaster', s * 6.9, 3.2, 6.6, 2.0, 2.6, 2.0, S.wc); b.irim('tile', s * 6.9, 4.4, 6.6, 3.2, 3.2, 1.5, S.roof, S.edge); } for (const [x, z] of [[-3, 7.9], [3, 7.9], [-7.6, -7.4], [7.6, -7.4]]) b.flag(x, 1.2, z, 6, tc);
     },
   };
-  const X2 = more({ stairs, cols, doors, pyat }), GR = grand({ stairs }); Object.assign(palace, X2.palace);
+  const X2 = more({ stairs, cols, doors, pyat }), GK = { stairs, cols, doors, pyat, stupa, ...X2.kit }, GR = { ...grand(GK), ...grand2(GK) }; Object.assign(palace, X2.palace);
   const mosque = (b, S, tc) => { b.box('brick', 0, .35, 0, 11.6, .7, 11.6, [.92, .9, .86]); for (let i = 0; i < 4; i++) { const m = b.mark(); for (const s of [-1, 1]) b.box('plaster', s * 3.5, 1.15, 5.5, 4.4, .9, .35, [1, .98, .92]); b.move(m, 0, 0, 0, i * Math.PI / 2); } b.box('plaster', 0, 2.1, 0, 6.6, 2.8, 6.6, [1, .98, .92]); cols(b, 8.2, 8.2, .7, 2.8, 4, 4, [.8, .58, .4], .15); for (let i = 0; i < 4; i++) { const m = b.mark(); for (const x of [-2.1, 0, 2.1]) { b.box('flat', x, 1.8, 3.32, .95, 1.8, .05, [.05, .13, .08]); b.cyl('flat', x, 0, 0, .475, .475, .05, [.05, .13, .08], 14); const g = b.g.flat.at(-1); g.translate(-x, 0, 0); g.rotateX(Math.PI / 2); g.translate(x, 2.7, 3.32); } b.move(m, 0, 0, 0, i * Math.PI / 2); } const o = { lift: .03, rid: S.rid, pyr: 1 }; b.hip('tile', 0, 3.4, 0, 10.4, 10.4, 4.2, S.roof, S.edge, { ...o, top: .42 }); b.box('wood', 0, 5.3, 0, 5.2, 1.2, 5.2, S.wc); b.hip('tile', 0, 5.8, 0, 7.2, 7.2, 3.6, S.roof, S.edge, { ...o, top: .46 }); b.box('wood', 0, 7.5, 0, 3.0, 1.1, 3.0, S.wc); b.hip('tile', 0, 7.9, 0, 4.6, 4.6, 3.4, S.roof, S.edge, o); b.lathe('gold', 0, 11.1, 0, [[.3, 0], [.4, .2], [.15, .42], [.26, .7], [.08, 1.0], [0, 1.7]], [.84, .55, .18], 12); stairs(b, 0, 5.7, 2, .7, 2); for (const s of [-1, 1]) b.flag(s * 5.2, .7, 5.2, 4, tc); };
   const make = {
     hq(b, S, tc, f) {
@@ -152,7 +154,7 @@ export function makeKit(T) {
       if (STY2[S.rf]) return X2.house(b, S);
       if (S.rf && S.rf !== 'aceh') { const one = (x, z, ry, w, d) => { const m = b.mark(), h = 2.1, T = S.rf === 'ming'; b.box('brick', 0, .15, 0, w + .4, .3, d + .4, [.85, .82, .78]); b.box(T ? 'plaster' : S.rf === 'japan' ? 'plaster' : 'wood', 0, .3 + h / 2, 0, w, h, d, T ? [.86, .84, .78] : S.rf === 'japan' ? [.95, .84, .66] : [.95, .78, .6]); for (const a of [-1, 1]) for (const q of [-1, 0, 1]) b.box('wood', a * w * .5, .3 + h / 2, q * d * .48, .14, h, .14, [.5, .36, .27]); b.box('flat', w * .5 + .01, 1.1, .3, .05, 1.6, 1, [.035, .025, .02]); b.box('wood', w * .5 + .02, 1.5, -d * .3, .05, .7, .8, [.35, .22, .15]); T ? b.gable('tile', 0, .3 + h - .1, 0, w * 1.4, d * 1.12, 1.7, S.roof2, S.roof2, { raw: 1, gold: 0, trim: [.86, .84, .78] }) : b.hip('thatch', 0, .3 + h - .1, 0, w * 1.6, d * 1.4, S.rf === 'japan' ? 2.9 : 1.9, [1, .97, .9], [.8, .76, .7], { lift: .03, rid: [.55, .42, .28] }); b.move(m, x, 0, z, ry); }; one(-2.3, -1.9, .1, 2.9, 4.2); one(2.5, -1.2, -.2, 2.6, 3.7); one(.4, 2.9, 1.55, 2.2, 3.2); b.jar(-.4, .9); b.jar(.4, .6, .8); b.jar(4, 2.8); return; }
       house(b, -2.4, -2, .15, .95, 1, S); house(b, 2.6, -1.0, -.25, .85, 1, S); house(b, .2, 2.6, 1.5, .7, 1, S); b.jar(-.4, .9); b.jar(.3, .7, .8); b.jar(4, 2.8); },
-    court(b, S, tc) { GR.court(b, S, tc); },
+    court(b, S, tc, f) { b.f = f; GR.court(b, S, tc); },
     home(b, S, tc, f) { b.lod = 1; make.house(b, S, tc, f); }, // บ้านในเมืองใหญ่ แบบเดียวกับหมู่บ้านแต่เหลี่ยมน้อยลง
     fane(b, S, tc, f) { b.lod = 1; make.wat(b, S, tc, f); },
     stall(b, S, tc) { b.lod = 1; for (const [x, z, r, c] of [[-2.1, -1.9, 0, 0], [2.1, -1.7, .05, 1], [-1.9, 2.3, 3.1, 1], [2.2, 2.2, 3.2, 0]]) { const m = b.mark(); for (const a of [-1.3, 1.3]) for (const q of [-1, 1]) b.cyl('wood', a, 1.1, q, .07, .06, 2.2, [.85, .66, .5], 4); if (c) { for (const s of [-1, 1]) b.box('flat', 0, 2.3, s * .62, 3.2, .05, 1.35, s > 0 ? [.52, .40, .26] : tc.map(v => .12 + v * .5), 0, .28, s * .32); } else b.gable('thatch', 0, 2.1, 0, 2.9, 3.4, .95, [1, .97, .9], [.85, .8, .72], { gold: 0, trim: [.8, .62, .46], ry: Math.PI / 2, curve: .1 }); b.box('wood', 0, .75, .3, 2.5, .12, 1.0, [1, .84, .66]); [[.55, .42, .12], [.50, .16, .07], [.26, .36, .11], [.60, .50, .30]].forEach((k, i) => b.lathe('flat', -.9 + i * .6, .8, .35, [[.24, 0], [.22, .14], [0, .3]], k, 6)); b.move(m, x, 0, z, r); } b.crate(0, 0, .2, .7, .4); b.jar(.9, -.1); b.jar(-.8, .3, .8); }, // ตลาดริมถนนหลวง

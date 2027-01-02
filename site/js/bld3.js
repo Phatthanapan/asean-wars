@@ -90,5 +90,5 @@ export function more3({ stairs, cols, doors, quad, arch, archF, dome, para, P4, 
     arakan(b, S, tc) { // วัดหินแบบชิตตอง: เจดีย์ทรงระฆังหินเรียงรอบองค์ใหญ่
       const G = [.60, .58, .50]; b.box('plaster', 0, .4, 0, 11.8, .8, 11.8, G); b.box('plaster', 0, 1.6, -.6, 9, 1.8, 8.8, [.54, .52, .45]); b.box('plaster', 0, 2.5, -.6, 9.3, .2, 9.1, [.70, .67, .58]); moved(b, 0, 0, -.6, () => quad(b, () => { for (let k = -2; k <= 2; k++) bell(b, k * 2.0, 2.55, 4.0, .62, G); for (let k = 0; k < 6; k++) b.box('plaster', ((k + .5) / 6 - .5) * 8.6, 1.5, 4.55, .5, 1.3, .12, [.68, .65, .56]); })); bell(b, 0, 2.5, -.6, 3.0, [.66, .63, .54]); b.lathe('gold', 0, 9.8, -.6, [[.42, 0], [.5, .25], [.2, .6], [.3, .8], [.08, 1.3], [0, 2.2]], GD, 10); b.box('plaster', 0, 1.9, 4.4, 2.8, 2.6, 1.2, G); arch(b, 0, .8, 5.03, 1.4, 2.1, DK, 1); stairs(b, 0, 5.6, 2.2, .8, 2, 'plaster'); for (const s of [-1, 1]) b.flag(s * 5, .8, 5, 4, tc); },
   };
-  return { palace, house, wat, roof };
+  return { palace, house, wat, roof, kit: { moved, lead, pencil, bell, stakes, cone, ablaq, mdome, mminar, vimana, gopura } };
 }
