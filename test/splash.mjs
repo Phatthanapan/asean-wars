@@ -1,0 +1,10 @@
+// หน้าโหลดทุกขนาดจอ: node test/splash.mjs [โฟลเดอร์]  ตรวจว่าข้อความไม่ล้นจอ ภาพถูกแบบ และหน้าแรกเปิดได้หลังโหลดเสร็จ
+import { open } from './shot.mjs';
+const out = process.argv[2] || '/tmp'; let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ผ่าน' : 'ไม่ผ่าน', n, x); };
+await Promise.all([['phone', 408, 900], ['phoneland', 900, 408], ['small', 320, 568], ['ipad', 1194, 834], ['pc', 1600, 900]].map(async ([n, w, h]) => {
+  const o = await open(w, h, { deviceScaleFactor: 2 }), p = o.p, got = []; p.on('request', r => /splash-/.test(r.url()) && got.push(r.url().split('/').pop())); p.on('pageerror', () => bad++); await p.route('**/js/main.js', r => r.abort());
+  await p.goto(o.url); await p.evaluate(() => { document.querySelector('#fill').style.width = '55%'; document.querySelector('#loadtxt').textContent = 'กำลังเกณฑ์ไพร่พล'; return document.fonts.ready; }); await p.waitForTimeout(700);
+  const r = await p.evaluate(() => [...document.querySelectorAll('#load h1,#load h1 small,#bar,#loadtxt')].every(e => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; }));
+  ok(n + ' ไม่ล้นจอ', r); ok(n + ' โหลดภาพแบบเดียว', new Set(got).size === 1 && got[0].includes(w > h ? 'land' : 'port'), got.join()); await p.screenshot({ path: `${out}/sp_${n}.png`, timeout: 60e3 }); await o.close(); }));
+{ const o = await open(408, 900), p = o.p; await p.addInitScript(() => { localStorage.aw_q = '"low"'; localStorage.aw_helped = '1'; }); await p.goto(o.url); await p.waitForFunction(() => window.__g && !document.querySelector('#menu').hidden, null, { timeout: 90e3 }); const h = await p.waitForFunction(() => getComputedStyle(document.querySelector('#load')).visibility === 'hidden', null, { timeout: 40e3 }).then(() => 1, () => 0); ok('โหลดเสร็จแล้วหน้าโหลดหาย', h, await p.evaluate(() => { const c = getComputedStyle(document.querySelector('#load')); return document.querySelector('#load').className + ' ' + c.opacity + ' ' + c.visibility; })); await o.close(); }
+process.exit(bad ? 1 : 0);
