@@ -59,6 +59,10 @@
 
 ผังเมืองอยู่ใน `js/city.js` ใช้เมื่อชื่อแผนที่ลงท้าย `@2c` (สร้างด้วย `campId` ใน `js/world.js`) แผนที่โลกแบบเดิมและเซฟเก่าจึงไม่เปลี่ยน ถ้าแก้ผังหรือภูมิประเทศจนเซฟค้างใช้ต่อไม่ได้ ให้ใช้คำลงท้ายใหม่ บ้านเรือนเป็นช่องที่เดินผ่านไม่ได้ (`bb = -2`) แต่สร้างทับได้ ทดสอบด้วย `node --preserve-symlinks test/bigtown.mjs 0 12` และดูภาพด้วย `node test/bigcity.mjs`
 
+## ทูตและพันธมิตรของโหมดพิชิตแผนที่โลก
+
+กติกาอยู่ใน `js/dip.js` (โอกาสตอบรับ ทูตที่มาเอง การตัดไมตรี เก็บใน `dip` ของเซฟ) หน้าจออยู่ใน `js/dipui.js` กับ `dip.css` ทัพพันธมิตรในสนามรบอยู่ใน `js/aid.js` เป็นช่องผู้เล่นเพิ่มที่มี `T.aid` ไม่มีเมืองและไม่นับแพ้ชนะ `foes()` กับ `mates()` จึงข้ามช่องนี้ ทดสอบด้วย `node --preserve-symlinks test/dip.mjs`, `node test/dipui.mjs port map` และ `node test/dipui.mjs land battle` วัดผลต่อความยากด้วย `AID=300 node --preserve-symlinks test/novice.mjs normal camp5 16 casual`
+
 ## เสียง
 
 `js/audio.js` คุมเสียงรบและบรรยากาศ `js/music.js` เล่นดนตรีของแต่ละอาณาจักร ไฟล์เสียงสร้างด้วย `tools/audio.py` ทดสอบด้วย `node test/sound.mjs`, `node test/soundgame.mjs` และ `node test/soundios.mjs` โค้ดเสียงห้ามแก้ค่าใน `S` หรือเรียก `S.rnd()` เพราะศึกหลายเครื่องต้องตรงกัน

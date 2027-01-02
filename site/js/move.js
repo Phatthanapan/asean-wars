@@ -1,6 +1,6 @@
 // ย้ายเซฟไปเครื่องอื่น: รหัส 6 ตัวเมื่อเปิดสองเครื่องพร้อมกัน (ใช้ห้องของ net.js) หรือไฟล์กับข้อความเมื่อเปิดพร้อมกันไม่ได้
 // เซฟที่รับมาเป็นข้อมูลจากภายนอก ต้องผ่าน check() ก่อนเขียนลงเครื่องทุกครั้ง ไฟล์นี้ไม่ยุ่งกับสนามรบ
-import * as W from './world.js'; import { city } from './geo.js'; import { FAC, UN, BL } from './data.js'; import { DIFF } from './sim.js'; import { SCEN } from './scen.js'; import { isHero } from './heroes.js';
+import * as W from './world.js'; import { city } from './geo.js'; import { FAC, UN, BL } from './data.js'; import { DIFF } from './sim.js'; import { SCEN } from './scen.js'; import { isHero } from './heroes.js'; import { clean as cleanDip } from './dip.js';
 import * as Net from './net.js'; import { VERSION } from './version.js'; import { ios } from './screen.js';
 const HEAD = 'AWSAVE1.', MAXT = 3e6, MAXJ = 16e6, own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), isO = o => !!o && typeof o === 'object' && !Array.isArray(o), int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, num = v => typeof v === 'number' && Number.isFinite(v);
 // save = ศึกที่ค้างทั่วไป csave = ศึกพิชิตโลกที่ค้าง camp = เมืองและยศของโหมดพิชิตโลก ค่ากราฟิกกับเสียงไม่ย้าย เพราะขึ้นกับเครื่อง
@@ -37,10 +37,10 @@ const okFacs = L => Array.isArray(L) && L.length > 1 && L.length < 5 && L.every(
 function battle(s) { // ศึกที่ค้างหนึ่งศึก
   const n = s?.facs?.length, gen = g => isO(g) && int(g.lv, 1, 9) && num(g.xp) && isO(g.cd) && (g.hero == null || isHero(g.hero)) && (g.hs == null || int(g.hs, 0, 1)) && (g.rn == null || num(g.rn)); if (!isO(s) || s.over || !okFacs(s.facs) || !okSides(s.sides, n) || !(s.seats == null || (Array.isArray(s.seats) && s.seats.length === n && s.seats.every(v => int(v, 0, 9))))) return false;
   if (!okMap(s.map || 'land') || !own(DIFF, s.diff || 'easy') || !(s.me == null || int(s.me, 0, n - 1)) || !num(s.t) || s.t < 0 || !int(s.tick, 0, 1e9) || !int(s.id, 1, 1e9)) return false;
-  if (!Array.isArray(s.T) || s.T.length !== n || !s.T.every(t => isO(t) && num(t.rice) && gen(t.gen) && typeof t.exp === 'string' && /^[01]+$/.test(t.exp) && t.exp.length === s.T[0].exp.length && Number.isInteger(Math.sqrt(t.exp.length)))) return false;
+  if (!Array.isArray(s.T) || s.T.length !== n || !s.T.every(t => isO(t) && num(t.rice) && gen(t.gen) && (t.aid == null || (isO(t.aid) && int(t.aid.of, 0, n - 1) && ['with', 'hit'].includes(t.aid.m) && num(t.aid.at))) && typeof t.exp === 'string' && /^[01]+$/.test(t.exp) && t.exp.length === s.T[0].exp.length && Number.isInteger(Math.sqrt(t.exp.length)))) return false;
   if (!Array.isArray(s.rice) || !s.rice.every(num) || !(s.dom == null || (Array.isArray(s.dom) && s.dom.every(num))) || !(s.cities == null || (Array.isArray(s.cities) && s.cities.every(c => Array.isArray(c) && typeof c[0] === 'string' && int(c[1], -1, n - 1))))) return false;
   if (!(s.sc == null || (isO(s.sc) && own(SCEN, s.sc.id))) || !(s.ais == null || (Array.isArray(s.ais) && s.ais.every(a => a == null || (isO(a) && own(DIFF, a.d)))))) return false;
-  if (s.camp != null && !(isO(s.camp) && city(s.camp.from) && city(s.camp.target))) return false;
+  if (s.camp != null && !(isO(s.camp) && city(s.camp.from) && city(s.camp.target) && (s.camp.aid == null || (Array.isArray(s.camp.aid) && s.camp.aid.length < 4 && s.camp.aid.every(f => own(FAC, f)))))) return false;
   const ids = new Set(); return Array.isArray(s.ents) && s.ents.length > 0 && s.ents.length < 5000 && s.ents.every(e => isO(e) && int(e.id, 1, s.id) && !ids.has(e.id) && ids.add(e.id) && (e.k === 'u' ? own(UN, e.type) && isO(e.o) && typeof e.o.t === 'string' : e.k === 'b' && own(BL, e.type) && num(e.prog) && Array.isArray(e.q)) && int(e.team, 0, n - 1) && num(e.x) && num(e.z) && Math.abs(e.x) < 1000 && Math.abs(e.z) < 1000 && num(e.hp) && num(e.mhp));
 }
 function campaign(c) { // สร้างใหม่จากเฉพาะช่องที่รู้จัก
@@ -48,7 +48,7 @@ function campaign(c) { // สร้างใหม่จากเฉพาะช
   const o = { v: 1, home: c.home, facs: c.facs, diff: c.diff, own: { [c.home]: 1 }, gen: { lv: c.gen.lv, xp: c.gen.xp }, n: int(c.n, 0, 1e6) ? c.n : 0, won: int(c.won, 0, 1e6) ? c.won : 0, atk: null }; for (const k in c.own) if (city(k)) o.own[k] = 1;
   const lim = (x, hi) => int(x, 0, hi) ? x : 0, sub = (v, f) => Object.fromEntries(Object.entries(isO(v) ? v : {}).filter(f)), X = { // ช่องของฉากจบ เซฟก่อน 1.8.0 ไม่มี
     sn: v => lim(v, 1e6), end: v => sub(v, ([k, n]) => '123'.includes(k) && int(n, 1, 1e6)), caps: v => sub(v, ([k, n]) => city(k) && int(n, 0, 1e6)), lost: v => isO(v) && city(v.from) ? { from: v.from, n: lim(v.n, 1e6) } : null,
-    siege: v => isO(v) && city(v.from) && !own(o.own, v.from) && int(v.in, 1, 9) ? { from: v.from, km: num(v.km) ? v.km : 0, in: v.in } : null }; for (const k in c) if (own(X, k)) o[k] = X[k](c[k]);
+    siege: v => isO(v) && city(v.from) && !own(o.own, v.from) && int(v.in, 1, 9) ? { from: v.from, km: num(v.km) ? v.km : 0, in: v.in } : null }; for (const k in c) if (own(X, k)) o[k] = X[k](c[k]); if (c.dip) { const d = cleanDip(c.dip, o.n); if (d) { for (const f of [o.facs[0]]) { delete d.al[f]; if (d.in?.f === f) delete d.in; } o.dip = d; } }
   const a = c.atk; if (isO(a) && own(o.own, a.city) && city(a.from) && !own(o.own, a.from)) o.atk = { city: a.city, from: a.from, km: num(a.km) ? a.km : 0, ...(a.last ? { last: 1 } : {}) }; return o;
 }
 export const needGeo = d => !!(d.camp || d.csave || d.conq || W.isWorld(d.save?.map) || W.isWorld(d.pick?.map)); // ต้องรู้ชื่อเมืองก่อนตรวจ
