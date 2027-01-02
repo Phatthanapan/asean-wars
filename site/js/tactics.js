@@ -34,7 +34,7 @@ export const Tactics = {
   },
   skyNow() { const s = this.skyAt(); this.nt = s.n; this.rn = s.r; },
   skyStep() { const a = this.nt > .5, b = this.rn > .5, w = this.was; if (a !== w[0]) this.ev.push({ e: 'sky', s: a ? 'night' : 'dawn' }); if (b !== w[1]) this.ev.push({ e: 'sky', s: b ? 'rain' : 'dry' }); this.was = [a, b]; },
-  eyes(e) { return this.nt ? 1 - this.nt * (e.k !== 'u' ? .2 : e.type === 'horse' ? .25 : .36) : 1; }, // กลางคืนมองเห็นใกล้ลง อาคารมีคบไฟ ม้าลาดตระเวนเก่ง
+  eyes(e) { return this.nt ? 1 - this.nt * (e.k !== 'u' ? .2 : e.type === 'scout' ? .1 : e.type === 'horse' ? .25 : .36) : 1; }, // กลางคืนมองเห็นใกล้ลง อาคารมีคบไฟ ม้าลาดตระเวนเก่ง
 
   /* ---------- ผลต่อการรบ ---------- */
   rate(u, s) { let k = 1; if (this.rn > .5 && gunp(s)) k *= 1.5 - .1 * this.teams[u.team].up.powder; if (u.fa && u.fm === 1 && s.proj) k *= .87; return k; }, // ตัวคูณเวลาระหว่างการโจมตี
@@ -53,7 +53,7 @@ export const Tactics = {
 
   /* ---------- ขบวนทัพ ---------- */
   form(team, ids, f) {
-    const us = [...new Set(ids)].map(i => this.ents.get(i)).filter(e => e && e.k === 'u' && e.team === team && e.type !== 'cart' && !e.nav && !e.sam); for (const u of us) { u.fm = f; u.fa = 0; } if (!f || us.length < FMIN || us.some(u => u.tg || u.o.t === 'attack')) return; const id = us.map(u => u.id), m = us.find(u => (u.o.t === 'move' || u.o.t === 'amove') && u.o.gx != null);
+    const us = [...new Set(ids)].map(i => this.ents.get(i)).filter(e => e && e.k === 'u' && e.team === team && e.type !== 'cart' && e.type !== 'scout' && !e.nav && !e.sam); for (const u of us) { u.fm = f; u.fa = 0; } if (!f || us.length < FMIN || us.some(u => u.tg || u.o.t === 'attack')) return; const id = us.map(u => u.id), m = us.find(u => (u.o.t === 'move' || u.o.t === 'amove') && u.o.gx != null);
     if (m) return this.order(team, id, { t: m.o.t, x: m.o.gx, z: m.o.gz }); let x = 0, z = 0, a = 0, b = 0; for (const u of us) { x += u.x; z += u.z; a += Math.sin(u.yaw); b += Math.cos(u.yaw); } const l = Math.hypot(a, b); this.order(team, id, { t: 'amove', x: x / us.length, z: z / us.length, d: l < .01 ? [0, 1] : [a / l, b / l] });
   },
   formUp(us, o, dx, dz, rk) { // จัดตำแหน่งตามขบวน คืน false เมื่อกลุ่มนี้ไม่ได้ตั้งขบวน

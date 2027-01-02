@@ -41,6 +41,7 @@
 - โค้ดกติกา (`sim.js`, `war.js`, `world.js`, `geo.js`) ต้องได้ผลตรงกันทุกบิตทุกเบราว์เซอร์ จึงใช้ `Math` จาก `js/dmath.js` ห้ามใช้ `**` หรือ `Math.random` ในกติกา และหน้าจอห้ามแก้ค่าใน `S` โดยตรง
 - `js/net.js` นัดพบผ่าน MQTT สาธารณะ (EMQX, HiveMQ, Mosquitto) โดยเข้ารหัสด้วยรหัสห้อง แล้วต่อตรงด้วย WebRTC ถ้าต่อตรงไม่ได้ใช้จุดนัดพบส่งต่อแทน บริการเหล่านี้ฟรีแต่ไม่รับประกันว่าใช้ได้ตลอด
 - ทดสอบ: `node test/tactics.mjs`, `node test/tacui.mjs`, `node test/mpsim.mjs`, `node test/net.mjs`, `node test/mp.mjs`, `node test/mp4.mjs` (สามจอกับบอท), `node test/mpworld.mjs` (ต้องมี `three`, `aedes`, `ws`)
+- แมวเซาและหน่วยสอดแนม: กติกาและบอทอยู่ใน `js/scout.js` (ใครเห็นได้จากระยะเท่าไรดู `spotR`) สถานะถูกเห็นเก็บแยกตามทีมใน `u.sp` ทุกที่ที่แสดงข้าศึกต้องผ่าน `S.seen()` ไม่อย่างนั้นตำแหน่งจะรั่ว ตัวทหารสร้างจาก `tools/soldier/men_scout.py` เป็นไฟล์ `s_sc_<อาณาจักร>.json` ทดสอบด้วย `node --preserve-symlinks test/scout.mjs`
 - แก้กติกาแล้ว ให้เทียบ `node --preserve-symlinks test/same.mjs` ก่อนและหลัง ศึก 1 ต่อ 1 ต้องได้เลขเดิม และลองหลายฝ่ายด้วย `node --preserve-symlinks test/teams.mjs quad 0011 hard 300 7`
 
 ## เซฟและการย้ายเซฟ
