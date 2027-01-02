@@ -1,6 +1,6 @@
 // คำสั่งของผู้เล่นทุกอย่างผ่านที่นี่ ทั้งเล่นคนเดียวและเล่นกับเพื่อน คำสั่งจากอีกเครื่องเชื่อไม่ได้ จึงตรวจทุกช่องก่อนใช้
 import { UN, BL, SKILL } from './data.js'; import { Math } from './dmath.js'; import { H, FIELDS } from './world.js'; import { UPG, FORM } from './tactics.js';
-const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), num = v => typeof v === 'number' && Number.isFinite(v), lim = v => Math.max(1 - H, Math.min(H - 1, v)), pt = p => Array.isArray(p) && num(p[0]) && num(p[1]) ? [lim(p[0]), lim(p[1])] : null;
+const lord = c => [1, 2, 3].includes(c.g) ? c.g : 0, own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), num = v => typeof v === 'number' && Number.isFinite(v), lim = v => Math.max(1 - H, Math.min(H - 1, v)), pt = p => Array.isArray(p) && num(p[0]) && num(p[1]) ? [lim(p[0]), lim(p[1])] : null;
 export function apply(S, team, c) { // คืนข้อความเมื่อทำไม่ได้ หรือผลของการสร้างกำแพง
   if (!c || S.over || S.teams[team]?.out) return null; const ids = Array.isArray(c.ids) ? [...new Set(c.ids.filter(i => Number.isInteger(i) && !S.ents.get(i)?.npc))].slice(0, 200) : [], xy = num(c.x) && num(c.z) ? [lim(c.x), lim(c.z)] : null, mine = k => ids.map(i => S.ents.get(i)).filter(e => e && e.k === 'u' && e.team === team && (!k || (e.type === 'cart') === (k === 'cart')));
   if (S.sc) { if (c.k === 'sc') return S.scCmd(c); const r = S.scBars(c); if (r) return r; } // กติกาของด่าน ดู scen.js
@@ -19,8 +19,8 @@ export function apply(S, team, c) { // คืนข้อความเมื�
     case 'form': if (Number.isInteger(c.f) && FORM[c.f]) S.form(team, ids, c.f); return null;
     case 'sell': S.sell(team, c.id); return null;
     case 'repair': S.repair(team, c.id); return null;
-    case 'cast': return own(SKILL, c.s) && (!SKILL[c.s].aim || xy) ? S.cast(team, c.s, ...(xy || [])) : null;
-    case 'chal': return S.challenge(team);
+    case 'cast': return own(SKILL, c.s) && (!SKILL[c.s].aim || xy) ? S.cast(team, c.s, ...(xy || [undefined, undefined]), lord(c)) : null;
+    case 'chal': return S.challenge(team, lord(c));
     case 'ans': S.answer(team, c.y ? 1 : 0); return null;
     case 'pick': if ([0, 1, 2].includes(c.m)) S.choose(team, c.m); return null;
     case 'give': { const T = S.teams[team], o = Number.isInteger(c.to) && c.to !== team ? S.teams[c.to] : null, n = num(c.n) ? Math.min(Math.floor(c.n), Math.floor(T.rice)) : 0; if (!o || o.out || !S.ally(c.to, team)) return null; if (n < 1) return 'เสบียงไม่พอ'; T.rice -= n; o.rice += n; S.ev.push({ e: 'gift', team, to: c.to, n }); return null; }

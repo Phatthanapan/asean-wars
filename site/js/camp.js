@@ -1,11 +1,12 @@
 // โหมดพิชิตแผนที่โลก: เมืองที่ตีได้ส่งเสบียงและทัพหนุน แม่ทัพเก็บยศ ข้าศึกยกมาตีคืน (ไม่ยุ่งกับการวาดภาพ)
-import { CITIES, city, frame } from './geo.js'; import { stat, lordOf, LAND, FAR, CAP } from './data.js'; import * as Dip from './dip.js';
+import { CITIES, city, frame } from './geo.js'; import { stat, lordOf, LAND, FAR, CAP } from './data.js'; import * as Dip from './dip.js'; import { kingLv, kingGoes, kingAfter } from './king.js';
 // เจ้าของเมือง: เมืองในเขตของตัวเองหรือเมืองที่ไม่มีเจ้าของ ใช้อาณาจักรอื่นที่ใกล้ที่สุด
 export const lord = (me, n) => { const l = lordOf(n); if (l && l !== me) return l; const c = city(n), R = Math.PI / 180; let b = 'hongsa', bd = -2; for (const f in LAND) if (f !== me) for (const m of LAND[f].split(' ')) { if (FAR.has(m)) continue; const q = city(m); if (!q) continue; const d = Math.sin(c.lat * R) * Math.sin(q.lat * R) + Math.cos(c.lat * R) * Math.cos(q.lat * R) * Math.cos((c.lon - q.lon) * R); if (d > bd) { bd = d; b = f; } } return b; };
 const OCE = c => (c.lon > 110 && c.lat < -9) || (c.lon < -150 && c.lat < 40);
 const REG = [['oce', 'ออสเตรเลียและแปซิฟิก', 'bow', 4, OCE], ['ele', 'อุษาคเนย์', 'elephant', 1, c => c.lon > 90 && c.lon < 142 && c.lat < 23], ['gun', 'เอเชียตะวันออก', 'gun', 2, c => c.lon > 97 && c.lat >= 23], ['ind', 'อินเดีย', 'elephant', 1, c => c.lon > 66 && c.lat < 36], ['cav', 'เอเชียกลางและอาหรับ', 'horse', 2, c => c.lon > 30 && c.lat > 12], ['can', 'ยุโรป', 'cannon', 1, c => c.lon > -26 && c.lat > 36], ['spr', 'แอฟริกา', 'spear', 4, c => c.lon > -26], ['bow', 'อเมริกา', 'bow', 4, () => true]];
 export const regionOf = n => { const c = city(n); return REG.find(r => r[4](c)); };
-export const fresh = (home, facs, diff) => ({ v: 1, home, facs, diff, own: { [home]: 1 }, gen: { lv: 1, xp: 0 }, n: 0, won: 0, atk: null, siege: null, sn: 0, end: {}, caps: {}, lost: null });
+export const fresh = (home, facs, diff) => ({ v: 1, home, facs, diff, own: { [home]: 1 }, gen: { lv: 1, xp: 0 }, sub: [{ lv: 1, xp: 0 }, { lv: 1, xp: 0 }], king: { n: '', go: 1 }, n: 0, won: 0, atk: null, siege: null, sn: 0, end: {}, caps: {}, lost: null });
+export const subs = st => st.sub ??= [{ lv: 1, xp: 0 }, { lv: 1, xp: 0 }]; // แม่ทัพรองสองคน on = เคยเกณฑ์แล้ว เซฟก่อน 1.21.0 ไม่มี
 export const total = () => CITIES.length;
 export const count = st => Object.keys(st.own).length;
 const pairs = st => { const own = Object.keys(st.own).map(city).filter(Boolean), L = []; for (const c of CITIES) { if (st.own[c.n]) continue; let b = null; for (const o of own) { const f = frame(o, c); if (!f.err && (!b || f.km < b.km)) b = { n: c.n, from: o.n, km: f.km, r: c.r }; } if (b) L.push(b); } return L.sort((a, b) => a.km - b.km); };
@@ -34,10 +35,10 @@ export const foeLv = st => soft(st) ? Math.min(3, 1 + Math.floor(count(st) / 12)
 export function bonus(st) { // ทัพหนุนจากภูมิภาคที่ครอง ไม่นับเมืองหลวง
   const n = {}; for (const c in st.own) if (c !== st.home) { const r = regionOf(c); (n[r[0]] ??= [r, 0])[1]++; } const L = Object.values(n).sort((a, b) => b[1] - a[1]).slice(0, 3), units = L.map(([r, k]) => [r[2], r[3] * (k >= 4 ? 2 : 1)]); return { rice: Math.min(1200, (count(st) - 1) * 60), units, text: L.map(([r], i) => `${stat(st.facs[0], r[2]).name} ${units[i][1]} จาก${r[1]}`) };
 }
-export function setup(st, a, b, def) { const B = bonus(st), home = def && a === st.home; return { from: a, target: b, def: def ? 1 : 0, lv: [st.gen.lv, foeLv(st)], xp: [st.gen.xp, 0], aid: Dip.ready(st), rice: [B.rice + (home ? 400 : 0) + Dip.trade(st) - (st.dip?.debt || 0), soft(st) ? Math.min(450, (count(st) - 1) * 20) : Math.min(900, (count(st) - 1) * 40)], units: [B.units, []] }; } // ป้องกันเมืองหลวงมีเสบียงคลังหลวงเพิ่ม
+export function setup(st, a, b, def) { const B = bonus(st), home = def && a === st.home; return { from: a, target: b, def: def ? 1 : 0, lv: [st.gen.lv, foeLv(st)], xp: [st.gen.xp, 0], sub: [subs(st).map(q => ({ ...q })), [1, 1].map(() => ({ lv: Math.max(1, foeLv(st) - 1), xp: 0 }))], ...(kingGoes(st) ? { king: { lv: kingLv(count(st)) } } : {}), aid: Dip.ready(st), rice: [B.rice + (home ? 400 : 0) + Dip.trade(st) - (st.dip?.debt || 0), soft(st) ? Math.min(450, (count(st) - 1) * 20) : Math.min(900, (count(st) - 1) * 40)], units: [B.units, []] }; } // ป้องกันเมืองหลวงมีเสบียงคลังหลวงเพิ่ม
 export function result(st, c, win, sim, rnd = Math.random) { const R = battle(st, c, win, sim, rnd); return st.lost ? R : Dip.after(st, R, sim, rnd); }
 function battle(st, c, win, sim, rnd) { // ปรับแผนที่หลังจบศึก คืนข้อความรายงาน
-  const R = [], G = sim.teams[0].gen, K = capitals(st), A = st.atk; st.n++; if (G.lv > st.gen.lv) R.push('แม่ทัพเก็บยศใหม่ไว้ใช้ศึกหน้า'); st.gen = { lv: G.lv, xp: Math.round(G.xp) }; st.caps ??= {};
+  const R = [], G = sim.teams[0].gen, K = capitals(st), A = st.atk; st.n++; if (G.lv > st.gen.lv) R.push('แม่ทัพเก็บยศใหม่ไว้ใช้ศึกหน้า'); st.gen = { lv: G.lv, xp: Math.round(G.xp) }; (sim.teams[0].subs || []).forEach((q, i) => { const o = subs(st)[i]; if (!o) return; if (q.lv > o.lv) R.push(`แม่ทัพรองคนที่ ${i + 1} ได้ยศใหม่ไว้ใช้ศึกหน้า`); st.sub[i] = { lv: q.lv, xp: Math.round(q.xp), ...(o.on || q.id ? { on: 1 } : {}) }; }); kingAfter(st, sim, R); st.caps ??= {};
   const mine = Object.keys(st.own), held = c.def && A && c.from === A.city; st.atk = null;
   if (c.def) {
     if (win) { st.won++; R.push(c.from === st.home ? `รักษาเมืองหลวง${c.from}ไว้ได้ ทัพหลวงข้าศึกถอยกลับไปแล้ว` : `รักษาเมือง${c.from}ไว้ได้`); if (c.from === st.home) st.sn = st.n; }

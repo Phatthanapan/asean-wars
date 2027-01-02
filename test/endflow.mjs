@@ -1,7 +1,7 @@
 // เล่นผ่านหน้าจอจริงจนถึงฉากจบ: node test/endflow.mjs [lose|win]   ศึกจริง แต่ปรับผลให้จบทันที
 import { open } from './shot.mjs';
 const what = process.argv[2] || 'lose', o = await open(960, 540), p = o.p; let err = 0; p.on('pageerror', () => err++); const own = {}; 'อยุธยา บางกอก พิษณุโลก นครราชสีมา นครศรีธรรมราช ปัตตานี กาญจนบุรี สุโขทัย หนองคาย อุบลราชธานี ภูเก็ต จันทบุรี หลวงพระบาง จำปาศักดิ์ พนมเปญ นครวัด อังวะ ย่างกุ้ง ตองอู'.split(' ').forEach(n => own[n] = 1);
-const st = { v: 1, home: 'อยุธยา', facs: ['ayut', 'hongsa'], diff: 'normal', own, gen: { lv: 3, xp: 300 }, n: 12, won: 11, atk: what === 'lose' ? { city: 'อยุธยา', from: 'หงสาวดี', km: 400 } : null };
+const st = { v: 1, home: 'อยุธยา', facs: ['ayut', 'hongsa'], diff: 'normal', own, king: { n: 'ทดสอบ', go: 1 }, gen: { lv: 3, xp: 300 }, n: 12, won: 11, atk: what === 'lose' ? { city: 'อยุธยา', from: 'หงสาวดี', km: 400 } : null };
 await p.addInitScript(s => { localStorage.aw_q = '"low"'; localStorage.aw_helped = '1'; window.__noscale = 1; if (!sessionStorage.x) { sessionStorage.x = 1; localStorage.aw_camp = JSON.stringify(s); } }, st); await p.emulateMedia({ reducedMotion: 'reduce' });
 await p.goto(o.url); await p.waitForFunction(() => window.__g && !document.querySelector('#menu').hidden, null, { timeout: 90000 }); await p.evaluate(() => __g.openCamp()); await p.waitForFunction(() => !document.querySelector('#wm').hidden, null, { timeout: 60000 }); await p.evaluate(() => document.querySelector('#wgo').click());
 await p.waitForFunction(() => __g.S && !__g.S.menu && document.querySelector('#load').classList.contains('gone'), null, { timeout: 120000 }); console.log(await p.evaluate(() => JSON.stringify(__g.S.opt.camp)));
