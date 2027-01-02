@@ -5,7 +5,7 @@ import numpy as np, anim; from anim7 import bake_horse, bake_crew; from core imp
 RIDE = {'ay_ewar': dict(neck=('war', 'neck')), 'ay_elord': dict(neck=('war', 'neck')), 'ay_emahout': dict(neck=('mahout', 'neck'), rump=('mahout', 'rump')), 'ay_ecrew': dict(feather=('feather', 'deck'), gun=('gun', 'deck'))}
 KIND = dict(sword='sword', spear='spear', bow='bow', gun='gun', elite='katana')
 KINDS, RIDERS, FOOT = {}, {}, {}   # ท่าเฉพาะที่ไม่ใช่ค่าปกติ เช่น hongsa_elite ใช้ท่าปืน
-for _m in ('men_sea', 'men_east', 'men7'):
+for _m in ('men_sea', 'men_east', 'men7', 'men_scout'):
     try: _q = __import__(_m); KINDS.update(_q.KINDS); RIDERS.update(getattr(_q, 'RIDERS', {})); FOOT.update(getattr(_q, 'FOOT', {}))   # คนขี่ม้า และหน่วยเดินเท้านอกห้าแบบปกติ
     except ModuleNotFoundError as e:
         if e.name != _m: raise
@@ -14,7 +14,7 @@ def main(src, dst, pk):
     def put(b, a):
         while len(b) % 4: b.append(0)
         o = len(b); b.extend(a.tobytes()); return o
-    for n, k in RIDE.items() if pk == 'ayr' else [(f'{pk}_{u}', KINDS.get(f'{pk}_{u}', k)) for u, k in KIND.items()]+([(f'{pk}_{u}', dict(neck=('war', 'neck'))) for u in ('ewar', 'elord')] if pk != 'ay' else [])+FOOT.get(pk, [])+[(n, k) for n, k in KINDS.items() if n.rsplit('_', 1)[0] == pk and n.rsplit('_', 1)[1] not in KIND]+[(n, (o, k)) for n, o, k in RIDERS.get(pk, [])]:
+    for n, k in RIDE.items() if pk == 'ayr' else [(n, k) for n, k in KINDS.items() if n == pk[3:]+'_scout'] if pk.startswith('sc_') else [(f'{pk}_{u}', KINDS.get(f'{pk}_{u}', k)) for u, k in KIND.items()]+([(f'{pk}_{u}', dict(neck=('war', 'neck'))) for u in ('ewar', 'elord')] if pk != 'ay' else [])+FOOT.get(pk, [])+[(n, k) for n, k in KINDS.items() if n.rsplit('_', 1)[0] == pk and n.rsplit('_', 1)[1] not in (*KIND, 'scout')]+[(n, (o, k)) for n, o, k in RIDERS.get(pk, [])]:
         o_ = n; 
         if isinstance(k, tuple): o_, k = k   # ใช้โมเดลร่วมกับทหารเดินเท้า เพิ่มแค่ท่า
         p = f'{src}/{o_}.pkl'
