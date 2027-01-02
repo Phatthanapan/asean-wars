@@ -1,5 +1,5 @@
 // หน้าทูตของโหมดพิชิตแผนที่โลก: ทูตที่มาหาเรา ส่งทูต และตัดความสัมพันธ์ กติกาอยู่ใน dip.js หน้าตาอยู่ใน dip.css
-import * as Dip from './dip.js'; import { FAC, CAP } from './data.js'; import { AIDN } from './aid.js';
+import * as Dip from './dip.js'; import { FAC, CAP } from './data.js'; import { AIDN } from './aid.js'; import { kingFull } from './king.js';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, btn = (c, t, f) => { const b = el('button', c, t); b.onclick = f; return b; };
 const NEAR = 7;
 export function dipUI({ icons, dressed, sfx, save }) { // save(st) เก็บเซฟหลังเปลี่ยนทุกครั้ง
@@ -7,7 +7,7 @@ export function dipUI({ icons, dressed, sfx, save }) { // save(st) เก็บ�
   const face = (f, k, c) => { const i = el('img', c); i.alt = ''; const set = () => { const s = icons[f + k] || icons[f + 'hq']; if (s) i.src = s; }; set(); if (!icons[f + k]) dressed(f).then(set).catch(() => 0); return i; };
   const shut = () => { M.hidden = true; M.replaceChildren(); O.close(dirty); }, done = r => { if (!r) return; dirty = 1; say = r.err ? { t: [r.err], bad: 1 } : { t: r.text, ok: r.ok }; sfx(r.err ? 'bad' : r.ok ? 'gong' : 'ui', .8); save(st); sure = null; draw(); M.scrollTop = 0; }, busy = f => O.held === f ? `มีศึกค้างกับ${FAC[f].name} จบศึกนั้นก่อน` : null;
   function offer(f) { // ทูตที่รอคำตอบ
-    const d = el('section', 'dof'), t = el('div'), r = el('div', 'row'), b = busy(f), full = Dip.allies(st).length >= Dip.MAXAL; d.style.setProperty('--c', FAC[f].css); t.append(el('h3', '', `ทูตจาก${FAC[f].name}มาถึงแล้ว`), el('p', '', b || (full ? `มีพันธมิตรครบ ${Dip.MAXAL} อาณาจักรแล้ว ตัดความสัมพันธ์กับใครสักคนก่อนจึงรับได้` : `${FAC[f].name}ขอเป็นพันธมิตรกับเรา จะไม่รบกัน ค้าขายกัน และส่งทัพมาช่วยเมื่อเรียก`)));
+    const d = el('section', 'dof'), t = el('div'), r = el('div', 'row'), b = busy(f), full = Dip.allies(st).length >= Dip.MAXAL; d.style.setProperty('--c', FAC[f].css); t.append(el('h3', '', `ทูตจาก${FAC[f].name}มาถึงแล้ว`), el('p', '', b || (full ? `มีพันธมิตรครบ ${Dip.MAXAL} อาณาจักรแล้ว ตัดความสัมพันธ์กับใครสักคนก่อนจึงรับได้` : `${FAC[f].name}ส่งสารถึง${kingFull(st)} ขอเป็นพันธมิตรกับเรา จะไม่รบกัน ค้าขายกัน และส่งทัพมาช่วยเมื่อเรียก`)));
     const y = btn('big', 'รับไมตรี', () => { sel = f; done(Dip.answer(st, 1)); }); y.disabled = !!b || full; r.append(y, btn('sec', 'ปฏิเสธ', () => done(Dip.answer(st, 0)))); t.append(r); d.append(face(f, 'general'), t); return d;
   }
   function row(f) {
