@@ -1,0 +1,12 @@
+/* พิชิตโลกแบบต่อเนื่อง ดู js/realmui.js */
+body:not(.peace) #rlb{display:none!important}.peace #rlb{display:block;width:100%;min-height:48px;font-size:17px}.peace :is(#dpt,#dbar){display:none}
+#rlc{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);width:min(440px,calc(100vw - 400px));min-width:320px;background:rgba(43,13,10,.94);border-top:3px solid var(--gold);border-radius:8px;padding:14px 18px 16px;display:grid;gap:8px;pointer-events:auto}
+#rlc[hidden]{display:none}#rlc h2{font-size:28px;color:var(--gold)}#rlc p{margin:0;font-size:15px;line-height:1.4}#rlc .big{font-size:17px;min-height:48px;padding:6px 22px}
+.rlc #toast{display:none}.rlc #gen{visibility:hidden}
+.rll{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rli{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:58px;padding:6px 12px;border-radius:6px;background:#0005;text-align:start;border-inline-start:5px solid var(--c)}.rli span{display:grid;line-height:1.3}.rli b{font-size:17px}.rli small{font-size:14px;color:var(--dim)}.rli i{font-style:normal;font-size:13px;font-weight:600;color:var(--gold)}.rli:active{filter:brightness(1.3)}
+.rli.hot{grid-column:1/-1;background:#a32616}.rli.hot :is(small,i){color:var(--ivory)}.rlw{color:#ffb09a;font-weight:600}
+@media(max-width:760px){#rlc{width:calc(100vw - 16px);top:calc(132px + env(safe-area-inset-top))}}
+@media(max-width:480px){.rll{grid-template-columns:1fr}}
+@media(max-height:460px){#rlc{top:calc(50px + env(safe-area-inset-top));padding:8px 14px 10px;gap:4px;width:min(440px,calc(100vw - 330px))}#rlc h2{font-size:22px}#rlc p{font-size:14px}#rlc .row button{min-height:42px}.peace #rlb{min-height:42px;font-size:15px}.rli{min-height:46px;padding:3px 12px}.rll{gap:5px}}
+/* มือถือ ปุ่มอยู่ในแถบบน */
+.mob.peace #dom #rlb{min-height:42px;height:42px;width:100%;font-size:15px;padding:0 10px;background:var(--gold);color:#2a0f08}
