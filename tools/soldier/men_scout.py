@@ -37,7 +37,7 @@ def _(): m = man(.66, .34, .1); m.jong(ky=.50, mat='brown', bag=.030, grow=.12);
 @mk('aceh')
 def _(): m = man(.70, .36, .2); m.jong(ky=.40, mat='black', bag=.030, grow=.12); tunic(m, DIM); skirt(m, (.16, .13, .12), hy=.68, flare=.05, plaid=1); m.sash(tail=False); m.hair(); turban(m, 'team', 'side', cap=True); m.eyes(); dirk(m, .30, .020, -.02); kris(m); return m
 @mk('ming')
-def _(): m = man(.70, .38, .25, 1.70); m.jong(ky=.34, mat='hakama', bag=.040, hem=.008); robe(m, DIM, att=(0, 0, 0), hy=.62, flare=.070); m.sash(tail=False); boots(m, top=.26, mat='lacquer'); rope(m); m.hair(); felt(m, brim=.135, c=(.20, .17, .13), crown=.10, tassel=None); m.eyes(); dirk(m, .40, .022, .05); bag(m); return m
+def _(): m = man(.70, .38, .25, 1.70); m.jong(ky=.34, mat='hakama', bag=.040, hem=.008); robe(m, DIM, att=(0, 0, 0), hy=.62, flare=.070); m.sash(tail=False); boots(m, top=.26, mat='lacquer'); rope(m); m.hair(); turban(m, 'black', 'back', cap=True); m.eyes(); dirk(m, .40, .022, .05); bag(m); return m
 @mk('japan')
 def _(): m = man(.68, .34, .18, 1.62); m.jong(ky=m.J['shR'][1]-.10, mat='hakama', bag=.030, hem=.010); m.shirt(sleeve=1.10, mat='kimono', hy=m.J['hips'][1]-.02, off=(.008, .010)); m.sash(tail=False); rope(m); m.hair(); turban(m, 'indigo', 'back', cap=True); m.eyes(); dirk(m, .36, .0165, .02); bag(m); return m
 @mk('joseon')
@@ -47,7 +47,7 @@ def _(): m = man(.68, .34, .2, 1.70, 'middleage_asian_male'); m.dark = .80; m.jo
 @mk('mataram')
 def _(): m = man(.74, .34, .15, 1.64); m.jong(ky=.56, mat='black', bag=.030, grow=.12); tunic(m, (.13, .12, .13), sleeve=.80); skirt(m, (.66, .55, .38), 'batik', hy=.70, flare=.05); m.sash(tail=False); kris(m); m.hair(); turban(m, 'batik', 'back', cap=True); m.eyes(); dirk(m, .32, .018, .0, sheath=False); return m
 @mk('portu')
-def _(): m = man(.64, .38, .22, 1.70, 'middleage_caucasian_male', CAUC); m.jong(ky=.40, mat='brown', bag=.040, hem=.010); m.shirt(sleeve=1.78, mat='olive', hy=m.J['hips'][1]-.06, off=(.008, .010)); m.sash(tail=False); boots(m); rope(m); m.hair(); felt(m, brim=.150, c=(.16, .12, .10), crown=.11, tassel=None); m.eyes(); dirk(m, .34, .014, 0); bag(m); return m
+def _(): m = man(.64, .38, .22, 1.70, 'middleage_caucasian_male', CAUC); m.jong(ky=.40, mat='brown', bag=.040, hem=.010); m.shirt(sleeve=1.78, mat='olive', hy=m.J['hips'][1]-.06, off=(.008, .010)); m.sash(tail=False); boots(m); rope(m); m.hair(); turban(m, 'brown', 'back', cap=True); m.eyes(); dirk(m, .34, .014, 0); bag(m); return m
 @mk('arakan')
 def _(): m = AR(.72, .34, .15); m.jong(mat='indigo'); m.shirt(sleeve=.5, mat='brown'); m.sash(tail=False); rope(m); m.hair(); m.turban('turbant', n=3, fat=.015, cap='hair', h=.055, tilt=.26); m.eyes(); dirk(m, .34, .022, .03); bag(m); return m
 @mk('makas')
@@ -57,7 +57,7 @@ def _(): m = VI(.74, .34, .15); m.dhoti('brown'); rope(m); m.sash(tail=False); m
 @mk('otto')
 def _(): m = OT(.68, .38, .2, 1.70); salvar(m, 'brown'); m.shoes(.14, 'boot'); m.shirt(sleeve=1.78, mat='olive', hy=m.J['hips'][1]-.12); m.sash(tail=False); rope(m); m.hair(); m.turban('turbant', n=3, fat=.018, cap='black', h=.06); m.beard(0); m.eyes(); dirk(m, .34, .022, .07); bag(m); return m
 @mk('spain')
-def _(): m = ES(.66, .38, .22, 1.70, hose=(.20, .16, .12)); m.jong(ky=m.J['shR'][1]+.02, mat='brown', bag=.045, hem=.012); m.shoes(.30, 'boot', off=.012); m.shirt(sleeve=1.78, mat='black', hy=m.J['hips'][1]-.06); m.sash(tail=False); rope(m); m.hair(); m.beard(0); m.turban('brown', n=1, fat=.020, cap='brown', h=.085, tilt=.10, tail=False); m.eyes(); dirk(m, .34, .014, 0); bag(m); return m
+def _(): m = man(.66, .38, .22, 1.70, 'middleage_caucasian_male', CAUC); m.jong(ky=.40, mat='brown', bag=.040, hem=.010); m.shirt(sleeve=1.78, mat='black', hy=m.J['hips'][1]-.06, off=(.008, .010)); m.sash(tail=False); boots(m); rope(m); m.hair(); turban(m, 'moss', 'side', cap=True); m.eyes(); dirk(m, .34, .014, 0); bag(m); return m
 @mk('songhai')
 def _(): m = SO(.76, .34, .12, 1.73); m.jong(ky=m.J['shR'][1]-.06, mat='indigo', bag=.05); m.shirt(sleeve=.20, mat='brown', hy=m.J['hips'][1]-.10, off=(.016, .020)); m.sash(tail=False); rope(m); m.hair(top=.006); m.turban('turbant', n=4, fat=.017, cap='indigo', h=.07); m.eyes(); dirk(m, .32, .022, 0); bag(m); return m
 @mk('mamluk')
