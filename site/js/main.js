@@ -63,7 +63,7 @@ const SPEC1 = f => { // อาณาจักรใหม่ใช้ชุด�
   if (f === 'mataram') { o.bow[0][1] = a; o.elite[1] = 'human:melee'; o.elegun = [['mataram_lgun'], 'cannon']; }
   if (f === 'portu') { o.bow = [['portu_bow', 'h_po2'], 'human:gun']; o.gun[0][1] = 'h_po2'; o.elite[1] = 'human:melee'; o.elephant = [['portu_mont', a], 'human:melee']; o.elegun = [['portu_lgun'], 'cannon']; } return o;
 };
-const SPEC = f => { const o = SPEC1(f); if (ARMY.has(f) && FAC[f].pk) for (const u in o) { const n = sname(f, u); if (soldier(n) || crew(n) && o[u][1] === u.replace('general', 'elephant')) o[u][0] = [n]; } return o; }; // ทหารแบบละเอียดแทนของเดิม ยกเว้นหน่วยที่ไม่ใช่ช้างจริง เช่น เกวียนของหมิง
+const SPEC = f => { const o = SPEC1(f); if (ARMY.has(f) && FAC[f].pk) for (const u in o) { const n = sname(f, u); if (soldier(n) || crew(n)) o[u][0] = [n]; } return o; }; // ทหารแบบละเอียดแทนของเดิม
 const OVR = { ming: { elephant: [1.25, 2.4, 1.32], elegun: [1.3, 2.4, 1.32], general: [1.48, 6.5, 1.05] }, japan: { elephant: [1.12, 2.4, 1.0], elegun: [1.5, 3.1, 1.32], general: [1.48, 6.5, 1.05] },
   joseon: { elephant: [1.42, 6.5, 1.05], elegun: [1.3, 2.4, 1.32], general: [1.48, 6.5, 1.05] }, mughal: { elegun: [1.3, 5.5, 1.05], elite: [1.38, 6.5, 1.05] }, mataram: { elegun: [1.25, 2.4, 1.32] }, portu: { elephant: [1.56, 3.1, 1.07], elegun: [1.25, 2.4, 1.32], general: [1.48, 6.5, 1.05] },
   makas: { elephant: [1.56, 3.1, 1.07], elegun: [1.25, 2.4, 1.32], general: [1.48, 6.5, 1.05] }, vijaya: { elegun: [1.18, 3.0, .95] }, otto: { elephant: [1.38, 6.5, 1.05], elegun: [1.25, 2.4, 1.32], general: [1.48, 6.5, 1.05] }, spain: { elephant: [1.36, 6.5, 1.05], elegun: [1.25, 2.4, 1.32], general: [1.48, 6.5, 1.05] },
