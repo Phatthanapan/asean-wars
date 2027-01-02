@@ -1,11 +1,12 @@
 """สร้างวีรบุรุษ: python build.py nare /tmp/hero        (ตัวคน)
+              python build.py g_nare /tmp/hero        (องครักษ์)
               python build.py mt_ele /tmp/hero nare    (ช้างทรง ใช้สีของคนนั้น)"""
 import sys, os, time, pickle; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'soldier')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, bl, paint, hpaint; from core import *; from PIL import Image; import importlib.util as iu
 _s = iu.spec_from_file_location('sbuild', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'soldier', 'build.py')); SB = iu.module_from_spec(_s); _s.loader.exec_module(SB)
 SZ = int(os.environ.get('SZ', 2048)); T0 = time.time(); log = lambda *a: print(*a, round(time.time()-T0, 1), flush=True)
 def person(n, out):
-    import heroes; bl.reset(); c_ = f'{out}/{n}.man'
+    import heroes, guards; bl.reset(); c_ = f'{out}/{n}.man'
     if os.environ.get('REUSE') and os.path.exists(c_): d = pickle.load(open(c_, 'rb'))
     else: m = heroes.HERO[n](); d = dict(b=m.b, parts=m.parts, pal=m.pal, skin=getattr(m, 'skin', 'young_asian_male')); pickle.dump(d, open(c_, 'wb'))
     if hasattr(heroes, 'PAL_'): d['pal'] = heroes.PAL_.get(n, d['pal'])
