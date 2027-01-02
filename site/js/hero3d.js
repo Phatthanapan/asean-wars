@@ -6,8 +6,11 @@ const AIDE = ['ay_ecrew', 'feather', [0, 2.99, -.42], 1.06], REAR = ['ay_emahout
 export const LOOK = {
   nare: { at: [0, 2.83, .74], k: 1.16, men: [AIDE, REAR] }, suri: { at: [0, 2.83, .74], k: 1.16, men: [AIDE, REAR] },
   bayi: { at: [0, 2.83, .74], k: 1.16, men: [AIDE, REAR] }, gold: { at: [0, 2.83, .74], k: 1.16, men: [AIDE, REAR] },
+  kayut: { at: [0, 2.83, .74], k: 1.18, men: [AIDE, REAR] },
   yama: { at: [0, 1.50, -.02], k: 1.0 },
 };
+// กษัตริย์ของโหมดพิชิตโลกที่มีโมเดลเฉพาะ ชื่อคือ k + อาณาจักร อาณาจักรที่ยังไม่มีใช้ช้างหรือม้าเดิมกับฉัตรจาก royal.js
+export const kingLook = f => LOOK['k' + f] ? 'k' + f : null;
 export const heroReady = h => !!soldier('h_' + h);
 export const loadHero = (h, lv) => LOOK[h] ? Promise.all([loadSoldiers('h_' + h, lv), LOOK[h].men ? loadCrew(lv) : true]).then(r => r[0]) : Promise.resolve(false);
 export class HeroBatch {
