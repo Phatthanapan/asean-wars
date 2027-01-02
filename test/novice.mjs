@@ -1,12 +1,14 @@
 // ตัวแทนคนเพิ่งเล่น: สั่งได้ทีละอย่าง ห่างกันหลายวินาที ลืมบ้าง เลือกของไม่ตรงสูตร ไม่ใช้สกิล ไม่รู้เรื่องจุดยุทธศาสตร์
 // node --preserve-symlinks test/novice.mjs [ระดับ] [โหมด] [จำนวนศึก] [แบบผู้เล่น]   SEED=1 V=1
-// โหมด: duel (ตัวต่อตัว) ffa3 ffa4 2v2 1v3 camp1 camp7 camp20 (พิชิตโลกที่ครองแล้วกี่เมือง)   แบบ: new (ราว 9 วินาทีต่อคำสั่ง) slow (14) casual (5) idle (ไม่ทำอะไร)   OLD=1 ผังเมืองเดิมก่อน 1.17.0   AID=300 เรียกทัพล้านช้างตอนวินาทีที่ 300 (โหมด camp) WITH=1 ให้ตามแม่ทัพ
+// โหมด: duel (ตัวต่อตัว) ffa3 ffa4 2v2 1v3 camp1 camp7 camp20 (พิชิตโลกที่ครองแล้วกี่เมือง)   แบบ: new (ราว 9 วินาทีต่อคำสั่ง) slow (14) casual (5) idle (ไม่ทำอะไร)   OLD=1 ผังเมืองเดิมก่อน 1.17.0   AID=300 เรียกทัพล้านช้างตอนวินาทีที่ 300 (โหมด camp) WITH=1 ให้ตามแม่ทัพ   FWD=1 เอาเสบียงเหลือตั้งหอรบให้ใกล้เมืองข้าศึกที่สุดเท่าที่แผนที่เปิดแล้ว KEEP=42,70 ลองเขตห้ามสร้างรอบเมืองข้าศึกขนาดอื่น
 globalThis.document = { createElement: () => ({ getContext: () => ({}) }) };
 const { Sim, AI, DT } = await import('../site/js/sim.js'), { UN, BL } = await import('../site/js/data.js'), { rng } = await import('../site/js/world.js'), { apply } = await import('../site/js/cmds.js');
 const [lv = 'easy', mode = 'duel', cnt = '8', who = 'new'] = process.argv.slice(2), V = process.env.V, S0 = +(process.env.SEED || 1), MAX = +(process.env.MAX || 2400);
 const P = { new: { gap: 9, start: 20, miss: .25, go: 420, army: 14, pts: 0 }, slow: { gap: 14, start: 35, miss: .35, go: 540, army: 14, pts: 0 }, casual: { gap: 5, start: 12, miss: .15, go: 360, army: 20, pts: .15 }, idle: null }[who];
 const SD = { duel: [0, 1], ffa3: [0, 1, 2], ffa4: [0, 1, 2, 3], '2v2': [0, 0, 1, 1], '1v3': [0, 1, 1, 1] }, FC = ['ayut', 'hongsa', 'lovek', 'lanxang', 'lanna', 'viet', 'aceh', 'ming', 'japan'], MP = { 2: ['land', 'water', 'pass', 'delta', 'siege'], 3: ['quad'], 4: ['quad'] };
 let camp = null; if (mode.startsWith('camp')) { const { loadNode } = await import('./geonode.mjs'); await loadNode(); camp = await import('../site/js/camp.js'); }
+if (process.env.KEEP) { const { KEEP } = await import('../site/js/war.js'); KEEP.s = KEEP.big = process.env.KEEP.split(',').map(Number); }
+const FWD = process.env.FWD, { N, H, CELL } = await import('../site/js/world.js');
 export function human(S, p, rnd) { // คืนฟังก์ชันที่เรียกทุกจังหวะ สั่งผ่าน apply() เหมือนคนกดจอ
   let next = p.start, out = 0; const pick = a => a[rnd() * a.length | 0];
   return () => {
@@ -15,6 +17,7 @@ export function human(S, p, rnd) { // คืนฟังก์ชันที่
     const T = S.teams[0], E = [...S.ents.values()].filter(e => e.team === 0), B = E.filter(e => e.k === 'b'), A = E.filter(e => e.k === 'u' && e.type !== 'cart' && !e.nav), n = t => B.filter(b => b.type === t).length, hq = B.find(b => b.type === 'hq'); if (!hq) return; const ids = A.map(e => e.id), pop = A.reduce((a, u) => a + UN[u.type].pop, 0), go = t => apply(S, 0, { k: 'go', ids, x: t.x, z: t.z });
     const al = T.alarm; if (al?.b && S.t - al.t < 8 && A.length && rnd() < .7) { out = 0; return go(al); }
     const put = t => { for (let i = 0; i < 60; i++) { const a = rnd() * 6.283, r = 13 + rnd() * 20; if (!apply(S, 0, { k: 'build', t, x: hq.x + Math.cos(a) * r, z: hq.z + Math.sin(a) * r })) return 1; } return 0; };
+    if (FWD && n('barracks') && T.rice >= 260 && rnd() < .5) { const f = S.base[S.foes(0)[0]], L = []; for (let c = 0; c < N * N; c += 7) if (T.exp[c]) { const x = (c % N + .5) * CELL - H, z = (Math.floor(c / N) + .5) * CELL - H; L.push([Math.hypot(f.x - x, f.z - z), x, z]); } L.sort((a, b) => a[0] - b[0]); for (const q of L.slice(0, 1500)) if (!S.canPlace('tower', 0, Math.round(q[1]), Math.round(q[2])) && !apply(S, 0, { k: 'build', t: 'tower', x: q[1], z: q[2] })) return; }
     if (out && A.length) { if (pop < 5) out = 0; else if (rnd() < .5) { const u = A.filter(e => e.o.t === 'idle' && !e.tg); if (u.length > A.length * .4) { const q = [...S.ents.values()].filter(e => e.k === 'b' && S.foe(0, e.team)).sort((a, b) => Math.hypot(a.x - u[0].x, a.z - u[0].z) - Math.hypot(b.x - u[0].x, b.z - u[0].z))[0]; if (q) return go(q); } } }
     else if (S.t > p.go && pop >= p.army && rnd() < .3) { const f = S.foes(0).map(i => S.base[i]).sort((a, b) => Math.hypot(a.x - hq.x, a.z - hq.z) - Math.hypot(b.x - hq.x, b.z - hq.z))[0]; if (f) { out = 1; return go(f); } }
     if (p.pts && rnd() < p.pts && A.length > 4) { const c = S.cities.find(c => c.key && !S.ally(c.own, 0)); if (c) return go(c); }

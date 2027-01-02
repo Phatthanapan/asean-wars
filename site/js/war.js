@@ -2,6 +2,7 @@
 import { Math } from './dmath.js';
 import { FIELDS, MAP, BASES, N, H, CELL, ground } from './world.js';
 import { UN } from './data.js';
+export const LAND = { pt: 28, city: 30 }, KEEP = { s: [42, 70], big: [72, 100] }; // รัศมีดินแดนรอบจุด และเขตเมืองข้าศึกที่ห้ามสร้าง [ห้ามเสมอ, ห้ามเว้นแต่เป็นดินแดนที่เรายึดได้] big = เมืองใหญ่
 export const DOM = 300, FLOOD = .7, MOVES = [{ n: 'งัดงา', d: 'ชนะหลบ' }, { n: 'ฟันของ้าว', d: 'ชนะงัดงา' }, { n: 'เบี่ยงหลบ', d: 'ชนะฟัน' }], beats = (a, b) => b === (a + 2) % 3;
 const Q = Math.SQRT1_2, FT = { first: 210, rise: 10, high: 85, per: 285, warn: 20 };
 // ตำแหน่งจุดยุทธศาสตร์ [ตามลำน้ำ, ข้ามลำน้ำ]: ด่านกลางอยู่ห่างสองเมืองเท่ากัน ท่าข้าวสองฝั่งสะท้อนกัน
@@ -34,6 +35,17 @@ export const War = {
   calm(w) { return !!this.ais && this.side.every((s, i) => s !== w || this.teams[i].out || this.ais[i]?.d.soft); }, // ทีมที่มีแต่บอทง่ายไม่ได้แต้มยึดจุด คนเพิ่งเล่นจึงไม่แพ้เพราะยังไม่รู้เรื่องจุด
   keyOrder() { const b = BASES[0]; return this.keys().sort((p, q) => Math.hypot(p.x - b.x, p.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z)); },
   keys(team) { return this.cities.filter(c => c.key && (team == null || this.ally(c.own, team))); }, // จุดที่ทีมของผู้เล่นคนนี้คุม
+  landR(c) { return c.pt ? LAND.pt : LAND.city; },
+  land(team, x, z) { return this.cities.some(c => this.ally(c.own, team) && Math.hypot(c.x - x, c.z - z) < this.landR(c)); }, // อยู่ในดินแดนที่ทีมเรายึดได้ เสียจุดไปแล้วอาคารเดิมยังอยู่
+  home(team, x, z) { const b = this.base[team]; return Math.hypot(b.x - x, b.z - z) < this.keepR()[0]; }, // ในเมืองเราเอง สร้างได้เสมอแม้ข้าศึกยึดจุดข้างเมือง
+  keepR() { return MAP.big ? KEEP.big : KEEP.s; },
+  // สร้างตรงนี้ได้ไหม: ที่ใดก็ได้ที่สำรวจแล้วและเดินไปถึง ยกเว้นใกล้เมืองข้าศึกและในเขตจุดที่ข้าศึกถืออยู่  near = ใกล้อาคารของเราเอง   ศึกประวัติศาสตร์ใช้กติกาเดิมคือต้องใกล้อาคารของเรา
+  siteWhy(team, x, z, near, cs) {
+    const c0 = Math.floor((z + H) / CELL) * N + Math.floor((x + H) / CELL); if (this.sc) return !near ? 'ต้องอยู่ใกล้ฐานของเรา' : this.teams[team].exp[c0] ? null : 'ยังไม่ได้สำรวจ';
+    const own = this.land(team, x, z), K = this.keepR(); if (!own && !this.teams[team].exp[c0]) return 'ยังไม่ได้สำรวจ'; for (const i of this.foes(team)) { const b = this.base[i], d = Math.hypot(b.x - x, b.z - z); if (d < K[0] || (d < K[1] && !own)) return 'ใกล้เมืองข้าศึกเกินไป'; }
+    const b = this.base[team], c = own || this.home(team, x, z) ? null : this.cities.find(c => c.own >= 0 && this.foe(c.own, team) && Math.hypot(c.x - x, c.z - z) < this.landR(c)); if (c) return `เขตของข้าศึก ต้องยึด${c.pt ? '' : 'เมือง'}${c.n}ก่อน`; if (near) return null;
+    const h = this.free(b.x + b.sx * 16, b.z, 0, team), D = this.field(Math.floor((h[1] + H) / CELL) * N + Math.floor((h[0] + H) / CELL), 0, 0, team, 1); return cs.some(c => [c, c - 1, c + 1, c - N, c + N].some(q => D[q] < 1e9)) ? null : 'ไม่มีทางเดินไปถึง'; // บอทจะได้มาตีอาคารนี้ได้
+  },
   town() {
     const ns = this.dom.length; for (const c of this.cities) { const n = Array(ns).fill(0), m = this.teams.map(() => 0), R = c.pt ? 11 : 14; for (const e of this.near(c.x, c.z, R + 1)) if (e.k === 'u' && e.type !== 'cart' && (!e.nav || c.pt) && Math.hypot(e.x - c.x, e.z - c.z) < R) { n[this.side[e.team]]++; m[e.team]++; }
       c.n2 = n; const on = n.reduce((a, v) => a + (v ? 1 : 0), 0), w = on === 1 ? n.findIndex(v => v) : -1; if (w < 0) { if (!on) c.p = Math.max(0, c.p - 1); } else if (w === this.side[c.own]) c.p = 0; else { if (c.by !== w) { c.by = w; c.p = 0; } c.p += Math.min(3, .5 + n[w] * .5) * (this.teams.some((T, i) => this.side[i] === w && this.hero(i) === 'bayi' && (q => q && Math.hypot(q.x - c.x, q.z - c.z) < R)(this.gen(i))) ? 1.5 : 1); if (c.p >= 12) { c.p = 0; const o = c.own, s0 = m.indexOf(Math.max(...m)), s = this.teams[s0].aid?.of ?? s0; c.own = s; const g = this.gen(s); if (c.key) this.gainXp(s, g && Math.hypot(g.x - c.x, g.z - c.z) < 30 ? 30 : 12); this.ev.push({ e: 'city', n: c.n, x: c.x, z: c.z, own: s, old: o, key: c.key }); } }
@@ -86,6 +98,11 @@ export const WarAI = {
   duelAI() { const S = this.S, d = S.duel, i = this.i, s = this.s; const k_ = S.dslot(i); if (!d || k_ < 0) { s.da = 0; return; } const o = d.p[1 - k_];
     if (d.st === 'ask' && d.to === i) { if (!s.da) { s.da = S.t + 1.5 + S.rnd() * 2; return; } if (S.t < s.da) return; s.da = 0; const g = S.gen(i), f = S.gen(o); if (!g || !f) return; const k = g.hp / g.mhp - f.hp / f.mhp + (S.teams[i].gen.lv - S.teams[o].gen.lv) * .12; S.answer(i, k > -.35 && S.rnd() < .9 || S.rnd() < .25); }
     if (d.st === 'pick' && d.mv[k_] == null) { let m = S.rnd() * 3 | 0; const last = d.log.at(-1)?.[1 - k_]; if (last != null && S.rnd() < (this.d.h ? .3 : .08)) m = (last + 1) % 3; S.choose(i, m); d.tell ??= [0, 0]; d.tell[k_] = S.rnd() < this.d.tell ? m : (m + 1 + (S.rnd() * 2 | 0)) % 3; } },
+  // ป้อมเฝ้าจุดที่ยึดได้ ใช้กติกาดินแดนเดียวกับผู้เล่น ระดับง่ายไม่สร้าง (ไม่มี d.post)
+  outpost() {
+    const S = this.S, s = this.s, i = this.i, T = S.teams[i], k = this.d.post; if (!k || S.sc || S.t < (s.ot || 0) || T.rice < S.sb[i].tower.cost + 150) return; s.ot = S.t + 10; const P = this.mine('b', 'tower').filter(b => b.op); if (P.length >= k) return; const f = S.base[this.rival()] ?? S.base[i];
+    for (const c of S.cities) { if (!c.key || c.own !== i || P.some(b => Math.hypot(b.x - c.x, b.z - c.z) < S.landR(c))) continue; let war = 0; for (const e of S.near(c.x, c.z, 24)) if (S.foe(e.team, i) && S.seen(i, e)) war = 1; if (war) continue; const a = Math.atan2(f.x - c.x, f.z - c.z); for (const r of [10, 13, 17, 21]) for (const q of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.4, -2.4, 3.1]) if (!S.build(i, 'tower', c.x + Math.sin(a + q) * r, c.z + Math.cos(a + q) * r)) { S.ents.get(S.id - 1).op = 1; s.ot = S.t + 60; return; } }
+  },
   tryDuel(g) { const S = this.S, f = S.rivalGen(this.i); if (!f || S.canDuel(this.i)) return; const k = g.hp / g.mhp - f.hp / f.mhp + (S.teams[this.i].gen.lv - S.teams[f.team].gen.lv) * .12; if (g.hp > g.mhp * .5 && k > -.1 && S.rnd() < (this.d.soft ? .03 : .12)) S.challenge(this.i); },
   // แย่งเมืองและจุดยุทธศาสตร์: ส่งกองเล็กหลายกอง ทิ้งคนเฝ้า ส่งม้าลาดตระเวน
   points(army, hq) {
