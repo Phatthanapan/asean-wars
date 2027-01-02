@@ -25,6 +25,7 @@ h1,h2{font-family:Chonburi,Sarabun,serif;font-weight:400;line-height:1.15;margin
 .col{display:grid;gap:16px;align-content:start}.row{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:4px 14px;border-radius:6px;background:#0005;font-weight:600}.chip.on{background:var(--ivory);color:#2a0f08}
 #gobar{position:sticky;bottom:0;padding:10px 0 max(14px,env(safe-area-inset-bottom));background:linear-gradient(rgba(43,13,10,0),#2b0d0a 12px)}#gobar .big{flex:1 1 150px}
 #conts{display:flex;flex-wrap:wrap;gap:8px}#conts:not(:has(>:not([hidden]))){display:none}#conts .sec{text-align:start;flex:1 1 240px;line-height:1.3}
+#cpr{margin:0;font-size:14px;color:var(--dim)}#cpr a{display:inline-block;padding:11px 4px;color:inherit}
 /* ขณะเล่น */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:3}#hud button,#mini,#cards{pointer-events:auto}
 #hud{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#top{position:relative;display:flex;gap:8px;align-items:flex-start;padding:8px}
@@ -96,6 +97,7 @@ body[data-duel] :is(#side,#dock,#goal,#gen){visibility:hidden}#endr{display:grid
 <div class="col"><div><p class="lab">อาณาจักรของคุณ</p><div id="mefac"></div></div>
 <div><p id="perk"></p><div id="pelite"></div></div>
 <div id="foebox"><p class="lab">ข้าศึก</p><div id="foefac" class="row"></div></div><div id="seatbox" hidden><p class="lab">ผู้เล่นและทีม</p><div id="seats"></div><p id="seatd" class="sd" role="status"></p></div></div>
+<p id="cpr">© 2027 Phatthanapan <a href="copyright.html" target="_blank" rel="noopener">สงวนลิขสิทธิ์และเครดิต</a></p>
 <div id="gobar" class="row"><button id="go" class="big">เริ่มศึก</button><button class="sec" data-a="mp">เล่นกับเพื่อน</button><button class="sec" data-a="mv">ย้ายเซฟ</button><button class="sec" data-a="help">วิธีเล่น</button><button class="sec" data-a="fin">ฉากจบ</button><button class="sec" data-a="hist">เรื่องจริงกับเรื่องแต่ง</button><button class="sec fsi" data-a="fsi">เล่นเต็มจอ</button></div>
 </div></div>
 <div id="hud" hidden>

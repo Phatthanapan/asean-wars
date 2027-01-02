@@ -1,0 +1,71 @@
+Mandala Wars ศึกชิงแผ่นดิน
+Copyright (c) 2027 Phatthanapan. All rights reserved.
+สงวนลิขสิทธิ์ (c) 2027 Phatthanapan
+
+
+ภาษาไทย
+-------
+
+1. โค้ด โมเดล ภาพ ข้อความ ทำนองเพลง และการออกแบบที่สร้างขึ้นสำหรับเกมนี้
+   สงวนลิขสิทธิ์เท่าที่กฎหมายคุ้มครอง ยกเว้นของผู้อื่นตามข้อ 4
+
+2. ทุกคนเปิดเล่นเกมผ่านลิงก์ทางการ https://phatthanapan.github.io/asean-wars/
+   และส่งลิงก์นี้ให้ผู้อื่นได้ โดยไม่ต้องขออนุญาต
+
+3. ห้ามคัดลอก ดัดแปลง เผยแพร่ซ้ำ นำไปทำเกมอื่น หรือขาย ไม่ว่าทั้งหมดหรือบางส่วน
+   โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษรจากเจ้าของลิขสิทธิ์
+   การที่โค้ดเปิดให้ดูบน GitHub ไม่ได้แปลว่าอนุญาตให้นำไปใช้
+   ทั้งนี้ไม่ตัดสิทธิ์ที่กฎหมายให้ไว้ และสิทธิ์ดูกับ fork บน GitHub
+   ตามข้อกำหนดการใช้งานของ GitHub
+
+4. ของผู้อื่นที่ใช้ในเกมนี้เป็นของเจ้าของเดิม และใช้ตามสัญญาของแต่ละรายการ
+   ประกาศนี้ไม่เพิ่มข้อห้ามให้ของเหล่านั้น โดยเฉพาะไฟล์เสียง
+   site/assets/snd_core.json และ site/assets/snd_amb.json
+   ซึ่งใครก็นำไปใช้ต่อได้ตามสัญญา CC BY-SA 3.0
+   รายการทั้งหมดอยู่ท้ายไฟล์นี้
+
+5. ขออนุญาตได้ที่ https://github.com/Phatthanapan/asean-wars/issues
+
+
+English
+-------
+
+1. The code, models, images, text, melodies and design created for this game are
+   reserved to the extent protected by law, except third-party material (section 4).
+
+2. Anyone may play the game at its official address,
+   https://phatthanapan.github.io/asean-wars/, and share that link.
+
+3. You may not copy, modify, redistribute, reuse in another game, or sell this
+   work, in whole or in part, without prior written permission from the copyright
+   holder. Publication of the source on GitHub is not a licence to use it.
+   Nothing here limits rights given by law, or the rights to view and fork on
+   GitHub that GitHub's Terms of Service give to its users.
+
+4. Third-party material belongs to its owners and stays under its own terms. This
+   notice adds no restriction to it. In particular, site/assets/snd_core.json and
+   site/assets/snd_amb.json are licensed under CC BY-SA 3.0, and anyone may reuse
+   them under that licence. The full list is below.
+
+5. To ask for permission: https://github.com/Phatthanapan/asean-wars/issues
+
+
+ของผู้อื่นที่ใช้ในเกม / Third-party material
+--------------------------------------------
+
+- three.js, Sky.js, BufferGeometryUtils.js (site/lib)
+  MIT, Copyright (c) 2010-2026 three.js authors. See site/lib/three-LICENSE.txt
+- 0 A.D. sounds by Wildfire Games, adapted (snd_core.json, snd_amb.json)
+  CC BY-SA 3.0. See site/assets/SOUND-CREDITS.md
+- Versilian Community Sample Library and three Freesound recordings
+  CC0 1.0. See site/assets/SOUND-CREDITS.md
+- MakeHuman / MPFB2 body, skeleton and skin
+  CC0 1.0. See site/assets/MODEL-CREDITS.md
+- Natural Earth (world.json): public domain
+- GeoNames, via cities.json (used to check and place cities in world.json)
+  CC BY 4.0, https://www.geonames.org/
+- NASA Blue Marble (earth.webp, earthmini.webp, biome.webp): NASA imagery
+- Terrain Tiles on AWS, by Mapzen (elev.webp): several sources, each under its own
+  terms. The required credits are in site/copyright.html
+- Chonburi and Sarabun fonts: loaded from Google Fonts, not stored here
+  SIL Open Font License 1.1
